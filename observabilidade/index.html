@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observabilidade e traces | engineersnail</title>
+<meta name="description" content="Métricas, traces, OpenTelemetry e amostragem explicados com desenhos animados e testes interativos.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a,.site nav span{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav a:hover{border-color:#8a8678}.site nav span{border-color:#d97757}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+
+pre{overflow-x:auto}
+.wf{--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#d9d1bf;background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:16px}
+.wf .rows{position:relative;margin-top:12px}
+.hero .wf .rows button{display:grid;grid-template-columns:minmax(0,50%) minmax(0,1fr);gap:10px;align-items:center;width:100%;height:46px;text-align:left;border:0;border-radius:0;padding:0 8px;font-size:14px;line-height:1.25;color:#191917;background:none}
+.hero .wf .rows button.kid{background:#f3eee2}.hero .wf .rows button[aria-pressed=true]{background:#e6dcc6}
+.hero .wf .rows button:focus-visible{outline-offset:-3px}
+.wf .nm{display:flex;justify-content:space-between;gap:8px}
+.wf .tree{position:relative;height:46px;display:flex;flex-direction:column;justify-content:center}
+.wf .tree b,.wf .tree span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wf .tree b{font-weight:600}.wf .tree span{font-size:13px;color:var(--soft)}
+.wf .tree i{position:absolute;background:#a39c8a}.wf .tree .v{width:2px}.wf .tree .h{height:2px;width:9px;top:22px}.wf .tree .on{background:var(--hot);z-index:1}
+.wf .time{font-size:13px;text-align:right}
+.wf .tr{display:block;height:10px;margin-top:3px;position:relative;background:#ece7da;border-radius:2px}
+.wf .tr i{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--blue);min-width:3px}.wf .tr .bad{background:var(--hot)}.wf .tr .gh{opacity:.25}
+.wf .tr u{position:absolute;top:-22px;bottom:-14px;width:2px;background:#191917;opacity:.3}
+.hero .wf #det{font-size:15px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px;min-height:7em}
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:24px 0}
+.sig>div{background:var(--zone);border-radius:8px;padding:20px}.sig svg{margin:12px 0}.sig pre{font-size:13px;padding:12px;margin:12px 0 0}.sig p{margin:0}
+.sig .q{color:var(--acc);font-weight:600;margin-bottom:8px}
+.tp{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}.tp div{background:var(--bg);border-radius:6px;padding:12px 14px;flex:0 1 auto}.tp code{display:block;font-size:15px;overflow-wrap:anywhere;font-weight:600}.tp span{font-size:14px;color:var(--soft)}
+.hh{max-width:760px;white-space:pre-wrap;overflow-wrap:anywhere}.hh span{font-weight:600}.hh .p0{color:#cfcabb}.hh .p1{color:#f3a183}.hh .p2{color:#8fc4e0}.hh .p3{color:#f4dc9b}
+.tp .p0{color:var(--soft)}.tp .p1{color:var(--acc)}.tp .p2{color:var(--blue)}.tp .p3{color:light-dark(#7a5a00,#f4dc9b)}
+.pat{display:grid;gap:5px;margin:14px 0}.pat i{display:block;height:11px;background:var(--blue);border-radius:2px}.pat .h{background:var(--hot)}
+.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;margin:18px 0;max-width:560px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--blue);transition:opacity .3s}.dots .er{background:var(--hot);border-radius:0}.dots .sl{background:none;border:3px solid var(--blue)}.dots .off{opacity:.14}
+.big{font:600 clamp(36px,6vw,56px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+#res2{font-weight:600;min-height:3.2em}
+@media(max-width:600px){pre{font-size:13px;padding:14px}.dots{grid-template-columns:repeat(10,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="site"><a class="brand" href="/"><svg class="snail" aria-hidden="true"></svg>engineersnail</a><nav aria-label="Temas"><a href="/banco">Escalar banco</a><span aria-current="page">Observabilidade</span></nav></div>
+<header class="band hero"><div class="two">
+<div>
+<h1>Observabilidade, traces e OpenTelemetry</h1>
+<p>Um clique em “Comprar” passa por vários serviços. Quando fica lento, qual deles é o culpado? O trace responde: ele registra o caminho inteiro e o tempo de cada etapa.</p>
+<p>Cada linha é uma etapa, ligada à etapa que a chamou. Toque em uma para ver o caminho até ela.</p>
+<nav aria-label="Seções"><a href="#observabilidade">Observabilidade</a><a href="#traces">Traces</a><a href="#otel">OpenTelemetry</a><a href="#amostragem">Amostragem</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Eu deixo rastro por onde passo. Seu sistema também deveria.</p></div>
+</div>
+<div>
+<div class="wf"><div class="nm"><b>POST /checkout</b><b id="tot"></b></div><div class="rows" id="rows"></div><p id="det" aria-live="polite"></p></div>
+<div class="ctl"><button data-s="ok" aria-pressed="false">Normal</button><button data-s="slow" aria-pressed="true">Lenta</button><button data-s="err" aria-pressed="false">Com erro</button><button id="pause" aria-pressed="false">Pausar</button></div>
+<p class="cap">Trace fictício, para ilustrar.</p>
+</div>
+</div></header>
+
+<section class="band" id="observabilidade">
+<div class="head"><h2>Observabilidade é entender o sistema por fora</h2><p>O monitoramento avisa sobre problemas que você já previu. A observabilidade permite investigar os que ninguém previu, sem publicar código novo para isso.</p></div>
+<h3>Três sinais, um incidente</h3><p>Cada sinal responde a uma pergunta. Juntos, levam do alerta à causa.</p>
+<div class="sig">
+<div><h3>Métrica</h3><p class="q">Há um problema?</p><svg viewBox="0 0 300 110" role="img" aria-label="Gráfico do tempo de resposta, estável em 500 milissegundos e depois subindo para 1.200."><path d="M0 100H300" class="e"/><path d="M0 74L30 72L60 75L90 71L120 74L150 72L180 70L210 44L240 24L270 20L300 22" fill="none" stroke="var(--hot)" stroke-width="3"/><text class="s" x="0" y="58">500 ms</text><text class="s" x="300" y="13" text-anchor="end">1.200 ms</text></svg><p>Números ao longo do tempo. Baratos de guardar e ideais para alertas e painéis.</p></div>
+<div><h3>Trace</h3><p class="q">Onde está o problema?</p><div class="pat" role="img" aria-label="Cascata em que uma barra ocupa a maior parte do tempo"><i></i><i style="width:10%;margin-left:8%"></i><i style="width:75%;margin-left:19%"></i><i class="h" style="width:69%;margin-left:24%"></i></div><p>O caminho de uma requisição entre serviços. Aqui, a chamada ao banco externo toma a maior parte do tempo.</p></div>
+<div><h3>Log</h3><p class="q">Por que aconteceu?</p><pre>WARN pagamentos
+tentativa 3 de 3
+causa=timeout
+trace_id=4bf92f35…</pre><p style="margin-top:12px">O registro detalhado de um evento. Com o <code>trace_id</code>, você pula do trace direto para ele.</p></div>
+</div>
+<p>Um quarto sinal, o <em>profile</em>, mostra qual função consome CPU ou memória. No OpenTelemetry, <a href="https://opensource.datadoghq.com/otel-news/2026/03/">ele chegou à fase alpha em março de 2026</a>.</p>
+<div class="two sub">
+<div class="lab"><h3>Teste: a etiqueta que explode a conta</h3><p>Cada combinação de etiquetas vira uma série separada. O total de combinações é a <em>cardinalidade</em>.</p>
+<div class="ctl"><button data-c="20" aria-pressed="true">rota (20)</button><button data-c="5" aria-pressed="true">status (5)</button><button data-c="10" aria-pressed="true">servidor (10)</button><button data-c="10000" aria-pressed="false">user_id (10 mil)</button></div>
+<div aria-live="polite"><p class="big" id="card"></p><p id="cardt"></p></div></div>
+<div><h3>Regras que evitam dor de cabeça</h3><ul class="plain"><li><strong>Identificador único não é etiqueta de métrica.</strong> Coloque <code>user_id</code> em traces ou logs.</li><li><strong>Alerte sobre sintomas.</strong> “Checkout lento” importa ao usuário. “CPU em 80%” pode não importar.</li><li><strong>Olhe percentis, não só a média.</strong> Um p95 de 1,2 s diz que 5% das requisições demoram mais que isso, algo que a média esconde.</li><li><strong>Não grave dados pessoais ou senhas</strong> em logs e atributos.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="traces">
+<div class="head"><h2>Um trace costura o que cada serviço viu</h2><p>Ele é formado por <strong>spans</strong>. Cada span é uma operação, como uma chamada HTTP ou uma query, com início, duração e um span pai.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: pistas soltas</h3><p>Cada serviço grava os próprios logs. Com milhares de requisições ao mesmo tempo, não dá para saber quais linhas são da mesma compra.</p><svg id="g1" viewBox="0 0 380 260" role="img" aria-label="Requisições sem identificação passam por três serviços, cada um com logs isolados."></svg></div>
+<div class="fig"><h3>A solução: um id que viaja junto</h3><p>O primeiro serviço cria um <code>trace_id</code> e o passa adiante em cada chamada. Isso se chama <em>propagação de contexto</em>.</p><svg id="g2" viewBox="0 0 380 300" role="img" aria-label="As requisições A e B levam seu identificador por três serviços, que enviam spans para um único lugar."></svg></div>
+</div>
+<div class="sub"><h3>Como o id viaja</h3><p>Em HTTP, ele vai no cabeçalho <code>traceparent</code>, um padrão do W3C. Montado, fica assim:</p><pre class="hh"><i>Pedidos chama Estoque</i>
+GET /itens/42 HTTP/1.1
+Host: estoque
+traceparent: <span class="p0">00</span>-<wbr><span class="p1">4bf92f3577b34da6a3ce929d0e0e4736</span>-<wbr><span class="p2">00f067aa0ba902b7</span>-<wbr><span class="p3">01</span></pre><p>Na requisição real, o <code>traceparent</code> ocupa uma linha só. São quatro partes, separadas por hífen:</p><div class="tp"><div><code class="p0">00</code><span>versão</span></div><div><code class="p1">4bf92f3577b34da6a3ce929d0e0e4736</code><span>trace_id: o mesmo em toda a requisição</span></div><div><code class="p2">00f067aa0ba902b7</code><span>id do span que chamou</span></div><div><code class="p3">01</code><span>grave este trace (00: não grave)</span></div></div>
+<p>O final é um aviso entre os serviços. O primeiro decide se o trace será gravado, e os seguintes obedecem: com <code>01</code>, todos gravam a sua parte; com <code>00</code>, ninguém grava. Assim, o trace não fica com buracos. O <code>01</code> não garante que ele será guardado: no <a href="#amostragem">tail</a>, o Collector ainda pode descartar.</p>
+<p>Quando o Estoque chama o próximo serviço, monta um cabeçalho novo. O <code>trace_id</code> continua igual, e só o id do span muda:</p><pre class="hh"><i>Estoque chama Preços</i>
+GET /precos/42 HTTP/1.1
+Host: precos
+traceparent: <span class="p0">00</span>-<wbr><span class="p1">4bf92f3577b34da6a3ce929d0e0e4736</span>-<wbr><span class="p2">b7ad6b7169203331</span>-<wbr><span class="p3">01</span></pre>
+<p>Se um serviço no meio não repassa o cabeçalho, o trace se parte em dois. Filas também precisam disso: o contexto vai nos metadados da mensagem.</p></div>
+<div class="sub"><h3>Três desenhos para reconhecer numa cascata</h3>
+<div class="sig" style="--zone:var(--bg)">
+<div><h3>Escada</h3><div class="pat" aria-hidden="true"><i></i><i class="h" style="width:16%;margin-left:4%"></i><i class="h" style="width:16%;margin-left:22%"></i><i class="h" style="width:16%;margin-left:40%"></i><i class="h" style="width:16%;margin-left:58%"></i><i class="h" style="width:16%;margin-left:76%"></i></div><p>Muitas operações iguais em sequência. Costuma ser N+1: junte numa query só ou faça em paralelo.</p></div>
+<div><h3>Barra dominante</h3><div class="pat" aria-hidden="true"><i></i><i style="width:9%;margin-left:3%"></i><i class="h" style="width:74%;margin-left:14%"></i><i style="width:8%;margin-left:90%"></i></div><p>Um span toma quase todo o tempo. Otimize esse primeiro: acelerar os outros mal muda o total.</p></div>
+<div><h3>Vão vazio</h3><div class="pat" aria-hidden="true"><i></i><i style="width:20%;margin-left:3%"></i><i style="width:18%;margin-left:78%"></i></div><p>O pai está ocupado, mas nenhum filho aparece. É código sem instrumentação ou espera: crie um span manual ali.</p></div>
+</div></div>
+</section>
+
+<section class="band" id="otel">
+<div class="head"><h2>OpenTelemetry é o padrão para gerar e enviar esses dados</h2><p>É um projeto aberto e neutro, também chamado de OTel. Em maio de 2026, <a href="https://www.cncf.io/blog/2026/08/31/opentelemetry-has-graduated-now-what/">alcançou o nível graduado na CNCF</a>, o mais alto da fundação.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: um agente por fornecedor</h3><p>Cada ferramenta tinha a própria biblioteca. Trocar de fornecedor significava reinstrumentar o código.</p><svg id="g3" viewBox="0 0 380 300" role="img" aria-label="Uma aplicação presa a três bibliotecas de fornecedores diferentes."></svg></div>
+<div class="fig"><h3>A solução: instrumentar uma vez</h3><p>A aplicação fala um só protocolo, o OTLP. O Collector recebe, trata e distribui. Trocar de destino vira configuração.</p><svg id="g4" viewBox="0 0 380 300" role="img" aria-label="A aplicação com SDK envia dados ao Collector, que distribui traces, métricas e logs."></svg></div>
+</div>
+<div class="sub"><h3>O que ele não faz</h3><p>O OpenTelemetry não guarda os dados nem mostra gráficos. Para isso, você escolhe um backend, como Jaeger ou Grafana Tempo.</p></div>
+<div class="two sub">
+<div><h3>As peças</h3><ul class="plain"><li><strong>API:</strong> o que seu código chama para criar spans e métricas.</li><li><strong>SDK:</strong> processa, amostra e exporta.</li><li><strong>Instrumentação automática:</strong> cobre frameworks, HTTP e bancos com pouco ou nenhum código.</li><li><strong>OTLP:</strong> o protocolo de envio, por gRPC (porta 4317) ou HTTP (4318).</li><li><strong>Collector:</strong> um serviço à parte que agrupa, filtra, remove dados sensíveis e encaminha.</li><li><strong>Convenções semânticas:</strong> nomes padronizados, como <code>http.request.method</code>, para todos falarem a mesma língua.</li></ul></div>
+<div><h3>Na prática, em Python</h3><p>Primeiro, a instrumentação automática, sem mexer no código:</p>
+<pre>pip install opentelemetry-distro \
+  opentelemetry-exporter-otlp
+opentelemetry-bootstrap -a install
+
+export OTEL_SERVICE_NAME=pedidos
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317
+opentelemetry-instrument python app.py</pre>
+<p>Depois, um span manual onde está a regra de negócio:</p>
+<pre>from opentelemetry import trace
+tracer = trace.get_tracer("pedidos")
+
+with tracer.start_as_current_span("cobrar") as span:
+    span.set_attribute("pedido.itens", 3)
+    cobrar(pedido)</pre></div>
+</div>
+<div class="sub"><h3>Maturidade por linguagem</h3>
+<table class="stack"><thead><tr><th>Linguagem</th><th>Traces</th><th>Métricas</th><th>Logs</th></tr></thead><tbody><tr><td><b>.NET, C++, Go, Java, PHP</b></td><td>Estável</td><td>Estável</td><td>Estável</td></tr><tr><td><b>Python, JavaScript</b></td><td>Estável</td><td>Estável</td><td>Em desenvolvimento</td></tr><tr><td><b>Ruby, Swift, Erlang/Elixir</b></td><td>Estável</td><td>Em desenvolvimento</td><td>Em desenvolvimento</td></tr><tr><td><b>Rust</b></td><td>Beta</td><td>Estável</td><td>Estável</td></tr><tr><td><b>Kotlin</b></td><td>Em desenvolvimento</td><td>Em desenvolvimento</td><td>Em desenvolvimento</td></tr></tbody></table>
+<p class="note" style="margin-top:14px">Fonte: <a href="https://opentelemetry.io/status/">página de status do OpenTelemetry</a>, consultada em dezembro de 2026.</p></div>
+</section>
+
+<section class="band zone" id="amostragem">
+<div class="head"><h2>Amostragem: guarde os traces que importam</h2><p>Guardar tudo sai caro, e a maioria das requisições é igual e saudável. A diferença está em quando você decide o que fica.</p></div>
+<div class="two">
+<div class="lab"><h3>Teste: o que sobra de 100 requisições?</h3><p>● normal &nbsp; ○ lenta &nbsp; ■ com erro</p>
+<div class="ctl"><button data-m="all" aria-pressed="false">Guardar tudo</button><button data-m="head" aria-pressed="true">Head 10%</button><button data-m="tail" aria-pressed="false">Tail</button></div>
+<div class="dots" id="dots" role="img" aria-label="Cem requisições, das quais 4 lentas e 3 com erro"></div><p id="res2" aria-live="polite"></p></div>
+<div><h3>Head: decide no começo</h3><p>A escolha é feita por sorteio, antes de saber como a requisição termina. É simples e barata, mas <a href="https://opentelemetry.io/docs/concepts/sampling/">não garante que os erros sejam guardados</a>.</p>
+<h3 style="margin-top:28px">Tail: decide no fim</h3><p>O Collector espera o trace terminar e aplica regras: fica com todos os erros, todas as lentas e um sorteio das normais.</p><p>As normais sorteadas não têm relação com as que falharam: podem ser de qualquer rota. Elas mostram como é um trace saudável, para você comparar. Se quiser, dá para criar regras por serviço ou rota, como guardar mais traces do checkout.</p><p>Em troca, usa mais memória, e todos os spans de um trace precisam chegar à mesma instância.</p>
+<h3 style="margin-top:28px">Cuidado com as contas</h3><p>Calcule métricas antes de amostrar. Se você guarda todos os erros e poucos sucessos, a taxa de erro medida nos traces fica <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector/sampling">distorcida</a>.</p></div>
+</div>
+<div class="sub" id="configurar"><h3>Na prática: você configura, não programa</h3><p>O sorteio e as regras já vêm prontos. O que muda é onde ficam: o head na aplicação, o tail no Collector.</p></div>
+<div class="two" style="margin-top:20px">
+<div class="fig"><h3>Head, na aplicação Java</h3><svg id="g5" viewBox="0 0 380 96" role="img" aria-label="A aplicação decide, e só os traces sorteados seguem ao Collector e ao backend."></svg>
+<p>Com o agente Java, são variáveis de ambiente:</p>
+<pre>export OTEL_SERVICE_NAME=pedidos
+export OTEL_TRACES_SAMPLER=parentbased_traceidratio
+export OTEL_TRACES_SAMPLER_ARG=0.1  # 10%
+
+java -javaagent:opentelemetry-javaagent.jar \
+  -jar app.jar</pre>
+<p>O <code>parentbased</code> faz cada serviço seguir a decisão de quem o chamou. Assim, o trace não fica pela metade.</p>
+<p>Sem essas variáveis, <a href="https://opentelemetry.io/docs/languages/java/sampling/">o padrão em Java é guardar tudo</a>.</p></div>
+<div class="fig"><h3>Tail, no Collector</h3><svg id="g6" viewBox="0 0 380 96" role="img" aria-label="A aplicação envia tudo ao Collector, que decide o que segue ao backend."></svg>
+<p>A aplicação envia tudo, e as regras vão no YAML do Collector:</p>
+<pre>processors:
+  tail_sampling:
+    decision_wait: 10s
+    policies:
+      - name: erros
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: lentas
+        type: latency
+        latency:
+          threshold_ms: 1000
+      - name: sorteio
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 5
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [tail_sampling]
+      exporters: [seu_backend]</pre>
+<p>O trace fica se atender a qualquer uma das regras. Declare também o <code>otlp</code> e o seu backend em <code>receivers</code> e <code>exporters</code>.</p></div>
+</div>
+<div class="two sub">
+<div><h3>Regra só para uma rota</h3><p>Para guardar metade dos traces do checkout, acrescente esta regra em <code>policies</code>:</p>
+<pre>- name: checkout
+  type: and
+  and:
+    and_sub_policy:
+      - name: rota
+        type: string_attribute
+        string_attribute:
+          key: http.route
+          values: [/checkout]
+      - name: metade
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: 50</pre></div>
+<div><h3>Antes de ligar o tail</h3><ul class="plain"><li><strong>Distribuição:</strong> o <code>tail_sampling</code> <a href="https://pkg.go.dev/github.com/open-telemetry/opentelemetry-collector-contrib/processor/tailsamplingprocessor">vem na versão contrib do Collector e está em beta</a>.</li><li><strong>Espera:</strong> traces mais longos que o <code>decision_wait</code> podem ser avaliados incompletos.</li><li><strong>Vários Collectors:</strong> ponha uma camada na frente com o <code>loadbalancing</code> exporter, para cada trace cair inteiro na mesma instância.</li></ul>
+<h3 style="margin-top:28px">Qual escolher?</h3><p>Com pouco tráfego, guarde tudo. Se o custo incomodar, use o head. Vá para o tail quando perder erros no sorteio virar um problema.</p></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada etapa</h2></div>
+<div class="two tech">
+<div><h3>Gerar e coletar</h3>
+<h4>Instrumentação</h4><ul><li><strong>OpenTelemetry SDK:</strong> escolha padrão para projetos novos</li><li><strong>Java:</strong> agente do OpenTelemetry, Micrometer (Spring)</li><li><strong>Métricas:</strong> bibliotecas cliente do Prometheus</li><li><strong>Sem tocar no código:</strong> instrumentação por eBPF, como Grafana Beyla</li></ul>
+<h4>Coleta</h4><ul><li>OpenTelemetry Collector, Grafana Alloy, Fluent Bit, Vector</li></ul></div>
+<div><h3>Guardar e visualizar</h3>
+<h4>Código aberto</h4><ul><li><strong>Traces:</strong> Jaeger (<a href="https://pydantic.dev/articles/best-opentelemetry-backends">a v2 usa a base do Collector</a>), Grafana Tempo, Zipkin</li><li><strong>Métricas:</strong> Prometheus, Grafana Mimir</li><li><strong>Logs:</strong> Grafana Loki, OpenSearch</li><li><strong>Tudo em um:</strong> SigNoz, OpenObserve, Uptrace</li><li><strong>Painéis:</strong> Grafana</li></ul>
+<h4>Comerciais e de nuvem</h4><ul><li>Datadog, New Relic, Dynatrace, Honeycomb, Elastic</li><li>AWS X-Ray e CloudWatch, Google Cloud Trace, Azure Monitor</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Instrumentação automática em um serviço</li><li>Jaeger local para ver traces</li><li>trace_id nos logs</li><li>Collector no meio</li><li>Amostragem e alertas</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="sub"><p>Veja também: <a href="/banco">Como escalar um banco de dados</a></p></div>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+
+// [id, nivel, serviço, operação, início, duração, detalhe]
+const mk=s=>{const c=s==='ok'?150:s==='slow'?830:300,e=s==='err',k=290+c,t=e?k+30:k+80;const a=[
+[0,'api-gateway','POST /checkout',0,t,'É o span raiz: cobre a requisição inteira, e a duração dele é o tempo que o usuário esperou.',e],
+[1,'auth','validar token',20,50,'Rápido. Não vale otimizar.'],
+[1,'pedidos','criar pedido',80,t-100,'Coordena os outros serviços. Quase todo o tempo dele é espera pelos filhos.',e],
+[2,'estoque','reservar itens',100,120,'Inclui a query logo abaixo.'],
+[3,'postgres','SELECT estoque',120,90,'Uma query comum, dentro do esperado.'],
+[2,'pagamentos','cobrar',230,c+70,e?'Recebeu o erro do banco externo e o repassou para cima.':'Quase todo o tempo é gasto na chamada ao banco externo.',e],
+[3,'postgres','INSERT cobranca',250,30,'Rápido.'],
+[3,'banco externo','POST /charge',290,c,s==='ok'?'Resposta dentro do normal.':e?'A origem do erro: respondeu 503. Os spans acima só herdaram a falha.':'O culpado. Vale um timeout menor, ou cobrar em segundo plano.',e,s!=='ok']];
+if(!e)a.push([2,'kafka','publicar pedido.criado',k+20,20,'Avisa os outros sistemas sem fazer o usuário esperar.']);return a};
+let sc='slow',sel=7;
+let live=[],T=1,t0=0,stop=false;
+const wf=()=>{const a=mk(sc);T=a[0][4];if(sel>=a.length)sel=7;
+const par=i=>{for(let j=i-1;j>=0;j--)if(a[j][0]<a[i][0])return j;return -1};
+const anc=i=>{const p=[];for(let j=i;j>=0;j=par(j))p[a[j][0]]=j;return p};
+const last=i=>{for(let j=i+1;j<a.length&&a[j][0]>=a[i][0];j++)if(a[j][0]===a[i][0])return false;return true};
+const P=anc(sel),X=14;
+$('rows').innerHTML=a.map((r,i)=>{const A=anc(i),D=r[0];let g='';
+for(let l=1;l<=D;l++){const x=(l-1)*X+5,own=l===D,more=!last(A[l]),hit=P[l]!==undefined&&i>P[l-1]&&i<=P[l];
+if(own||more)g+=`<i class="v ${hit?'on':''}" style="left:${x}px;top:0;height:${own?24:23}px"></i>`;
+if(more)g+=`<i class="v ${hit&&i<P[l]?'on':''}" style="left:${x}px;top:23px;bottom:0"></i>`;
+if(own)g+=`<i class="h ${hit&&i===P[l]?'on':''}" style="left:${x}px"></i>`}
+const bad=r[6]||r[7]?'bad':'',pos=`left:${r[3]/T*100}%;width:${r[4]/T*100}%`;
+return `<button data-i="${i}" aria-pressed="${i===sel}" class="${i!==sel&&A.includes(sel)?'kid':''}"><span class="tree" style="padding-left:${D*X}px">${g}<b>${r[1]}</b><span>${r[2]}</span></span><span><span class="time">${r[6]?'erro, ':''}${r[4].toLocaleString('pt-BR')} ms</span><span class="tr"><i class="gh ${bad}" style="${pos}"></i><i class="fill ${bad}" style="${pos}"></i><u></u></span></span></button>`}).join('');
+live=[...$('rows').children].map((b,i)=>[b.querySelector('.fill'),b.querySelector('u'),a[i][3],a[i][4]]);
+const r=a[sel],up=par(sel),ch=a.filter((_,i)=>par(i)===sel).map(x=>x[1]);
+$('det').innerHTML=`<strong>${r[1]}: ${r[2]}</strong><br>${up<0?'Início do trace':'Chamado por <b>'+a[up][1]+'</b>'}${ch.length?'. Chama <b>'+ch.join('</b>, <b>')+'</b>':''}.<br>${r[4].toLocaleString('pt-BR')} ms, ${Math.round(r[4]/T*100)}% do total. ${r[5]}`;paint(stop?T:at())};
+const RUN=5000,HOLD=2500;
+const at=()=>Math.min(1,((performance.now()-t0)%(RUN+HOLD))/RUN)*T;
+const paint=m=>{$('tot').textContent=Math.round(m).toLocaleString('pt-BR')+' ms';for(const [f,u,s,n] of live){const w=Math.max(0,Math.min(n,m-s));f.style.width=w/T*100+'%';f.style.display=w>0?'':'none';u.style.left=m/T*100+'%';u.style.display=m<T?'':'none'}};
+const tick=()=>{if(stop)return;paint(at());requestAnimationFrame(tick)};
+$('rows').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;wf();$('rows').children[sel].focus()}};
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+press('[data-s]',b=>{sc=b.dataset.s;sel=sc==='ok'?0:7;t0=performance.now();wf()});t0=performance.now();wf();tick();
+
+const cb=[...document.querySelectorAll('[data-c]')];
+const card=()=>{const on=cb.filter(b=>b.getAttribute('aria-pressed')==='true'),n=on.reduce((p,b)=>p*b.dataset.c,1);
+$('card').textContent=n.toLocaleString('pt-BR')+(n===1?' série':' séries');$('cardt').textContent=n>=1e5?'Um identificador único multiplicou tudo por 10 mil. Isso derruba o banco de métricas ou a sua fatura.':'Um volume tranquilo para um banco de métricas.'};
+cb.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');card()});card();
+
+const er=[23,57,86],sl=[12,41,68,94];
+const samp=m=>{let n=0,ke=0,ks=0;$('dots').innerHTML=Array.from({length:100},(_,i)=>{const E=er.includes(i),S=sl.includes(i),k=m==='all'||(m==='head'?i%10===5:E||S||i%20===5);n+=k;ke+=k&&E;ks+=k&&S;return `<i class="${E?'er':S?'sl':''} ${k?'':'off'}"></i>`}).join('');
+$('res2').textContent=`${n} traces guardados: ${ke} dos 3 erros e ${ks} das 4 lentas. `+(m==='all'?'Completo, mas caro.':m==='head'?'Neste sorteio, os problemas ficaram de fora.':'Pouco volume e nenhum problema perdido.')};
+press('[data-m]',b=>samp(b.dataset.m));samp('head');
+
+const svc=[[8,8,112,'Pedidos'],[134,8,112,'Estoque'],[260,8,112,'Pagamentos']];
+draw('g1',{nodes:[...svc,[8,150,112,'Log 1','linhas soltas','hot'],[134,150,112,'Log 2','linhas soltas','hot'],[260,150,112,'Log 3','linhas soltas','hot']],flows:[...[64,190,316].map((x,i)=>[`M${x} 48V150`,'w',3,2+i*.3])],labels:[[190,240,'Qual linha é de qual compra?','middle']]});
+draw('g2',{nodes:[...svc,[70,210,240,'Backend de traces','Junta pelo trace_id','on']],flows:[['M64 48V100H190V48','r',2,2.6,['A','B']],['M190 100H316V48','r',2,2.6,['A','B']],['M50 48V170H120V210','r',2,3,['A','B'],'dash'],['M205 48V210','r',2,2.6,['A','B'],'dash'],['M330 48V170H260V210','r',2,3,['A','B'],'dash']]});
+draw('g3',{nodes:[[120,8,140,'Aplicação'],[8,120,112,'Biblioteca A','','hot'],[134,120,112,'Biblioteca B','','hot'],[260,120,112,'Biblioteca C','','hot'],[8,232,112,'Fornecedor A'],[134,232,112,'Fornecedor B'],[260,232,112,'Fornecedor C']],flows:[['M160 48L64 120','w',1,1.8],['M190 48V120','w',1,1.6],['M220 48L316 120','w',1,2],['M64 160V232','w',1,1.6],['M190 160V232','w',1,1.8],['M316 160V232','w',1,1.5]]});
+draw('g4',{nodes:[[110,8,160,'Aplicação','SDK do OTel'],[110,116,160,'Collector','Recebe, trata, envia','on'],[8,232,112,'Traces','Jaeger'],[134,232,112,'Métricas','Prometheus'],[260,232,112,'Logs','Loki']],flows:[['M190 60V116','r',2,1.4],['M160 168L64 232','r',2,1.8],['M190 168V232','r',2,1.6],['M220 168L316 232','r',2,1.8]],labels:[[204,93,'OTLP']]});
+for(const [id,on] of [['g5',0],['g6',1]])draw(id,{nodes:[[4,8,100,'Aplicação','','' ],[140,8,100,'Collector'],[276,8,100,'Backend']].map((n,i)=>i===on?[...n.slice(0,4),'','on']:n),flows:[['M104 28H140','r',on?3:1,1.5],['M240 28H276','r',1,1.5]],labels:[[on?190:54,72,'Decide aqui','middle']]});
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{const was=stop;stop=p;if(p)paint(T);else if(was){t0=performance.now();tick()}svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>
