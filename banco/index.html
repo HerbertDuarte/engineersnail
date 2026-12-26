@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Como escalar um banco | engineersnail</title>
 <meta name="description" content="Índices, cache, read replicas e shards explicados com desenhos animados e testes interativos.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/banco">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/database">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -33,10 +35,15 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;f
 .site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
 .site a.brand{color:#faf9f5;text-decoration:none}
 .site nav{display:flex;gap:22px;overflow-x:auto}
+.lang{display:flex;order:2;margin-left:auto;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+.site nav{order:3;width:100%}
+@media(min-width:760px){.site nav{order:1;width:auto;margin-left:auto}.lang{margin-left:0}}
 .site nav a,.site nav span{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
 .site nav a:hover{border-color:#8a8678}.site nav span{border-color:#d97757}
 </style>
-<div class="site"><a class="brand" href="/"><svg class="snail" aria-hidden="true"></svg>engineersnail</a><nav aria-label="Temas"><span aria-current="page">Escalar banco</span><a href="/observabilidade">Observabilidade</a></nav></div>
+<div class="site"><a class="brand" href="/"><svg class="snail" aria-hidden="true"></svg>engineersnail</a><nav aria-label="Temas"><span aria-current="page">Escalar banco</span><a href="/observabilidade">Observabilidade</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/database" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 
 <style>
 .hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}

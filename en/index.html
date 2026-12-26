@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>engineersnail</title>
+<meta name="description" content="Software engineering concepts explained calmly, with animated drawings and interactive tests.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.lang{display:flex;order:2;margin-left:auto;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+.site nav{order:3;width:100%}
+@media(min-width:760px){.site nav{order:1;width:auto;margin-left:auto}.lang{margin-left:0}}
+.site nav a,.site nav span{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav a:hover{border-color:#8a8678}.site nav span{border-color:#d97757}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.hero{background:#d97757;color:#191917;overflow:hidden}.hero p{font-size:19px;max-width:52ch}
+.walk{position:relative;height:190px;margin-top:28px;border-bottom:4px solid #191917}
+.walk .go{position:absolute;bottom:0;left:0;width:210px;animation:go 26s linear infinite}
+.walk img{display:block;width:210px;margin-bottom:-14px;animation:hop 1s steps(2) infinite}
+.walk .go::before{content:"";position:absolute;right:190px;bottom:3px;width:1400px;height:6px;background:repeating-linear-gradient(90deg,#f4dc9b 0 18px,transparent 18px 28px)}
+@keyframes go{from{transform:translateX(-10%)}to{transform:translateX(100vw)}}
+@keyframes hop{50%{transform:translateY(-5px)}}
+.tema{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 48px;align-items:center;color:var(--ink);text-decoration:none;padding:32px 0;border-top:2px solid var(--line)}
+.tema:last-child{border-bottom:2px solid var(--line)}
+.tema h3{font-size:clamp(25px,3.4vw,34px)}.tema:hover h3{color:var(--acc)}.tema p{margin:0}
+.tema .go2{color:var(--acc);font-weight:600;margin-top:12px;text-decoration:underline}
+.tema svg{max-width:420px;margin-inline:auto}.tema rect.b{fill:var(--node);stroke:var(--soft)}.tema path{stroke:var(--soft);fill:none;stroke-width:1.5}
+.tema .bl{fill:var(--blue)}.tema .ht{fill:var(--hot)}.tema .tk{fill:var(--zone)}
+</style>
+</head>
+<body>
+<div class="site"><a class="brand" href="/en" aria-current="page"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Topics"><a href="/en/database">Scaling databases</a><a href="/en/observability">Observability</a></nav><div class="lang" role="group" aria-label="Language"><a href="/" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<header class="band hero"><div>
+<h1>Software engineering, explained calmly</h1>
+<p>Each topic starts with the problem, shows the solution in motion and lets you try it.</p>
+<div class="walk"><div class="go"><img src="/favicon.svg" alt="Pixel art snail with a database for a shell"></div></div>
+</div></header>
+<main class="band"><div>
+<h2>Topics</h2>
+<a class="tema" href="/en/database"><div><h3>How to scale a database</h3><p>Indexes, cache, read replicas and shards: what each one solves and which to try first.</p><p class="go2">Open topic</p></div>
+<svg viewBox="0 0 380 150" aria-hidden="true"><path d="M190 44L66 100M190 44V100M190 44L314 100"/><rect class="b" x="125" y="8" width="130" height="36" rx="5"/><text x="190" y="31" text-anchor="middle">Application</text><rect class="b" x="12" y="100" width="108" height="36" rx="5"/><text x="66" y="123" text-anchor="middle">Shard 0</text><rect class="b" x="136" y="100" width="108" height="36" rx="5"/><text x="190" y="123" text-anchor="middle">Shard 1</text><rect class="b" x="260" y="100" width="108" height="36" rx="5"/><text x="314" y="123" text-anchor="middle">Shard 2</text><circle class="bl" cx="137" cy="68" r="6"/><circle class="bl" cx="190" cy="80" r="6"/><rect class="ht" x="250" y="69" width="11" height="11"/></svg></a>
+<a class="tema" href="/en/observability"><div><h3>Observability, traces and OpenTelemetry</h3><p>How to find out which service made a purchase slow, and how to set that up in practice.</p><p class="go2">Open topic</p></div>
+<svg viewBox="0 0 380 150" aria-hidden="true"><rect class="bl" x="10" y="12" width="360" height="16" rx="3"/><rect class="tk" x="10" y="40" width="360" height="16" rx="3"/><rect class="bl" x="34" y="40" width="324" height="16" rx="3"/><rect class="tk" x="10" y="68" width="360" height="16" rx="3"/><rect class="bl" x="44" y="68" width="38" height="16" rx="3"/><rect class="tk" x="10" y="96" width="360" height="16" rx="3"/><rect class="bl" x="80" y="96" width="268" height="16" rx="3"/><rect class="tk" x="10" y="124" width="360" height="16" rx="3"/><rect class="ht" x="98" y="124" width="248" height="16" rx="3"/></svg></a>
+</div></main>
+</body>
+</html>

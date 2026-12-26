@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to scale a database | engineersnail</title>
+<meta name="description" content="Indexes, cache, read replicas and shards explained with animated drawings and interactive tests.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/banco">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/database">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.lang{display:flex;order:2;margin-left:auto;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+.site nav{order:3;width:100%}
+@media(min-width:760px){.site nav{order:1;width:auto;margin-left:auto}.lang{margin-left:0}}
+.site nav a,.site nav span{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav a:hover{border-color:#8a8678}.site nav span{border-color:#d97757}
+</style>
+<div class="site"><a class="brand" href="/en"><svg class="snail" aria-hidden="true"></svg>engineersnail</a><nav aria-label="Topics"><span aria-current="page">Scaling databases</span><a href="/en/observability">Observability</a></nav><div class="lang" role="group" aria-label="Language"><a href="/banco" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+
+<style>
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>How to scale a database</h1>
+<p>When the database gets slow, there are four main ways out. Start with the simplest and move on only if it isn't enough.</p>
+<nav aria-label="Sections"><a href="#indices">Indexes and queries</a><a href="#cache">Cache</a><a href="#replicas">Read replicas</a><a href="#shards">Shards</a><a href="#comparar">Comparison</a><a href="#tecnologias">Technologies</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Pixel art snail with a database for a shell"></svg><p>I carry the whole database on my back. That's why I'm slow.</p></div>
+</div>
+<div>
+<svg id="hero" viewBox="0 0 380 378" role="img" aria-label="The application checks the cache first. Whatever isn't there, plus every write, goes on to a router that spreads traffic across three shards. Writes go to the primaries and reads go to the replicas."></svg>
+<p class="cap">A read tries the cache. If it isn't there, the router picks the shard and the replica answers.</p>
+<div class="ctl" id="filter"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="only-r">● Reads only</button><button aria-pressed="false" data-f="only-w">■ Writes only</button><button id="pause" aria-pressed="false">Pause</button></div>
+</div>
+</div></header>
+
+<style>
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+</style>
+<section class="band" id="indices">
+<div class="head"><h2>Indexes and queries: make the database read less</h2><p>An index is an ordered structure that points to where each row is, like the index of a book. It is almost always the first step, because it needs no new server.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: reading the whole table</h3><p>Without an index, the database checks row by row. This is called a <em>full table scan</em>, and its cost grows with the table.</p><svg id="f5" viewBox="0 0 380 290" role="img" aria-label="A cursor goes through the table's 16 rows, one by one, to find customer 11."></svg></div>
+<div class="fig"><h3>The solution: go straight there</h3><p>The most common index is the B-tree. Each level rules out most of the data, so millions of rows usually need only a few levels.</p><svg id="f6" viewBox="0 0 380 290" role="img" aria-label="The search goes down a tree: from the range 1 to 16, to the range 9 to 12, and then to customer 11."></svg></div>
+</div>
+<div class="two sub">
+<div><h3>Find out what is slow</h3><p><code>EXPLAIN ANALYZE</code> runs the query and shows the path it took. In PostgreSQL, a <code>Seq Scan</code> on a large table that returns few rows is a sign of a missing index.</p>
+<pre>EXPLAIN ANALYZE
+SELECT id, total FROM orders
+WHERE customer_id = 11;
+
+CREATE INDEX idx_orders_customer
+ON orders (customer_id);</pre>
+<p>An index speeds up reads, but it takes up space and makes every write a little slower. Create them for the queries you have, not for every column.</p></div>
+<div><h3>Queries that waste work</h3><ul class="plain"><li><strong>N+1:</strong> fetching 100 orders and then running 100 more queries for the customers. Use a <code>JOIN</code> or your ORM's eager loading.</li><li><strong>Function on the column:</strong> <code>WHERE YEAR(date) = 2026</code> prevents the use of a regular index on <code>date</code>. Filter by range instead.</li><li><strong><code>SELECT *</code>:</strong> brings back columns nobody uses.</li><li><strong>High <code>OFFSET</code>:</strong> the database reads and discards everything before it. Paginate from the last id instead.</li><li><strong>Composite index in the wrong order:</strong> an index on <code>(customer_id, date)</code> is little help to a query that filters only by <code>date</code>.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="cache">
+<div class="head"><h2>Cache: don't ask the same thing twice</h2><p>A cache keeps answers that were already computed in memory. It spares the database when many people ask for the same data.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: repeated work</h3><p>A thousand people open the same product page, and the database computes the same answer a thousand times.</p><svg id="f7" viewBox="0 0 380 240" role="img" aria-label="Several copies of the same query A reach the database."></svg></div>
+<div class="fig"><h3>The solution: keep the answer</h3><p>The application looks in the cache first. If the answer is there (a <em>hit</em>), it replies right away. If not (a <em>miss</em>), it queries the database and stores the result.</p><svg id="f8" viewBox="0 0 380 240" role="img" aria-label="Most reads are answered by the cache and few reach the database."></svg></div>
+</div>
+<div class="two sub">
+<div class="lab"><h3>Try it: how much does a cache help?</h3><p>Imagine 1,000 reads per second. Choose how many the cache can answer.</p>
+<div class="ctl"><button data-h="0" aria-pressed="false">0%</button><button data-h="50" aria-pressed="false">50%</button><button data-h="90" aria-pressed="true">90%</button><button data-h="99" aria-pressed="false">99%</button></div>
+<div class="bars" aria-live="polite"><div><span>Cache <b id="hc"></b></span><div id="bc"></div></div><div class="db"><span>Database <b id="hb"></b></span><div id="bb"></div></div></div>
+<p>From 90% to 99%, the load on the database drops tenfold.</p></div>
+<div><h3>The main caveat: stale data</h3><ul class="plain"><li><strong>Time to live (TTL):</strong> the data expires on its own after a while. This is the simplest option.</li><li><strong>Invalidation:</strong> when you write to the database, delete the matching key from the cache.</li><li><strong><em>Cache stampede</em>:</strong> a popular key expires and all its reads hit the database at once. Let only one of them recompute it, and vary the expiry times.</li></ul>
+<h3 style="margin-top:28px">When it doesn't help</h3><ul class="plain"><li>Each user asks for something different, so almost nothing repeats.</li><li>The data must always be exact, like a balance before a payment.</li><li>The bottleneck is writes.</li></ul></div>
+</div>
+</section>
+
+<style>
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+</style>
+<section class="band" id="replicas">
+<div class="head"><h2>Read replicas are read-only copies of the database</h2><p>They relieve a database that has to handle every read and write on its own.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: everything competes for one machine</h3><p>Most systems read far more than they write. On a single database, one heavy report leaves even a simple <code>INSERT</code> waiting in line.</p><svg id="f1" viewBox="0 0 380 290" role="img" aria-label="Many reads and a few writes queue up in front of a single database."></svg></div>
+<div class="fig"><h3>The solution: split the roles</h3><p>The primary takes the writes and sends the changes to the replicas, which answer the reads. More reads? Add another replica.</p><svg id="f2" viewBox="0 0 380 290" role="img" aria-label="Writes go to the primary, reads are split between two replicas, and the primary copies the changes to them."></svg></div>
+</div>
+<div class="sub"><h3>The main caveat: replication lag</h3><p>Copying is usually asynchronous. A replica can be milliseconds to seconds behind the primary, or more under load.</p>
+<ol class="steps"><li><b>You change your name</b>The primary saves it right away.</li><li class="bad"><b>The page reloads</b>The read lands on a lagging replica and shows the old name.</li><li><b>The copy arrives</b>The replica starts showing the new name.</li></ol>
+<p>The usual fix is to read from the primary right after a write, or whenever the data must be current, like a balance before a payment.</p></div>
+<div class="two sub">
+<div><h3>When they help</h3><ul class="plain"><li>There are far more reads than writes.</li><li>Reports and dashboards weigh on the production database.</li><li>Users in other regions can read from a closer replica.</li></ul></div>
+<div><h3>What they don't solve</h3><ul class="plain"><li><strong>Too many writes:</strong> everything goes through the primary, and each replica repeats those writes.</li><li><strong>Bad queries:</strong> add indexes and optimize first. A cache may be enough for repeated reads.</li><li><strong>Backups:</strong> a mistaken <code>DELETE</code> is replicated too.</li></ul></div>
+</div>
+</section>
+
+<style>
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+</style>
+<section class="band zone" id="shards">
+<div class="head"><h2>Shards are pieces of the database, each on its own server</h2><p>Each shard holds only part of the rows. This solves what replicas don't: too many writes, and too much data for one machine.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: every write goes through the primary</h3><p>Each replica stores the whole database and repeats the same writes. A bigger machine helps, but it has a limit and gets expensive.</p><svg id="f3" viewBox="0 0 380 330" role="img" aria-label="Writes queue up in front of the primary, which passes all of them on to both replicas."></svg></div>
+<div class="fig"><h3>The solution: split by shard key</h3><p>The shard key is the column that decides where a row lives. With <code>customer_id % 3</code>, customer 7 goes to shard 1, because 7 divided by 3 leaves a remainder of 1.</p><svg id="f4" viewBox="0 0 380 330" role="img" aria-label="A router computes customer_id modulo 3 and sends each customer to one of three shards."></svg></div>
+</div>
+<div class="two sub">
+<div class="lab"><h3>Try it: what if you add a shard?</h3><p>See which shard stores each customer, from 1 to 12.</p>
+<div class="ctl" id="sh"><button data-n="3" aria-pressed="false">3 shards</button><button data-n="4" aria-pressed="true">4 shards</button></div>
+<div class="ids" id="ids"></div><p id="res" aria-live="polite"></p>
+<p>That's why real systems usually use <em>consistent hashing</em> or many logical partitions.</p></div>
+<div><h3>The key is the hardest decision to undo</h3><p>A good key spreads the load evenly and appears in most queries. Splitting by country can send almost all traffic to a single shard, known as a <em>hot shard</em>.</p>
+<h3 style="margin-top:28px">What gets harder</h3><ul class="plain"><li><strong>Queries without the key:</strong> “total sales this month” has to ask every shard and combine the results.</li><li><strong>Joins and transactions across shards:</strong> they become slow, complex or not supported at all.</li><li><strong>Availability:</strong> without replicas, if a shard goes down, its data goes offline.</li></ul></div>
+</div>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+</style>
+<section class="band" id="comparar">
+<div><h2>Which problem each one solves</h2>
+<table class="stack"><thead><tr><th>Technique</th><th>What it does</th><th>Relieves</th><th>Typical risk</th><th>Complexity</th></tr></thead><tbody>
+<tr><td><b>Indexes and queries</b></td><td>Reads less data per query</td><td>Slow reads</td><td>Too many indexes weigh on writes</td><td>Low</td></tr>
+<tr><td><b>Cache</b></td><td>Reuses ready answers</td><td>Repeated reads</td><td>Stale data</td><td>Low to medium</td></tr>
+<tr><td><b>Read replicas</b></td><td>Copies all the data</td><td>Read volume</td><td>Lagging replica</td><td>Medium</td></tr>
+<tr><td><b>Shards</b></td><td>Splits the data</td><td>Reads, writes and size</td><td>Choosing the wrong key</td><td>High</td></tr></tbody></table></div>
+<div class="sub"><h3>Leave sharding for last</h3><p>Try them in this order:</p><ol class="path"><li><a href="#indices">Indexes and queries</a></li><li><a href="#cache">Cache</a></li><li>Bigger machine</li><li><a href="#replicas">Read replicas</a></li><li><a href="#shards">Shards</a></li></ol><p>The last two also work together: in production, each shard commonly has its own replicas. The drawing at the top shows both alongside the cache.</p></div>
+</section>
+
+<style>
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>Technologies for each concept</h2><p>Most projects start with what the database or framework already offers. Proxies and distributed databases come in when that isn't enough.</p></div>
+<div class="two tech">
+<div><h3>Indexes and queries</h3>
+<h4>Index types</h4><ul><li><strong>B-tree:</strong> the default in PostgreSQL and MySQL</li><li><strong>GIN, GiST and BRIN:</strong> in PostgreSQL, for JSON and text, geographic data, and huge tables ordered by date</li></ul>
+<h4>Diagnosis</h4><ul><li><code>EXPLAIN ANALYZE</code>: PostgreSQL and MySQL 8</li><li><code>pg_stat_statements</code>: PostgreSQL's most expensive queries</li><li><em>Slow query log</em>: MySQL's slow queries</li><li>HypoPG: tests a PostgreSQL index without actually creating it</li></ul></div>
+<div><h3>Cache</h3>
+<h4>Shared cache</h4><ul><li>Redis, Valkey (an open source fork of Redis), Memcached</li></ul>
+<h4>Inside the application</h4><ul><li><strong>Java:</strong> Caffeine</li><li><strong>Node:</strong> lru-cache</li><li><strong>Python:</strong> cachetools</li></ul>
+<h4>At the edge (HTTP)</h4><ul><li>Cloudflare, Amazon CloudFront, Varnish</li></ul>
+<h4>Frameworks</h4><ul><li>Spring Cache, plus the Django, Laravel and Rails caches</li></ul></div>
+<div><h3>Read replicas</h3>
+<h4>Databases with built-in replication</h4><ul><li>PostgreSQL (<em>streaming replication</em>), MySQL, MariaDB, SQL Server (Always On), MongoDB (<em>replica sets</em>), Redis</li></ul>
+<h4>Managed services</h4><ul><li>Amazon RDS and Aurora, Google Cloud SQL and AlloyDB, Azure Database</li></ul>
+<h4>Proxies that split reads and writes</h4><ul><li><strong><a href="https://proxysql.com/documentation/proxysql-read-write-split-howto">ProxySQL</a></strong>: strong with MySQL, also used with PostgreSQL. No application changes needed.</li><li><strong><a href="https://mariadb.com/docs/maxscale/reference/maxscale-routers/maxscale-readwritesplit">MaxScale</a></strong>: made for MariaDB. It can avoid replicas that lag too far behind.</li><li><strong>Pgpool-II and PgCat</strong>: for PostgreSQL.</li><li><strong>PgBouncer doesn't belong here</strong>: it pools connections and doesn't split reads from writes.</li></ul>
+<h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring (<code>AbstractRoutingDataSource</code>)</li><li><strong>Node:</strong> Prisma (<code>read-replicas</code> extension), TypeORM, Sequelize, Drizzle</li><li><strong>Python:</strong> Django (<em>database routers</em>), SQLAlchemy</li><li><strong>Others:</strong> Laravel, Rails, EF Core (manual setup)</li></ul></div>
+<div><h3>Shards</h3>
+<h4>Databases with built-in sharding</h4><ul><li><strong>NoSQL and search:</strong> MongoDB, Cassandra, ScyllaDB, DynamoDB, Redis Cluster, Elasticsearch</li><li><strong>Distributed SQL:</strong> CockroachDB, YugabyteDB, TiDB, Google Spanner</li></ul>
+<h4>Sharding extensions and layers</h4><ul><li><strong><a href="https://www.citusdata.com/overview/">Citus</a></strong>: an open source PostgreSQL extension. Version 14.1 supports PostgreSQL 18.</li><li><strong>Vitess</strong>: the reference for MySQL, <a href="https://planetscale.com/neki">used by Slack and GitHub</a>.</li><li><strong>PgDog</strong>: a proxy for PostgreSQL, <a href="https://planetscale.com/blog/the-history-of-postgres-sharding">in the line of PgCat</a>.</li><li><strong><a href="https://planetscale.com/blog/introducing-neki">Neki</a></strong>: sharded PostgreSQL from PlanetScale. It is recent.</li><li><strong>Aurora Limitless</strong>: AWS's managed option for PostgreSQL.</li></ul>
+<h4>Frameworks and libraries</h4><ul><li><strong><a href="https://shardingsphere.apache.org/">Apache ShardingSphere</a></strong>: does sharding and read/write splitting, as a Java library (JDBC) or a proxy server.</li><li><strong>Rails:</strong> horizontal sharding in Active Record</li><li><strong>SQLAlchemy:</strong> <code>horizontal_shard</code> extension</li></ul></div>
+</div>
+<div class="sub"><h3>Where to start</h3>
+<table><thead><tr><th>Scenario</th><th>Replicas</th><th>Shards</th></tr></thead><tbody>
+<tr><th>PostgreSQL</th><td>Managed replica + ORM</td><td>Citus</td></tr>
+<tr><th>MySQL</th><td>Managed replica + ProxySQL</td><td>Vitess</td></tr>
+<tr><th>Java</th><td>Spring</td><td>ShardingSphere-JDBC</td></tr>
+<tr><th>New project at huge scale</th><td>Usually already included</td><td>CockroachDB, YugabyteDB or DynamoDB</td></tr></tbody></table>
+<p class="note" style="margin-top:18px">List from December 2026. Features change between versions: check the official documentation before choosing.</p></div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const app=[120,6,140,'Application'];
+const h={nodes:[[20,12,130,'Application'],[230,6,142,'Cache','Ready answer'],[120,110,140,'Router']],flows:[['M150 32H230','r',3,1.4],['M85 52V130H120','r',1,1.8],['M85 52V130H120','w',1,2.6]],labels:[[190,18,'Hit','middle'],[95,86,'Misses and writes']]};
+for(let i=0;i<3;i++){const x=8+i*126;
+h.nodes.push([x,212,84,'Primary'],[x,300,84,'Replica']);
+h.labels.push([x+42,362,'Shard '+i,'middle']);
+h.flows.push([`M190 150L${x+42} 212`,'w',1,2+i*.3],[`M190 150L${x+99} 197V320H${x+84}`,'r',2,2.8+i*.2],[`M${x+42} 252V300`,'w',1,1.6+i*.2,,'dash']);}
+draw('hero',h);
+
+const lanes=[130,150,170,190,210,230,250];
+draw('f1',{noEdge:1,nodes:[app,[100,216,180,'Single database','Overloaded','hot']],flows:lanes.map((x,i)=>[`M${x} 46V${160}`,i===3?'w':'r',1,1.3+(i*7%5)*.2]),queue:queue(178,['rrwrrrr','rrrrwrr']),labels:[[272,190,'Queue'],[118,110,'Reads and','end'],[118,127,'writes','end']]});
+draw('f2',{nodes:[app,[8,176,112,'Primary','Writes'],[134,176,112,'Replica 1','Read only'],[260,176,112,'Replica 2','Read only']],flows:[['M160 46L64 176','w',1,2],['M190 46V176','r',3,1.8],['M220 46L316 176','r',3,1.8],['M64 228V256H190V228','w',1,2.2,,'dash'],['M64 228V256H316V228','w',1,3,,'dash']],labels:[[84,108,'Writes','end'],[296,108,'Reads'],[190,280,'Copy of the changes','middle']]});
+draw('f3',{noEdge:1,nodes:[app,[100,168,180,'Primary','Takes everything','hot'],[30,268,140,'Replica 1','Whole database'],[210,268,140,'Replica 2','Whole database']],flows:[...lanes.map((x,i)=>[`M${x} 46V112`,'w',1,1+(i*7%5)*.2]),['M150 220L100 268','w',2,1.2],['M230 220L280 268','w',2,1.2]],queue:queue(130,['wwwwwww','wwwwwww']),labels:[[272,142,'Queue'],[118,90,'Writes','end']]});
+draw('f4',{nodes:[app,[110,86,160,'Router','customer_id % 3'],[8,254,112,'Shard 0','3, 6, 9…'],[134,254,112,'Shard 1','1, 4, 7…'],[260,254,112,'Shard 2','2, 5, 8…']],flows:[['M190 46V86','r',1,1.2],['M160 138L64 254','r',2,2.8,[6,3]],['M190 138V254','r',2,2.6,[7,4]],['M220 138L316 254','r',2,3,[5,8]]]});
+
+const nums=[7,12,3,15,9,1,14,6,4,16,8,2,13,11,5,10],pos=nums.map((_,i)=>[26+i%4*84,14+(i>>2)*54]);
+$('f5').innerHTML=nums.map((n,i)=>node([...pos[i],76,n,'',n===11?'on':''])).join('')+`<rect width="76" height="40" rx="5" fill="none" stroke="var(--hot)" stroke-width="5"><animateTransform attributeName="transform" type="translate" calcMode="discrete" dur="4.8s" repeatCount="indefinite" values="${pos.map(p=>p.join(' ')).join(';')}"/></rect>`+label([190,262,'16 reads to find customer 11','middle']);
+const kids=['1 to 4','5 to 8','9 to 12','13 to 16'];
+draw('f6',{nodes:[[120,8,140,'1 to 16','','on'],...kids.map((k,i)=>[8+i*93,108,85,k,'',i===2?'on':'']),...[9,10,11,12].map((n,i)=>[118+i*62,208,50,n,'',i===2?'on':''])],flows:[...kids.map((k,i)=>[`M190 48L${50+i*93} 108`,'r',0,1]),...[0,1,2,3].map(i=>[`M236 148L${143+i*62} 208`,'r',0,1]),['M190 48L236 108V148L267 208','r',1,2]],labels:[[190,280,'3 reads to find customer 11','middle']]});
+draw('f7',{noEdge:1,nodes:[app,[100,176,180,'Database','Computes it again','hot']],flows:[130,160,190,220,250].map((x,i)=>[`M${x} 46V176`,'r',2,1.8+(i*3%5)*.2,['A','A']])});
+draw('f8',{nodes:[app,[8,176,150,'Cache','Ready answer','on'],[222,176,150,'Database','Only the misses']],flows:[['M160 46L83 176','r',5,1.6],['M220 46L297 176','r',1,2.4]],labels:[[92,108,'Hit','end'],[288,108,'Miss']]});
+const hb=[...document.querySelectorAll('[data-h]')];
+const hit=h=>{$('hc').textContent=h*10+' per second';$('hb').textContent=(1e3-h*10).toLocaleString('en-US')+' per second';$('bc').style.width=h+'%';$('bb').style.width=100-h+'%';hb.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.h===h))};
+hb.forEach(b=>b.onclick=()=>hit(+b.dataset.h));hit(90);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Play':'Pause'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+const fs=[...document.querySelectorAll('[data-f]')];
+fs.forEach(b=>b.onclick=()=>{$('hero').setAttribute('class',b.dataset.f);fs.forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+const sb=[...document.querySelectorAll('[data-n]')];
+const show=n=>{let m=0;$('ids').innerHTML=Array.from({length:12},(_,i)=>{const c=i+1,v=c%n,mv=v!==c%3;m+=mv;return `<div class="${mv?'mv':''}"><b>${c}</b><span>shard ${v}</span></div>`}).join('');
+$('res').textContent=n===3?'Starting point: each shard holds 4 customers.':`${m} of the 12 customers changed shards: ${m/12*100}% of the data has to move.`;
+sb.forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))};
+sb.forEach(b=>b.onclick=()=>show(+b.dataset.n));show(4);
+}
+</script>
+</body>
+</html>
