@@ -7,6 +7,7 @@ Conceitos de engenharia de software explicados com desenhos animados e testes in
 | Capa | `index.html` | `en/index.html` |
 | Como escalar um banco de dados | `banco/` | `en/database/` |
 | Observabilidade, traces e OpenTelemetry | `observabilidade/` | `en/observability/` |
+| CQRS | `cqrs/` | `en/cqrs/` |
 
 O site é estático, sem etapa de build. Para ver no computador:
 

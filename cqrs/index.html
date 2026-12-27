@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CQRS | engineersnail</title>
+<meta name="description" content="CQRS explicado com desenhos animados: comandos e consultas, níveis, outbox, consistência eventual e exemplos em Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/cqrs">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/cqrs">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 28px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.lang{display:flex;order:2;margin-left:auto;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+.site nav{order:3;width:100%}
+@media(min-width:760px){.site nav{order:1;width:auto;margin-left:auto}.lang{margin-left:0}}
+.site nav a,.site nav span{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav a:hover{border-color:#8a8678}.site nav span{border-color:#d97757}
+</style>
+<div class="site"><a class="brand" href="/"><svg class="snail" aria-hidden="true"></svg>engineersnail</a><nav aria-label="Temas"><a href="/banco">Escalar banco</a><a href="/observabilidade">Observabilidade</a><span aria-current="page">CQRS</span></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/cqrs" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+
+<style>
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.zone .path li{background:var(--bg)}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<style>
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>CQRS: um modelo para gravar, outro para ler</h1>
+<p>Quem compra precisa de regras: há estoque? Quem navega precisa de velocidade: mostre a página já. CQRS separa os dois lados, para cada um ser bom no seu trabalho.</p>
+<p>Compre algumas vezes seguidas e repare: a tela demora um pouco para acompanhar.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#niveis">Níveis</a><a href="#sincronizar">Sincronização</a><a href="#eventos">Event sourcing</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>No casco eu guardo tudo. Na vitrine, só o que você veio ver.</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 272" role="img" aria-label="A compra vai ao modelo de escrita, que envia um evento ao modelo de leitura, usado pela tela."></svg><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="buy">■ Comprar 1</button><button data-d="500" aria-pressed="false">Atraso curto</button><button data-d="3000" aria-pressed="true">Atraso longo</button><button id="again">Recomeçar</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Comandos mudam, consultas leem</h2><p>A sigla vem de <em>Command Query Responsibility Segregation</em>. A regra é simples: o código que altera dados e o código que lê dados usam modelos diferentes.</p></div>
+<div class="duo">
+<div><h3>Comando</h3><code class="cd cm">FazerPedido(produto, quantidade)</code><ul class="plain"><li>Diz uma intenção: algo que alguém quer fazer.</li><li>Passa pelas regras e pode ser recusado.</li><li>Muda dados e devolve pouco: um id, ou o motivo da recusa.</li></ul></div>
+<div><h3>Consulta</h3><code class="cd">MeusPedidos(cliente)</code><ul class="plain"><li>Faz uma pergunta e não muda nada.</li><li>Devolve os dados no formato que a tela usa.</li><li>Pode ser repetida e guardada em cache sem medo.</li></ul></div>
+</div>
+<div class="two sub">
+<div class="fig"><h3>O problema: um modelo para tudo</h3><p>A mesma classe <code>Pedido</code> valida regras, monta telas e alimenta relatórios. Cada tela nova pede mais joins e campos, e mexer numa parte ameaça as outras.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Leituras e escritas passam pelo mesmo modelo antes de chegar ao banco."></svg></div>
+<div class="fig"><h3>A solução: dois modelos</h3><p>O de escrita protege as regras. O de leitura já guarda a resposta pronta, sem joins. Cada um muda e cresce sem atrapalhar o outro.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Escritas vão ao modelo de escrita, leituras vão ao modelo de leitura, e os dois são sincronizados."></svg></div>
+</div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">Pausar</button></div>
+</section>
+
+<section class="band zone" id="niveis">
+<div class="head"><h2>CQRS tem níveis, e o primeiro já ajuda</h2><p>CQRS não obriga ninguém a ter dois bancos. Comece pelo nível 1 e suba só quando houver um problema concreto.</p></div>
+<div class="lab"><div class="ctl"><button data-l="0" aria-pressed="true">1. Só o código</button><button data-l="1" aria-pressed="false">2. Tabelas de leitura</button><button data-l="2" aria-pressed="false">3. Dois bancos</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 324" role="img" aria-label="Desenho do nível escolhido"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><dl><dt>Você ganha</dt><dd id="lg"></dd><dt>Você paga</dt><dd id="lc"></dd></dl></div></div></div>
+</section>
+
+<section class="band" id="sincronizar">
+<div class="head"><h2>Com modelos separados, o desafio é sincronizar</h2><p>A escrita grava e avisa com um evento, como “pedido feito”. Um <strong>projetor</strong> recebe o evento e atualiza o modelo de leitura.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: gravar em dois lugares</h3><p>Salvar no banco e publicar a mensagem são duas operações. Se a aplicação cair entre elas, o pedido existe, mas a tela nunca o mostra.</p><svg id="f3" viewBox="0 0 380 340" role="img" aria-label="O pedido foi gravado no banco, mas a mensagem falhou no caminho."></svg></div>
+<div class="fig"><h3>A solução: a tabela outbox</h3><p>O evento é gravado numa tabela do mesmo banco, na mesma transação do pedido. Ou os dois são salvos, ou nenhum. Depois, um publicador envia o que está na tabela.</p><svg id="f4" viewBox="0 0 380 340" role="img" aria-label="Pedido e evento são gravados numa só transação, e um publicador envia o evento à mensageria."></svg></div>
+</div>
+<div class="two sub">
+<div class="lab"><h3>Teste: a mensagem chegou duas vezes</h3><p>O publicador tenta de novo quando não recebe confirmação, então um evento pode chegar repetido. Veja o contador de pedidos do dia.</p>
+<div class="ctl"><button data-p="0" aria-pressed="true">Sem proteção</button><button data-p="1" aria-pressed="false">Conferindo o id</button></div>
+<div class="ev" id="ev"></div><div aria-live="polite"><p class="big" id="cnt"></p><p id="cntt"></p></div></div>
+<div><h3>O cuidado principal: a tela atrasada</h3><p>A leitura fica correta depois de um instante. Isso se chama <em>consistência eventual</em>. Para o usuário não estranhar:</p><ul class="plain"><li><strong>Use a resposta do comando.</strong> Mostre “pedido recebido” com os dados que você acabou de enviar.</li><li><strong>Leia da escrita quando precisar.</strong> Logo após uma ação do próprio usuário, por exemplo.</li><li><strong>Decida sempre na escrita.</strong> A tela pode dizer que há estoque. Quem confirma é o comando.</li></ul>
+<h3 style="margin-top:28px">A vantagem escondida</h3><p>O modelo de leitura é descartável. Mudou a tela? Crie uma tabela nova, preencha com os dados da escrita e apague a antiga.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="eventos">
+<div class="head"><h2>CQRS não é event sourcing</h2><p>Os dois aparecem juntos com frequência, mas são decisões separadas. Dá para usar CQRS com tabelas comuns.</p></div>
+<div class="duo">
+<div><h3>Guardar o estado</h3><p>O banco tem só o valor de agora. É o jeito comum, e basta para a maioria dos sistemas.</p><div class="ev"><div><span>Estoque do produto 42</span><b>7</b></div></div></div>
+<div><h3>Guardar os eventos</h3><p>No event sourcing, o banco tem tudo o que aconteceu, e o valor de agora é a soma.</p><div class="ev"><div><span>Estoque recebido</span><b>+10</b></div><div><span>Pedido feito</span><b>−2</b></div><div><span>Pedido feito</span><b>−1</b></div><div><span>Resultado</span><b>7</b></div></div></div>
+</div>
+<p>O event sourcing dá histórico completo, útil em bancos e auditoria. Em troca, consultar fica difícil sem um modelo de leitura. Por isso ele costuma vir com CQRS, e não o contrário.</p>
+<div class="sub"><h3>Três ideias que se confundem</h3>
+<table class="stack"><thead><tr><th>Ideia</th><th>O que separa</th><th>Formato da leitura</th><th>Use para</th></tr></thead><tbody>
+<tr><td><b>CQRS</b></td><td>O modelo de escrita e o de leitura</td><td>Diferente, feito para a tela</td><td>Regras complexas com telas variadas</td></tr>
+<tr><td><b>Event sourcing</b></td><td>Nada: muda o que é guardado</td><td>Precisa ser montado a partir dos eventos</td><td>Histórico e auditoria</td></tr>
+<tr><td><b><a href="/banco#replicas">Read replica</a></b></td><td>Só o servidor</td><td>Igual ao original</td><td>Muito volume de leitura</td></tr></tbody></table></div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java com Spring</h2><p>Não é preciso framework de CQRS para começar. Classes separadas resolvem.</p></div>
+<div class="two">
+<div><h3>O comando</h3><p>Valida, grava e deixa o evento na outbox, tudo na mesma transação.</p>
+<pre>record FazerPedido(
+  UUID pedidoId, UUID clienteId,
+  UUID produtoId, int quantidade) {}
+
+@Service
+class FazerPedidoHandler {
+
+  @Transactional
+  UUID executar(FazerPedido cmd) {
+    var produto = produtos
+      .buscarComTrava(cmd.produtoId());
+    // recusa se faltar estoque
+    produto.reservar(cmd.quantidade());
+
+    pedidos.salvar(Pedido.novo(cmd));
+    outbox.salvar(PedidoFeito.de(cmd));
+    return cmd.pedidoId();
+  }
+}</pre></div>
+<div><h3>A consulta</h3><p>Vai direto à tabela de leitura, sem passar pelas entidades.</p>
+<pre>record PedidoResumo(
+  UUID id, String produto,
+  String situacao) {}
+
+@Service
+class MeusPedidosQuery {
+
+  List&lt;PedidoResumo&gt; executar(
+      UUID clienteId) {
+    return jdbc.sql("""
+        SELECT id, produto, situacao
+        FROM pedidos_resumo
+        WHERE cliente_id = :cliente
+        ORDER BY feito_em DESC
+        """)
+      .param("cliente", clienteId)
+      .query(PedidoResumo.class)
+      .list();
+  }
+}</pre></div>
+</div>
+<div class="two sub">
+<div><h3>O projetor</h3><p>Só existe no nível 3 e nas tabelas de leitura atualizadas por evento.</p>
+<pre>@Component
+class PedidosProjetor {
+
+  @KafkaListener(topics = "pedidos")
+  @Transactional
+  void aoReceber(PedidoFeito evento) {
+    // false se este id já foi tratado
+    if (!processados.registrar(evento.id()))
+      return;
+    resumo.inserir(evento);
+  }
+}</pre></div>
+<div><h3>Detalhes que importam</h3><ul class="plain"><li><strong>Id criado antes do envio:</strong> com o <code>pedidoId</code> vindo de quem chama, repetir o comando não cria dois pedidos, desde que o id seja único no banco.</li><li><strong>Mesma transação no projetor:</strong> o registro do id e a atualização da leitura precisam ser salvos juntos.</li><li><strong>Ordem:</strong> use o id do pedido como chave da mensagem no Kafka. Assim, os eventos do mesmo pedido chegam em sequência.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>A maioria dos sistemas não precisa do nível 3</h2><p>Martin Fowler, que ajudou a divulgar o padrão, <a href="https://www.martinfowler.com/bliki/CQRS.html">recomenda cautela</a>: ele serve bem a algumas partes de um sistema, raramente ao sistema inteiro.</p></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>As regras de escrita são complexas e as telas pedem formatos bem diferentes.</li><li>Há muito mais leitura do que escrita, e uma precisa crescer sem a outra.</li><li>Uma tela junta dados de vários serviços.</li><li>Várias pessoas alteram os mesmos dados ao mesmo tempo.</li></ul></div>
+<div><h3>Evite quando</h3><ul class="plain"><li>É um cadastro simples: criar, listar, editar e apagar.</li><li>A tela precisa estar sempre exata, sem nenhum atraso.</li><li>O problema é só uma query lenta. Tente antes <a href="/banco#indices">índices</a> e <a href="/banco#cache">cache</a>.</li><li>O time ainda não opera mensageria com segurança.</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Separar comandos e consultas no código</li><li>Uma tabela de leitura para a tela mais lenta</li><li>Outbox e projetor</li><li>Banco de leitura próprio</li></ol></div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada parte</h2><p>No nível 1, nenhuma é obrigatória. Elas ajudam conforme você sobe.</p></div>
+<div class="two tech">
+<div><h3>Código e eventos</h3>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> <a href="https://www.axoniq.io/framework">Axon Framework</a> (CQRS e event sourcing), Spring Modulith (eventos entre módulos)</li><li><strong>.NET:</strong> <a href="https://code-maze.com/dotnet-wolverine-library/">Wolverine, de licença MIT; MediatR, que passou a ter licença dupla em 2025</a></li><li><strong>Node:</strong> NestJS (<code>@nestjs/cqrs</code>)</li></ul>
+<h4>Banco de eventos</h4><ul><li>KurrentDB (antes chamado EventStoreDB), Axon Server, Marten (.NET sobre PostgreSQL)</li></ul></div>
+<div><h3>Sincronização e leitura</h3>
+<h4>Mensageria</h4><ul><li>Apache Kafka, RabbitMQ, Amazon SQS e SNS, Google Pub/Sub</li></ul>
+<h4>Outbox e captura de mudanças</h4><ul><li><strong><a href="https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html">Debezium</a></strong>: lê a tabela outbox pelo log do banco e publica no Kafka</li></ul>
+<h4>Modelos de leitura</h4><ul><li><strong>Mesmo banco:</strong> tabelas próprias ou <em>materialized views</em></li><li><strong>Busca e filtros:</strong> Elasticsearch, OpenSearch</li><li><strong>Acesso por chave:</strong> Redis, DynamoDB</li><li><strong>Relatórios:</strong> ClickHouse</li></ul></div>
+</div>
+<p class="note" style="margin-top:28px">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p>
+</section>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const S={w:3,r:3,d:3000,ev:0,run:0};
+const P={cmd:'M150 46L88 116',evt:'M88 188V244H292V188'};
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const base=[[110,6,160,'Tela da loja']];
+$('sim').innerHTML=`<path class="e" d="${P.cmd}"/><path class="e" d="M292 116L230 46"/><path class="e dash" d="${P.evt}"/><g id="fx"></g>`+base.map(node).join('')+[[8,'Escrita','sw','estoque real'],[212,'Leitura','sr','o que a tela vê']].map(([x,t,i,s])=>`<g class="n" id="${i}"><rect x="${x}" y="116" width="160" height="72" rx="5"/><text class="t" x="${x+14}" y="146">${t}</text><text class="s" x="${x+14}" y="170">${s}</text><text class="v" x="${x+144}" y="148" text-anchor="end"></text></g>`).join('')+label([96,84,'Comando','end'])+label([290,84,'Consulta'])+label([190,264,'Evento a caminho','middle']);
+const say=t=>$('st').textContent=t;
+const paint=()=>{$('sw').querySelector('.v').textContent=S.w;$('sr').querySelector('.v').textContent=S.r;$('sr').setAttribute('class',S.w!==S.r?'n late':'n')};
+const go=(k,ms,done)=>{const run=S.run,g=document.createElementNS('http://www.w3.org/2000/svg','path');g.setAttribute('d',P[k]);const L=g.getTotalLength(),m=document.createElementNS('http://www.w3.org/2000/svg','rect');m.setAttribute('class','w');m.setAttribute('width',12);m.setAttribute('height',12);$('fx').append(m);const t0=performance.now();
+const step=()=>{if(run!==S.run)return m.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=g.getPointAtLength((still()?.5:f)*L);m.setAttribute('x',q.x-6);m.setAttribute('y',q.y-6);if(f<1)requestAnimationFrame(step);else{m.remove();done()}};step()};
+const word=()=>S.w===S.r?'Escrita e leitura estão iguais.':`A escrita já tem ${S.w}, mas a tela ainda mostra ${S.r}. O evento está a caminho.`;
+$('buy').onclick=()=>go('cmd',450,()=>{if(!S.w){say(S.r?`Comando recusado: não há estoque, embora a tela ainda mostre ${S.r}. Quem decide é a escrita.`:'Comando recusado: não há estoque.');return}
+S.w--;paint();say(word());go('evt',S.d,()=>{S.r--;paint();say(word())})});
+$('again').onclick=()=>{S.run++;S.w=S.r=3;$('fx').innerHTML='';paint();say(start)};
+const start='Há 3 unidades. Escrita e leitura estão iguais.';paint();say(start);
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+press('[data-d]',b=>S.d=+b.dataset.d);
+
+const app=[120,6,140,'Aplicação'];
+draw('f1',{nodes:[app,[95,108,190,'Um modelo só','Regras, telas, relatórios','hot'],[120,222,140,'Banco']],flows:[['M155 46V108','w',2,1.8],['M190 46V108','r',2,1.5],['M225 46V108','r',2,1.7],['M175 160V222','w',1,1.6],['M205 160V222','r',2,1.5]]});
+draw('f2',{nodes:[app,[8,120,170,'Modelo de escrita','Protege as regras','on'],[202,120,170,'Modelo de leitura','Pronto para a tela','on']],flows:[['M160 46L93 120','w',2,1.8],['M220 46L287 120','r',4,1.6],['M93 172V214H287V172','w',2,2.6,,'dash']],labels:[[112,86,'Comandos','end'],[268,86,'Consultas'],[190,238,'Sincronização','middle']]});
+draw('f3',{nodes:[[120,6,140,'Pedidos'],[8,150,160,'Banco','Gravou','on'],[212,150,160,'Mensageria','Não recebeu','hot'],[212,262,160,'Leitura','Sem o pedido','hot']],flows:[['M160 46L88 150','w',1,1.8],['M220 46L254 96','w',1,1.2]],queue:'<path d="M250 98l18 18M268 98l-18 18" stroke="var(--hot)" stroke-width="4" fill="none"/>'});
+draw('f4',{nodes:[[120,6,140,'Pedidos'],[30,104,150,'Pedido'],[200,104,150,'Outbox','','on'],[110,196,160,'Publicador','Tenta até conseguir'],[110,290,160,'Mensageria']],flows:[['M160 46L105 104','w',1,1.6],['M220 46L275 104','w',1,1.6],['M275 144V222H270','w',1,1.6],['M190 248V290','w',1,1.3]],queue:'<rect x="18" y="92" width="344" height="64" rx="8" fill="none" stroke="var(--soft)" stroke-dasharray="5 4"/>',labels:[[190,82,'Uma transação','middle']]});
+
+const code=[app,[20,92,150,'Comandos','Regras'],[210,92,150,'Consultas','Só leem']],top2=[['M160 46L95 92','w',1,1.5],['M220 46L285 92','r',3,1.5]],down=[['M95 144V206','w',1,1.4],['M285 144V206','r',3,1.4]];
+const LV=[
+[{nodes:[...code,[105,206,170,'Banco','Mesmas tabelas','on']],flows:[...top2,['M95 144L150 206','w',1,1.4],['M285 144L230 206','r',3,1.4]]},'Classes separadas, um banco','Comandos usam as entidades e as regras. Consultas fazem SQL direto para a tela.','Código mais simples de entender e telas mais rápidas de criar.','Quase nada. Sem atraso e sem infraestrutura nova.'],
+[{nodes:[...code,[20,206,150,'Tabelas','Normalizadas'],[210,206,150,'Tabela de leitura','Já montada','on']],flows:[...top2,...down,['M170 232H210','w',1,1.2,,'dash']],labels:[[190,284,'Tudo no mesmo banco','middle']]},'Uma tabela pronta para a tela','A leitura ganha tabelas próprias ou views materializadas, sem joins.','Telas pesadas ficam rápidas, e os dois lados ainda cabem numa transação.','Mais espaço e escritas um pouco mais lentas, ou atraso até a view ser atualizada.'],
+[{nodes:[...code,[20,206,150,'Banco de escrita','Fonte da verdade'],[210,206,150,'Banco de leitura','Formato da tela','on']],flows:[...top2,...down,['M95 258V290H285V258','w',2,2.4,,'dash']],labels:[[190,314,'Eventos','middle']]},'Cada lado com o seu banco','A escrita publica eventos, e a leitura monta a própria cópia, até em outra tecnologia.','Cada lado cresce sozinho e usa o banco que faz mais sentido.','Consistência eventual, mensageria, reprocessamento e mais coisas para monitorar.']];
+const level=i=>{const [o,t,p,g,c]=LV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p;$('lg').textContent=g;$('lc').textContent=c};
+press('[data-l]',b=>level(+b.dataset.l));level(0);
+
+const dup=p=>{$('ev').innerHTML=[41,42,42].map((n,i)=>`<div class="${i===2?(p?'dup off':'dup'):''}"><span>#${n} Pedido feito</span><b>${i===2?(p?'ignorado':'repetido, +1'):'+1'}</b></div>`).join('');$('cnt').textContent=p?'2 pedidos hoje':'3 pedidos hoje';$('cntt').textContent=p?'Certo: o projetor já tinha visto o id 42 e ignorou a cópia.':'Errado: só houve 2 pedidos, e um foi contado duas vezes.'};
+press('[data-p]',b=>dup(+b.dataset.p));dup(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

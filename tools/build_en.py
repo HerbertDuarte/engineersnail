@@ -12,6 +12,7 @@ PAGES = {
     'index.html': ('/', 'en/index.html', '/en'),
     'banco/index.html': ('/banco', 'en/database/index.html', '/en/database'),
     'observabilidade/index.html': ('/observabilidade', 'en/observability/index.html', '/en/observability'),
+    'cqrs/index.html': ('/cqrs', 'en/cqrs/index.html', '/en/cqrs'),
 }
 data = json.load(open(os.path.join(ROOT, 'tools/en.json'), encoding='utf-8'))
 T, S = data['texts'], data['scripts']
@@ -52,7 +53,7 @@ for src, (url_pt, dst, url_en) in PAGES.items():
             out.append(p)
     page = ''.join(out).replace('<html lang="pt-BR">', '<html lang="en">')
     for pt, _, en in PAGES.values():
-        page = re.sub(rf'(<a(?: class="\w+")? href="){pt}"(?! hreflang)', rf'\g<1>{en}"', page)
+        page = re.sub(rf'(<a(?: class="\w+")? href="){pt}(#[\w-]+)?"(?! hreflang)', lambda m, en=en: m[1] + en + (m[2] or '') + '"', page)
     path = os.path.join(ROOT, dst)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf-8').write(page)
