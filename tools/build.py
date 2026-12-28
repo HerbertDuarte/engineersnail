@@ -44,7 +44,7 @@ def header(slug, l):
     casa = url('capa', l)
     temas = casa + '#temas'
     return ('<style>\n' + ler(TOOLS, 'parts/header.css') + '</style>\n'
-            f'<div class="site"><a class="brand" href="{casa}"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a>'
+            f'<div class="site"><a class="brand" href="{casa}"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a>'
             + lang(f'<nav aria-label="⟦Principal‖Main⟧"><a href="{temas}">⟦Temas‖Topics⟧</a></nav>'
                    f'<div class="lang" role="group" aria-label="⟦Idioma‖Language⟧">', l) + sw + '</div></div>\n')
 
