@@ -1,0 +1,134 @@
+<!--title ⟦Mensageria‖Messaging⟧-->
+<!--desc ⟦Mensageria explicada com desenhos animados: filas, tópicos, partições, garantias de entrega e exemplos em Java com Kafka.‖Messaging explained with animated drawings: queues, topics, partitions, delivery guarantees and Java examples with Kafka.⟧-->
+<style>
+.parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
+.parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
+.parts i .hotk{background:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧</h1>
+<p>⟦Quando um serviço chama outro e espera, os dois ficam presos: se um para, o outro para também. Com uma fila no meio, quem envia deixa a mensagem e continua. Quem recebe trata no próprio ritmo.‖When one service calls another and waits, the two are tied together: if one stops, so does the other. With a queue in between, the sender leaves the message and carries on. The receiver handles it at its own pace.⟧</p>
+<p>⟦Envie 10 pedidos de uma vez e depois aumente os consumidores.‖Send 10 orders at once, then add consumers.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#topicos">⟦Filas e tópicos‖Queues and topics⟧</a><a href="#particoes">⟦Partições‖Partitions⟧</a><a href="#garantias">⟦Garantias‖Guarantees⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Pode deixar na fila. Eu chego lá.‖Leave it in the queue. I'll get there.⟧</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 292" role="img" aria-label="⟦A loja coloca pedidos em uma fila, e os consumidores os retiram um a um.‖The shop puts orders in a queue, and consumers take them one by one.⟧"></svg><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="one">■ ⟦Enviar 1‖Send 1⟧</button><button id="ten">■ ⟦Enviar 10‖Send 10⟧</button><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+<div class="ctl"><button data-w="1" aria-pressed="true">⟦1 consumidor‖1 consumer⟧</button><button data-w="2" aria-pressed="false">2</button><button data-w="3" aria-pressed="false">3</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦A fila separa quem pede de quem faz‖A queue separates who asks from who does⟧</h2><p>⟦Uma mensagem é um recado com dados, como “pedido 42 foi feito”. Um <em>broker</em>, como Kafka ou RabbitMQ, guarda esse recado até alguém tratar.‖A message is a note with data, such as “order 42 was placed”. A <em>broker</em>, such as Kafka or RabbitMQ, keeps that note until someone handles it.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: todos esperam por todos‖The problem: everyone waits for everyone⟧</h3><p>⟦Para concluir a compra, Pedidos chama três serviços e espera cada um. Se o de e-mail cair, a compra falha, embora o cliente nem precisasse do e-mail naquele instante.‖To finish a purchase, Orders calls three services and waits for each. If email goes down, the purchase fails, even though the customer didn't need the email at that very moment.⟧</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="⟦O serviço de pedidos chama três serviços diretamente, e um deles está fora do ar.‖The order service calls three services directly, and one of them is down.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: avisar e continuar‖The solution: announce and carry on⟧</h3><p>⟦Pedidos publica uma mensagem e responde ao cliente. Cada serviço lê quando puder. O de e-mail voltou uma hora depois? As mensagens ainda estão lá.‖Orders publishes one message and replies to the customer. Each service reads it when it can. Email came back an hour later? The messages are still there.⟧</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="⟦O serviço de pedidos publica no broker, e os três serviços leem dele.‖The order service publishes to the broker, and the three services read from it.⟧"></svg></div>
+</div>
+<div class="two sub">
+<div><h3>⟦O que você ganha‖What you gain⟧</h3><ul class="plain"><li>⟦<strong>Picos absorvidos:</strong> a fila cresce na promoção e esvazia depois, sem derrubar ninguém.‖<strong>Absorbed spikes:</strong> the queue grows during a sale and drains afterwards, without taking anyone down.⟧</li><li>⟦<strong>Falhas isoladas:</strong> um serviço parado atrasa só o trabalho dele.‖<strong>Isolated failures:</strong> a stopped service delays only its own work.⟧</li><li>⟦<strong>Crescer fica fácil:</strong> um serviço novo passa a ler as mensagens, sem mudar quem envia.‖<strong>Easy growth:</strong> a new service starts reading the messages, with no change to the sender.⟧</li></ul></div>
+<div><h3>⟦O que você paga‖What you pay⟧</h3><ul class="plain"><li>⟦<strong>A resposta vem depois:</strong> a tela diz “recebemos seu pedido”, não “tudo pronto”.‖<strong>The answer comes later:</strong> the screen says “we got your order”, not “all done”.⟧</li><li>⟦<strong>Mais difícil de seguir:</strong> um erro pode aparecer minutos depois, em outro serviço. <a href="@observabilidade#traces">Traces</a> ajudam muito.‖<strong>Harder to follow:</strong> an error may show up minutes later, in another service. <a href="@observabilidade#traces">Traces</a> help a lot.⟧</li><li>⟦<strong>Mais uma peça para cuidar:</strong> o broker vira parte crítica do sistema.‖<strong>One more piece to look after:</strong> the broker becomes a critical part of the system.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="topicos">
+<div class="head"><h2>⟦Fila divide o trabalho, tópico espalha a notícia‖A queue splits the work, a topic spreads the news⟧</h2><p>⟦A pergunta que decide: cada mensagem deve ser tratada uma vez só, ou por todos os interessados?‖The deciding question: should each message be handled only once, or by everyone interested?⟧</p></div>
+<div class="lab"><div class="ctl"><button data-q="0" aria-pressed="true">⟦Fila‖Queue⟧</button><button data-q="1" aria-pressed="false">⟦Tópico‖Topic⟧</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 300" role="img" aria-label="⟦Desenho da opção escolhida‖Drawing of the chosen option⟧"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><div class="parts" id="got"></div></div></div></div>
+</section>
+
+<section class="band" id="particoes">
+<div class="head"><h2>⟦No Kafka, partições dão ordem e velocidade‖In Kafka, partitions give you order and speed⟧</h2><p>⟦Um tópico é dividido em partições. Dentro de uma partição a ordem é garantida. Entre partições, não. Os consumidores de um grupo repartem as partições entre si.‖A topic is split into partitions. Order is guaranteed within a partition, but not across them. The consumers in a group share the partitions among themselves.⟧</p></div>
+<div class="two">
+<div class="lab"><h3>⟦Teste: quantos consumidores?‖Try it: how many consumers?⟧</h3><p>⟦Este tópico tem 4 partições. Mude o tamanho do grupo.‖This topic has 4 partitions. Change the size of the group.⟧</p>
+<div class="ctl" id="cg"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
+<div class="parts" id="asg" style="--bg:var(--zone)"></div><p id="asgt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="lab"><h3>⟦Teste: a chave decide a partição‖Try it: the key decides the partition⟧</h3><p>⟦Mensagens com a mesma chave vão sempre para a mesma partição. Acompanhe o pedido 42: feito, pago e enviado.‖Messages with the same key always go to the same partition. Follow order 42: placed, paid and shipped.⟧</p>
+<div class="ctl"><button data-k="0" aria-pressed="false">⟦Sem chave‖No key⟧</button><button data-k="1" aria-pressed="true">⟦Chave = id do pedido‖Key = order id⟧</button></div>
+<div class="parts" id="key" style="--bg:var(--zone)"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+</div>
+<p style="margin-top:28px">⟦Desde a versão 4.2, o Kafka também tem <em>share groups</em>, que <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">funcionam como uma fila comum</a>: vários consumidores leem a mesma partição, com confirmação por mensagem. Em troca, você abre mão da ordem.‖Since version 4.2, Kafka also has <em>share groups</em>, which <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">work like an ordinary queue</a>: several consumers read the same partition, with acknowledgement per message. In exchange, you give up ordering.⟧</p>
+</section>
+
+<section class="band zone" id="garantias">
+<div class="head"><h2>⟦Uma mensagem pode se perder ou chegar duas vezes‖A message can be lost or arrive twice⟧</h2><p>⟦O consumidor avisa o broker quando terminou: é a <em>confirmação</em>. O momento desse aviso decide o que acontece se ele cair no meio.‖The consumer tells the broker when it is done: this is the <em>acknowledgement</em>. The moment it does so decides what happens if it crashes halfway.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o consumidor caiu durante a cobrança‖Try it: the consumer crashed while charging⟧</h3>
+<div class="ctl"><button data-a="0" aria-pressed="false">⟦Confirma antes‖Acknowledge first⟧</button><button data-a="1" aria-pressed="true">⟦Confirma depois‖Acknowledge after⟧</button><button data-a="2" aria-pressed="false">⟦Depois, conferindo o id‖After, checking the id⟧</button></div>
+<div class="two" style="margin-top:8px"><ol class="ev" id="ack" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="ackr"></p><p id="ackt"></p></div></div></div>
+<p>⟦Na prática, use <strong>pelo menos uma vez</strong> com um consumidor <em>idempotente</em>: tratar a mesma mensagem duas vezes dá o mesmo resultado que tratar uma. Vale também usar uma <a href="@cqrs#sincronizar">outbox</a> do lado de quem envia.‖In practice, use <strong>at least once</strong> with an <em>idempotent</em> consumer: handling the same message twice gives the same result as handling it once. An <a href="@cqrs#sincronizar">outbox</a> on the sending side helps too.⟧</p>
+<div class="two sub">
+<div class="fig"><h3>⟦O problema: a mensagem que sempre falha‖The problem: the message that always fails⟧</h3><p>⟦Um pedido chega com dados inválidos. O consumidor falha, tenta de novo e falha outra vez. Enquanto isso, as mensagens de trás esperam.‖An order arrives with invalid data. The consumer fails, retries and fails again. Meanwhile, the messages behind it wait.⟧</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="⟦Uma mensagem com defeito bloqueia as outras na fila.‖A faulty message blocks the others in the queue.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: dead letter queue‖The solution: a dead letter queue⟧</h3><p>⟦Depois de algumas tentativas, a mensagem vai para uma fila separada, e as outras seguem. Alguém investiga depois, por isso crie um alerta para ela.‖After a few attempts, the message goes to a separate queue and the others move on. Someone looks into it later, so set up an alert for it.⟧</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="⟦A mensagem com defeito é desviada para uma fila separada.‖The faulty message is diverted to a separate queue.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com Spring Kafka‖In practice, in Java with Spring Kafka⟧</h2></div>
+<div class="two">
+<div><h3>⟦Quem envia‖The sender⟧</h3><p>⟦O segundo argumento é a chave. Com o id do pedido, os eventos dele ficam em ordem.‖The second argument is the key. With the order id, its events stay in order.⟧</p>
+<pre>@Service
+class ⟦PedidosPublicador‖OrdersPublisher⟧ {
+
+  void ⟦publicar(PedidoFeito evento)‖publish(OrderPlaced event)⟧ {
+    kafka.send(
+      "⟦pedidos‖orders⟧",
+      ⟦evento.pedidoId()‖event.orderId()⟧.toString(),
+      ⟦evento‖event⟧);
+  }
+}</pre></div>
+<div><h3>⟦Quem recebe‖The receiver⟧</h3><p>⟦Cada <code>groupId</code> recebe uma cópia. Dentro do grupo, as partições são repartidas.‖Each <code>groupId</code> gets a copy. Within the group, the partitions are shared out.⟧</p>
+<pre>@Component
+class ⟦ReservaDeEstoque‖StockReservation⟧ {
+
+  @KafkaListener(
+    topics = "⟦pedidos‖orders⟧",
+    groupId = "⟦estoque‖inventory⟧")
+  @Transactional
+  void ⟦aoReceber(PedidoFeito evento)‖onReceive(OrderPlaced event)⟧ {
+    ⟦if (!processados.registrar(evento.id()))‖if (!processed.register(event.id()))⟧
+      return; // ⟦repetida: ignora‖duplicate: ignore⟧
+    ⟦estoque.reservar(evento)‖inventory.reserve(event)⟧;
+  }
+}</pre></div>
+</div>
+<div class="two sub">
+<div><h3>⟦Tentativas e dead letter‖Retries and dead letter⟧</h3><p>⟦Três novas tentativas, com um segundo entre elas. Depois, a mensagem vai para o tópico de falhas.‖Three more attempts, one second apart. Then the message goes to the failure topic.⟧</p>
+<pre>@Bean
+DefaultErrorHandler ⟦erros‖errors⟧(
+    KafkaTemplate&lt;?, ?&gt; kafka) {
+  return new DefaultErrorHandler(
+    new DeadLetterPublishingRecoverer(kafka),
+    new FixedBackOff(1000L, 3));
+}</pre></div>
+<div><h3>⟦Detalhes que importam‖Details that matter⟧</h3><ul class="plain"><li>⟦<strong>Mensagem pequena:</strong> envie o id e os dados essenciais, não o objeto inteiro.‖<strong>Small messages:</strong> send the id and the essential data, not the whole object.⟧</li><li>⟦<strong>Contrato que evolui:</strong> acrescente campos opcionais, mas não renomeie nem apague os que já existem.‖<strong>Contracts that evolve:</strong> add optional fields, but don't rename or delete existing ones.⟧</li><li>⟦<strong>Vigie o atraso:</strong> o <em>lag</em> é quantas mensagens faltam tratar. Se ele só cresce, falta consumidor ou algo está lento.‖<strong>Watch the lag:</strong> <em>lag</em> is how many messages are still waiting. If it only grows, you need more consumers or something is slow.⟧</li></ul><p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.‖The examples are shortened: imports, constructors and the data access classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>⟦Nem toda conversa precisa de fila‖Not every conversation needs a queue⟧</h2><p>⟦Se quem pergunta precisa da resposta agora, uma chamada direta é mais simples.‖If the caller needs the answer right now, a direct call is simpler.⟧</p></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦O trabalho pode ser feito depois: e-mail, nota fiscal, relatório.‖The work can be done later: email, invoice, report.⟧</li><li>⟦Vários serviços reagem ao mesmo acontecimento.‖Several services react to the same event.⟧</li><li>⟦A carga vem em picos que você não controla.‖Load comes in spikes you don't control.⟧</li></ul></div>
+<div><h3>⟦Evite quando‖Avoid it when⟧</h3><ul class="plain"><li>⟦A tela depende da resposta para continuar, como um login.‖The screen needs the answer to continue, such as a login.⟧</li><li>⟦Há um serviço só, e uma tarefa em segundo plano resolve.‖There is a single service, and a background task is enough.⟧</li><li>⟦O time não teria como operar e monitorar o broker.‖The team couldn't operate and monitor the broker.⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Dois estilos de broker‖Two styles of broker⟧</h3><p>⟦RabbitMQ e SQS nasceram como filas. O Kafka é um log: um registro em ordem, que se pode reler.‖RabbitMQ and SQS began as queues. Kafka is a log: an ordered record that can be read again.⟧</p>
+<table class="stack"><thead><tr><th>⟦Pergunta‖Question⟧</th><th>⟦Fila‖Queue⟧</th><th>Log</th></tr></thead><tbody>
+<tr><td><b>⟦Depois de lida‖Once read⟧</b></td><td>⟦A mensagem é apagada‖The message is deleted⟧</td><td>⟦Fica guardada pelo prazo que você definir‖It is kept for as long as you set⟧</td></tr>
+<tr><td><b>⟦Reler o passado‖Rereading the past⟧</b></td><td>⟦Em geral, não‖Usually not⟧</td><td>⟦Sim, é só voltar a posição‖Yes, just move the position back⟧</td></tr>
+<tr><td><b>⟦Ordem‖Order⟧</b></td><td>⟦Limitada quando há vários consumidores‖Limited with several consumers⟧</td><td>⟦Garantida dentro da partição‖Guaranteed within a partition⟧</td></tr>
+<tr><td><b>⟦Melhor para‖Best for⟧</b></td><td>⟦Tarefas e roteamento flexível‖Tasks and flexible routing⟧</td><td>⟦Eventos em grande volume, com muitos leitores‖High-volume events with many readers⟧</td></tr></tbody></table></div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada parte‖Technologies for each part⟧</h2></div>
+<div class="two tech">
+<div><h3>Brokers</h3>
+<h4>⟦Filas‖Queues⟧</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li>⟦<strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub‖<strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub⟧</li></ul>
+<h4>⟦Logs de eventos‖Event logs⟧</h4><ul><li>⟦<strong>Apache Kafka:</strong> desde a versão 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">roda sem ZooKeeper</a>‖<strong>Apache Kafka:</strong> since version 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">it runs without ZooKeeper</a>⟧</li><li>⟦<strong>Outros:</strong> Redpanda (compatível com Kafka), Apache Pulsar, NATS JetStream, Redis Streams‖<strong>Others:</strong> Redpanda (Kafka compatible), Apache Pulsar, NATS JetStream, Redis Streams⟧</li></ul></div>
+<div><h3>⟦Libs e ferramentas‖Libraries and tools⟧</h3>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
+<h4>⟦Contratos e testes‖Contracts and tests⟧</h4><ul><li>⟦<strong>Contratos:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI‖<strong>Contracts:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI⟧</li><li>⟦<strong>Testes:</strong> Testcontainers‖<strong>Tests:</strong> Testcontainers⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Uma tarefa que pode esperar, como o e-mail‖One task that can wait, such as email⟧</li><li>⟦Consumidor idempotente‖Idempotent consumer⟧</li><li>⟦Tentativas e dead letter‖Retries and dead letter⟧</li><li>⟦Alerta de lag‖Lag alert⟧</li><li>⟦Outbox em quem envia‖Outbox on the sender⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+</section>

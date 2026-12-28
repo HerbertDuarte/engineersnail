@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mensageria | engineersnail</title>
+<meta name="description" content="Mensageria explicada com desenhos animados: filas, tópicos, partições, garantias de entrega e exemplos em Java com Kafka.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/mensageria">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/messaging">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/messaging" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
+.parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
+.parts i .hotk{background:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Mensageria: deixe o recado e siga em frente</h1>
+<p>Quando um serviço chama outro e espera, os dois ficam presos: se um para, o outro para também. Com uma fila no meio, quem envia deixa a mensagem e continua. Quem recebe trata no próprio ritmo.</p>
+<p>Envie 10 pedidos de uma vez e depois aumente os consumidores.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#topicos">Filas e tópicos</a><a href="#particoes">Partições</a><a href="#garantias">Garantias</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Pode deixar na fila. Eu chego lá.</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 292" role="img" aria-label="A loja coloca pedidos em uma fila, e os consumidores os retiram um a um."></svg><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="one">■ Enviar 1</button><button id="ten">■ Enviar 10</button><button id="pause" aria-pressed="false">Pausar</button></div>
+<div class="ctl"><button data-w="1" aria-pressed="true">1 consumidor</button><button data-w="2" aria-pressed="false">2</button><button data-w="3" aria-pressed="false">3</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>A fila separa quem pede de quem faz</h2><p>Uma mensagem é um recado com dados, como “pedido 42 foi feito”. Um <em>broker</em>, como Kafka ou RabbitMQ, guarda esse recado até alguém tratar.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: todos esperam por todos</h3><p>Para concluir a compra, Pedidos chama três serviços e espera cada um. Se o de e-mail cair, a compra falha, embora o cliente nem precisasse do e-mail naquele instante.</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="O serviço de pedidos chama três serviços diretamente, e um deles está fora do ar."></svg></div>
+<div class="fig"><h3>A solução: avisar e continuar</h3><p>Pedidos publica uma mensagem e responde ao cliente. Cada serviço lê quando puder. O de e-mail voltou uma hora depois? As mensagens ainda estão lá.</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="O serviço de pedidos publica no broker, e os três serviços leem dele."></svg></div>
+</div>
+<div class="two sub">
+<div><h3>O que você ganha</h3><ul class="plain"><li><strong>Picos absorvidos:</strong> a fila cresce na promoção e esvazia depois, sem derrubar ninguém.</li><li><strong>Falhas isoladas:</strong> um serviço parado atrasa só o trabalho dele.</li><li><strong>Crescer fica fácil:</strong> um serviço novo passa a ler as mensagens, sem mudar quem envia.</li></ul></div>
+<div><h3>O que você paga</h3><ul class="plain"><li><strong>A resposta vem depois:</strong> a tela diz “recebemos seu pedido”, não “tudo pronto”.</li><li><strong>Mais difícil de seguir:</strong> um erro pode aparecer minutos depois, em outro serviço. <a href="/observabilidade#traces">Traces</a> ajudam muito.</li><li><strong>Mais uma peça para cuidar:</strong> o broker vira parte crítica do sistema.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="topicos">
+<div class="head"><h2>Fila divide o trabalho, tópico espalha a notícia</h2><p>A pergunta que decide: cada mensagem deve ser tratada uma vez só, ou por todos os interessados?</p></div>
+<div class="lab"><div class="ctl"><button data-q="0" aria-pressed="true">Fila</button><button data-q="1" aria-pressed="false">Tópico</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 300" role="img" aria-label="Desenho da opção escolhida"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><div class="parts" id="got"></div></div></div></div>
+</section>
+
+<section class="band" id="particoes">
+<div class="head"><h2>No Kafka, partições dão ordem e velocidade</h2><p>Um tópico é dividido em partições. Dentro de uma partição a ordem é garantida. Entre partições, não. Os consumidores de um grupo repartem as partições entre si.</p></div>
+<div class="two">
+<div class="lab"><h3>Teste: quantos consumidores?</h3><p>Este tópico tem 4 partições. Mude o tamanho do grupo.</p>
+<div class="ctl" id="cg"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
+<div class="parts" id="asg" style="--bg:var(--zone)"></div><p id="asgt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="lab"><h3>Teste: a chave decide a partição</h3><p>Mensagens com a mesma chave vão sempre para a mesma partição. Acompanhe o pedido 42: feito, pago e enviado.</p>
+<div class="ctl"><button data-k="0" aria-pressed="false">Sem chave</button><button data-k="1" aria-pressed="true">Chave = id do pedido</button></div>
+<div class="parts" id="key" style="--bg:var(--zone)"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+</div>
+<p style="margin-top:28px">Desde a versão 4.2, o Kafka também tem <em>share groups</em>, que <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">funcionam como uma fila comum</a>: vários consumidores leem a mesma partição, com confirmação por mensagem. Em troca, você abre mão da ordem.</p>
+</section>
+
+<section class="band zone" id="garantias">
+<div class="head"><h2>Uma mensagem pode se perder ou chegar duas vezes</h2><p>O consumidor avisa o broker quando terminou: é a <em>confirmação</em>. O momento desse aviso decide o que acontece se ele cair no meio.</p></div>
+<div class="lab"><h3>Teste: o consumidor caiu durante a cobrança</h3>
+<div class="ctl"><button data-a="0" aria-pressed="false">Confirma antes</button><button data-a="1" aria-pressed="true">Confirma depois</button><button data-a="2" aria-pressed="false">Depois, conferindo o id</button></div>
+<div class="two" style="margin-top:8px"><ol class="ev" id="ack" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="ackr"></p><p id="ackt"></p></div></div></div>
+<p>Na prática, use <strong>pelo menos uma vez</strong> com um consumidor <em>idempotente</em>: tratar a mesma mensagem duas vezes dá o mesmo resultado que tratar uma. Vale também usar uma <a href="/cqrs#sincronizar">outbox</a> do lado de quem envia.</p>
+<div class="two sub">
+<div class="fig"><h3>O problema: a mensagem que sempre falha</h3><p>Um pedido chega com dados inválidos. O consumidor falha, tenta de novo e falha outra vez. Enquanto isso, as mensagens de trás esperam.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="Uma mensagem com defeito bloqueia as outras na fila."></svg></div>
+<div class="fig"><h3>A solução: dead letter queue</h3><p>Depois de algumas tentativas, a mensagem vai para uma fila separada, e as outras seguem. Alguém investiga depois, por isso crie um alerta para ela.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="A mensagem com defeito é desviada para uma fila separada."></svg></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java com Spring Kafka</h2></div>
+<div class="two">
+<div><h3>Quem envia</h3><p>O segundo argumento é a chave. Com o id do pedido, os eventos dele ficam em ordem.</p>
+<pre>@Service
+class PedidosPublicador {
+
+  void publicar(PedidoFeito evento) {
+    kafka.send(
+      "pedidos",
+      evento.pedidoId().toString(),
+      evento);
+  }
+}</pre></div>
+<div><h3>Quem recebe</h3><p>Cada <code>groupId</code> recebe uma cópia. Dentro do grupo, as partições são repartidas.</p>
+<pre>@Component
+class ReservaDeEstoque {
+
+  @KafkaListener(
+    topics = "pedidos",
+    groupId = "estoque")
+  @Transactional
+  void aoReceber(PedidoFeito evento) {
+    if (!processados.registrar(evento.id()))
+      return; // repetida: ignora
+    estoque.reservar(evento);
+  }
+}</pre></div>
+</div>
+<div class="two sub">
+<div><h3>Tentativas e dead letter</h3><p>Três novas tentativas, com um segundo entre elas. Depois, a mensagem vai para o tópico de falhas.</p>
+<pre>@Bean
+DefaultErrorHandler erros(
+    KafkaTemplate&lt;?, ?&gt; kafka) {
+  return new DefaultErrorHandler(
+    new DeadLetterPublishingRecoverer(kafka),
+    new FixedBackOff(1000L, 3));
+}</pre></div>
+<div><h3>Detalhes que importam</h3><ul class="plain"><li><strong>Mensagem pequena:</strong> envie o id e os dados essenciais, não o objeto inteiro.</li><li><strong>Contrato que evolui:</strong> acrescente campos opcionais, mas não renomeie nem apague os que já existem.</li><li><strong>Vigie o atraso:</strong> o <em>lag</em> é quantas mensagens faltam tratar. Se ele só cresce, falta consumidor ou algo está lento.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>Nem toda conversa precisa de fila</h2><p>Se quem pergunta precisa da resposta agora, uma chamada direta é mais simples.</p></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>O trabalho pode ser feito depois: e-mail, nota fiscal, relatório.</li><li>Vários serviços reagem ao mesmo acontecimento.</li><li>A carga vem em picos que você não controla.</li></ul></div>
+<div><h3>Evite quando</h3><ul class="plain"><li>A tela depende da resposta para continuar, como um login.</li><li>Há um serviço só, e uma tarefa em segundo plano resolve.</li><li>O time não teria como operar e monitorar o broker.</li></ul></div>
+</div>
+<div class="sub"><h3>Dois estilos de broker</h3><p>RabbitMQ e SQS nasceram como filas. O Kafka é um log: um registro em ordem, que se pode reler.</p>
+<table class="stack"><thead><tr><th>Pergunta</th><th>Fila</th><th>Log</th></tr></thead><tbody>
+<tr><td><b>Depois de lida</b></td><td>A mensagem é apagada</td><td>Fica guardada pelo prazo que você definir</td></tr>
+<tr><td><b>Reler o passado</b></td><td>Em geral, não</td><td>Sim, é só voltar a posição</td></tr>
+<tr><td><b>Ordem</b></td><td>Limitada quando há vários consumidores</td><td>Garantida dentro da partição</td></tr>
+<tr><td><b>Melhor para</b></td><td>Tarefas e roteamento flexível</td><td>Eventos em grande volume, com muitos leitores</td></tr></tbody></table></div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada parte</h2></div>
+<div class="two tech">
+<div><h3>Brokers</h3>
+<h4>Filas</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li></ul>
+<h4>Logs de eventos</h4><ul><li><strong>Apache Kafka:</strong> desde a versão 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">roda sem ZooKeeper</a></li><li><strong>Outros:</strong> Redpanda (compatível com Kafka), Apache Pulsar, NATS JetStream, Redis Streams</li></ul></div>
+<div><h3>Libs e ferramentas</h3>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
+<h4>Contratos e testes</h4><ul><li><strong>Contratos:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI</li><li><strong>Testes:</strong> Testcontainers</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Uma tarefa que pode esperar, como o e-mail</li><li>Consumidor idempotente</li><li>Tentativas e dead letter</li><li>Alerta de lag</li><li>Outbox em quem envia</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/observabilidade"><span>Próximo tema</span><b>Observabilidade, traces e OpenTelemetry</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const Q={q:[],n:0,w:1,busy:[],done:0},JOB=1400,XS=[[190],[100,280],[66,190,314]];
+const pick=()=>{for(let i=0;i<Q.w;i++)if(!Q.busy[i]&&Q.q.length){Q.busy[i]={id:Q.q.shift(),t:0};travel('fx',`M190 134L${XS[Q.w-1][i]} 206`,350)}};
+const paint=()=>{const show=Q.q.slice(0,12);
+$('box').innerHTML=show.map((id,i)=>`<rect class="w" x="${22+i*28}" y="122" width="22" height="24" rx="3"/><text class="k" x="${33+i*28}" y="139" text-anchor="middle" style="fill:#faf9f5;font-size:12px">${id}</text>`).join('')+(Q.q.length>12?label([360,172,'+'+(Q.q.length-12),'end']):'')+(Q.q.length?'':label([190,139,'fila vazia','middle']));
+$('ws').innerHTML=XS[Q.w-1].map((x,i)=>{const b=Q.busy[i];return `<g class="n"><rect x="${x-54}" y="208" width="108" height="56" rx="5"/><text class="t" x="${x}" y="230" text-anchor="middle">${b?'Pedido '+b.id:'Livre'}</text></g><rect x="${x-42}" y="244" width="84" height="7" rx="3" fill="#ddd5c2"/><rect class="r" x="${x-42}" y="244" width="${b?84*Math.min(1,b.t/JOB):0}" height="7" rx="3"/>`}).join('')};
+$('sim').innerHTML=node([110,8,160,'Loja','responde na hora'])+'<rect x="10" y="112" width="360" height="44" rx="6" fill="none" stroke="#5b5850" stroke-dasharray="5 4"/>'+label([12,102,'Fila'])+'<g id="box"></g><g id="ws"></g><g id="fx"></g>';
+const say=()=>{const left=Q.q.length+Q.busy.filter(Boolean).length;$('st').textContent=!left?(Q.done?`Tudo tratado. A loja nunca precisou esperar.`:'Nenhum pedido ainda.'):`Na fila: ${Q.q.length}. Faltam cerca de ${Math.ceil(left/Q.w)*1.4|0||1} s com ${Q.w} consumidor${Q.w>1?'es':''}.`};
+const send=n=>{for(let i=0;i<n;i++){const id=++Q.n;setTimeout(()=>travel('fx','M190 60V110',260,()=>{Q.q.push(id);pick();paint();say()}),i*70)}};
+$('one').onclick=()=>send(1);$('ten').onclick=()=>send(10);
+press('[data-w]',b=>{const w=+b.dataset.w;while(Q.busy.length>w){const x=Q.busy.pop();if(x)Q.q.unshift(x.id)}Q.w=w;pick();paint();say()});
+setInterval(()=>{if(paused)return;let ch=false;Q.busy.forEach((b,i)=>{if(b){b.t+=100;ch=true;if(b.t>=JOB){Q.busy[i]=null;Q.done++}}});if(ch){pick();paint();say()}},100);
+paint();say();if(!still())send(3);
+
+draw('f1',{nodes:[[120,6,140,'Pedidos','esperando…','hot'],[8,170,112,'Estoque'],[134,170,112,'Nota fiscal'],[260,170,112,'E-mail','fora do ar','hot']],flows:[['M160 58L64 170','w',1,1.8],['M190 58V170','w',1,1.6],['M220 58L268 114','w',1,1.2]],queue:'<path d="M262 112l18 18M280 112l-18 18" stroke="var(--hot)" stroke-width="4" fill="none"/>'});
+draw('f2',{nodes:[[120,6,140,'Pedidos'],[100,108,180,'Broker','guarda as mensagens','on'],[8,236,112,'Estoque'],[134,236,112,'Nota fiscal'],[260,236,112,'E-mail','lê quando voltar']],flows:[['M190 46V108','w',2,1.5],['M150 160L64 236','w',1,1.6],['M190 160V236','w',1,1.5],['M230 160L316 236','w',1,2.6]]});
+const blk=(y,ids,bad)=>ids.map((id,i)=>`<rect x="${20+i*38}" y="${y}" width="32" height="32" rx="4" fill="${id===bad?'var(--hot)':'var(--blue)'}"/><text class="k" x="${36+i*38}" y="${y+21}" text-anchor="middle">${id===bad?'!':id}</text>`).join('');
+draw('f3',{noEdge:1,nodes:[[252,62,120,'Consumidor','falhou de novo','hot']],flows:[['M206 88H252','w',1,.9]],queue:blk(72,[9,8,7,6,5],5),labels:[[20,132,'esperando atrás da defeituosa']]});
+draw('f4',{nodes:[[252,20,120,'Consumidor','segue em frente','on'],[232,142,140,'Dead letter','para investigar']],flows:[['M168 46H252','r',2,1.2],['M312 72V142','w',1,1.8]],queue:blk(30,[9,8,7,6],0)});
+
+const LV=[[{nodes:[[120,6,140,'Loja'],[110,100,160,'Fila','cada uma, uma vez','on'],[20,226,150,'E-mail, cópia 1'],[210,226,150,'E-mail, cópia 2']],flows:[['M190 46V100','w',2,2,[1,2]],['M160 152L95 226','w',1,2,[1]],['M220 152L285 226','w',1,2,[2]]]},'Cada mensagem vai para um só','As duas cópias do serviço dividem as mensagens. Com mais cópias, a fila anda mais rápido.',[['Cópia 1',[1,3,5]],['Cópia 2',[2,4,6]]]],
+[{nodes:[[120,6,140,'Loja'],[110,100,160,'Tópico','uma cópia por grupo','on'],[20,226,150,'Estoque'],[210,226,150,'E-mail']],flows:[['M190 46V100','w',2,2,[1,2]],['M160 152L95 226','w',2,2,[1,2]],['M220 152L285 226','w',2,2,[1,2]]]},'Cada interessado recebe todas','Estoque e E-mail reagem ao mesmo pedido, cada um com a sua cópia. Um serviço novo só precisa se inscrever.',[['Estoque',[1,2,3,4,5,6]],['E-mail',[1,2,3,4,5,6]]]]];
+const rows=(id,rs)=>$(id).innerHTML=rs.map(([t,v,c=''])=>`<div class="${c}"><b>${t}</b><i>${v.map(x=>Array.isArray(x)?`<span class="${x[1]}">${x[0]}</span>`:`<span>${x}</span>`).join('')}</i></div>`).join('');
+const kind=i=>{const [o,t,p,g]=LV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p;rows('got',g)};
+press('[data-q]',b=>kind(+b.dataset.q));kind(0);
+
+const group=n=>{rows('asg',Array.from({length:n},(_,c)=>{const v=[0,1,2,3].filter(p=>p%n===c).map(p=>'P'+p);return ['Consumidor '+(c+1),v.length?v:['parado'],v.length?'':'idle']}));
+$('asgt').textContent={1:'Um consumidor cuida de tudo. Funciona, mas é o mais lento.',2:'Cada um cuida de duas partições.',4:'O máximo de velocidade para 4 partições.',5:'O quinto fica parado: cada partição só tem um dono no grupo. Para ir além, crie mais partições.'}[n]};
+press('#cg [data-n]',b=>group(+b.dataset.n));group(2);
+const keyed=k=>{const e=['feito','pago','enviado'].map(x=>['42 '+x,'hotk']);rows('key',k?[['P0',['17 feito']],['P1',e],['P2',['8 pago']]]:[['P0',[e[2]]],['P1',['17 feito',e[0]]],['P2',['8 pago',e[1]]]]);
+$('keyt').textContent=k?'Tudo do pedido 42 fica na mesma partição, na ordem certa.':'Espalhado: “enviado” pode ser lido antes de “feito”.'};
+press('[data-k]',b=>keyed(+b.dataset.k));keyed(1);
+
+const ACK=[
+[[['Recebe a mensagem 42',''],['Confirma ao broker','✓'],['Cai antes de cobrar','✕'],['Volta e pede a próxima','43']],'0 cobranças','A mensagem se perdeu: o broker acha que ela foi tratada. É o <strong>no máximo uma vez</strong>.'],
+[[['Recebe a mensagem 42',''],['Cobra o cartão','✓'],['Cai antes de confirmar','✕'],['Volta e recebe a 42 de novo','42'],['Cobra outra vez','✕']],'2 cobranças','Nada se perdeu, mas o cliente pagou duas vezes. É o <strong>pelo menos uma vez</strong>.'],
+[[['Recebe a mensagem 42',''],['Cobra e anota o id 42','✓'],['Cai antes de confirmar','✕'],['Volta e recebe a 42 de novo','42'],['Vê o id anotado e ignora','✓']],'1 cobrança','A mensagem veio duas vezes, mas o efeito foi um só. O provedor de pagamento também precisa aceitar um id único por cobrança.']];
+const ackIt=i=>{const [r,b,t]=ACK[i];$('ack').innerHTML=r.map(([a,m])=>`<li><div class="${m==='✕'?'dup':''}"><span>${a}</span><b>${m}</b></div></li>`).join('');$('ackr').textContent=b;$('ackt').innerHTML=t};
+press('[data-a]',b=>ackIt(+b.dataset.a));ackIt(1);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

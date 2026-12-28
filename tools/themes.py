@@ -1,0 +1,18 @@
+"""Lista de temas, na ordem da trilha. ⟦português‖inglês⟧ marca os textos nos dois idiomas."""
+CATEGORIAS = {
+    'dados': '⟦Dados‖Data⟧',
+    'arq': '⟦Arquitetura‖Architecture⟧',
+    'conf': '⟦Confiabilidade‖Reliability⟧',
+    'api': '⟦APIs e segurança‖APIs and security⟧',
+}
+# (página em português, página em inglês, categoria, título, resumo)
+TEMAS = [
+    ('banco', 'database', 'dados', '⟦Como escalar um banco de dados‖How to scale a database⟧',
+     '⟦Índices, cache, read replicas e shards: o que cada um resolve e em que ordem tentar.‖Indexes, cache, read replicas and shards: what each one solves and which to try first.⟧'),
+    ('cqrs', 'cqrs', 'arq', '⟦CQRS: um modelo para gravar, outro para ler‖CQRS: one model to write, another to read⟧',
+     '⟦Quando separar escrita e leitura, como manter as duas em sincronia e por que nem sempre vale a pena.‖When to separate writes from reads, how to keep the two in sync, and why it isn’t always worth it.⟧'),
+    ('mensageria', 'messaging', 'arq', '⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧',
+     '⟦Filas, tópicos, partições e o que fazer quando uma mensagem se perde ou chega duas vezes.‖Queues, topics, partitions, and what to do when a message is lost or arrives twice.⟧'),
+    ('observabilidade', 'observability', 'conf', '⟦Observabilidade, traces e OpenTelemetry‖Observability, traces and OpenTelemetry⟧',
+     '⟦Como descobrir qual serviço deixou a compra lenta e configurar isso na prática.‖How to find out which service made a purchase slow, and how to set that up in practice.⟧'),
+]

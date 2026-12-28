@@ -2,12 +2,7 @@
 
 Conceitos de engenharia de software explicados com desenhos animados e testes interativos.
 
-| Página | Português | Inglês |
-|---|---|---|
-| Capa | `index.html` | `en/index.html` |
-| Como escalar um banco de dados | `banco/` | `en/database/` |
-| Observabilidade, traces e OpenTelemetry | `observabilidade/` | `en/observability/` |
-| CQRS | `cqrs/` | `en/cqrs/` |
+Os temas e a ordem da trilha estão em `tools/themes.py`. Cada um tem uma versão em português (`/mensageria`) e outra em inglês (`/en/messaging`).
 
 O site é estático, sem etapa de build. Para ver no computador:
 
@@ -17,19 +12,22 @@ python3 -m http.server 8000
 
 Depois, abra http://localhost:8000.
 
-## Idiomas
+## Editar
 
-Edite só as páginas em português. A pasta `en/` é gerada a partir delas:
+Depois de qualquer mudança, monte o site:
 
 ```bash
-python3 tools/build_en.py
+python3 tools/build.py
 ```
 
-As traduções ficam em `tools/en.json`. Se um texto novo não tiver tradução, o comando avisa qual é.
+O comando refaz o menu, o "próximo tema", a capa e as versões nos dois idiomas. Ele avisa se faltar uma tradução.
+
+- **Páginas novas** saem de `tools/pages/<tema>.html` e `.js`. Os textos ficam lado a lado, no formato `⟦português‖inglês⟧`, e `href="@banco#cache"` vira o endereço certo em cada idioma.
+- **`banco`, `observabilidade` e `cqrs`** vieram antes: edite o `index.html` em português, e a versão em inglês usa as traduções de `tools/en.json`.
 
 ## Novo tema
 
-1. Crie uma pasta com um `index.html` em português.
-2. Acrescente o link no menu do topo de todas as páginas e na lista da capa.
-3. Inclua a página em `PAGES`, no arquivo `tools/build_en.py`, e as traduções em `tools/en.json`.
-4. Gere a versão em inglês.
+1. Crie `tools/pages/<tema>.html` e `tools/pages/<tema>.js`.
+2. Desenhe `tools/parts/art-<tema>.svg`, usado na capa.
+3. Acrescente o tema em `tools/themes.py`.
+4. Rode `python3 tools/build.py`.
