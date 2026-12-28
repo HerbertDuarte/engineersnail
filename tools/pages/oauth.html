@@ -1,0 +1,137 @@
+<!--title ⟦OAuth e JWT‖OAuth and JWT⟧-->
+<!--desc ⟦OAuth 2, OpenID Connect e JWT explicados com desenhos animados: fluxo com PKCE, validação de tokens, cuidados e exemplos em Java.‖OAuth 2, OpenID Connect and JWT explained with animated drawings: the PKCE flow, token validation, pitfalls and Java examples.⟧-->
+<style>
+.sim .stp{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:15px}.sim .cy{display:block;background:#191917;color:#f5f3ec;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0 0;min-height:4.4em;overflow-wrap:anywhere}
+.jwt{font:600 15px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#191917;border-radius:8px;padding:16px 18px;margin:16px 0;color:#cfcabb}.jwt .a{color:#8fc4e0}.jwt .b{color:#f3a183}.jwt .c{color:#f4dc9b}
+.jp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:16px 0}.jp div{background:var(--zone);border-radius:8px;padding:16px 18px}.zone .jp div{background:var(--bg)}
+.jp h4{margin:0 0 6px;font-size:16px}.jp .a{color:var(--blue)}.jp .b{color:var(--acc)}.jp .c{color:light-dark(#7a5a00,#f4dc9b)}
+.jp pre{background:none;color:inherit;padding:0;margin:0;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.jp mark{background:var(--hot);color:var(--bg);border-radius:3px;padding:0 3px}
+.ck{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px;max-width:560px}.ck li{display:flex;justify-content:space-between;gap:12px;background:var(--bg);border-radius:6px;padding:10px 14px}.ck .no{background:var(--hot);color:var(--bg)}.ck .sk{opacity:.45}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦OAuth e JWT: dar acesso sem entregar a senha‖OAuth and JWT: giving access without handing over the password⟧</h1>
+<p>⟦Um app quer ler os seus pedidos em outra loja. Entregar a sua senha a ele daria acesso a tudo, para sempre. Com OAuth, ele recebe uma credencial limitada: só para aquilo, por pouco tempo.‖An app wants to read your orders at another shop. Giving it your password would grant access to everything, forever. With OAuth, it gets a limited credential: for that one thing, for a short time.⟧</p>
+<p>⟦Siga o login passo a passo e veja o que viaja em cada um.‖Follow the login step by step and see what travels in each one.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#pkce">PKCE</a><a href="#jwt">JWT</a><a href="#validar">⟦Validação‖Validation⟧</a><a href="#fluxos">⟦Qual fluxo usar‖Which flow to use⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦A chave da minha casca eu não empresto. Um crachá de visitante, sim.‖I don't lend out the key to my shell. A visitor badge, sure.⟧</p></div>
+</div>
+<div>
+<div class="sim"><p class="stp"><b id="sn"></b><span id="sc"></span></p><svg id="sim" viewBox="0 0 380 250" role="img" aria-label="⟦Você, o app, o servidor de autorização e a API trocando mensagens.‖You, the app, the authorization server and the API exchanging messages.⟧"></svg><code class="cy" id="cy"></code><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="nx">⟦Próximo passo‖Next step⟧</button><button id="again">⟦Recomeçar‖Start over⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Um crachá em vez da chave‖A badge instead of the key⟧</h2><p>⟦No OAuth, quem confere a sua senha é só o <strong>servidor de autorização</strong>. O app recebe um <strong>access token</strong> e o apresenta à API, como um crachá.‖In OAuth, only the <strong>authorization server</strong> checks your password. The app gets an <strong>access token</strong> and shows it to the API, like a badge.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: a senha espalhada‖The problem: the password everywhere⟧</h3><p>⟦Cada app guarda a sua senha. Se um deles vazar, todos os lugares ficam abertos. Para cortar o acesso de um, você troca a senha e quebra os outros.‖Each app stores your password. If one of them leaks, every place is open. To cut one off, you change the password and break the others.⟧</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="⟦A mesma senha guardada em três apps.‖The same password stored in three apps.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: um token para cada app‖The solution: one token per app⟧</h3><p>⟦Cada token diz para quem é, o que permite e até quando vale. Dá para cancelar um sem mexer nos outros.‖Each token says who it is for, what it allows and how long it lasts. You can cancel one without touching the others.⟧</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="⟦Três apps, cada um com um token de permissões diferentes.‖Three apps, each with a token with different permissions.⟧"></svg></div>
+</div>
+<div class="sub"><h3>⟦Três nomes que se confundem‖Three names that get mixed up⟧</h3>
+<table class="stack"><thead><tr><th>⟦Nome‖Name⟧</th><th>⟦O que é‖What it is⟧</th><th>⟦Responde a‖Answers⟧</th></tr></thead><tbody>
+<tr><td><b>OAuth 2</b></td><td>⟦Um protocolo para dar acesso‖A protocol for granting access⟧</td><td>⟦O que este app pode fazer?‖What may this app do?⟧</td></tr>
+<tr><td><b>OpenID Connect</b></td><td>⟦Uma camada de identidade sobre o OAuth‖An identity layer on top of OAuth⟧</td><td>⟦Quem é esta pessoa?‖Who is this person?⟧</td></tr>
+<tr><td><b>JWT</b></td><td>⟦Um formato de token, usado pelos dois‖A token format, used by both⟧</td><td>⟦Como escrever isso de forma verificável?‖How do we write this so it can be verified?⟧</td></tr></tbody></table>
+<p style="margin-top:18px">⟦O botão “Entrar com Google” usa OpenID Connect. Ele entrega um <strong>ID token</strong>, que diz quem você é e serve só para o app. Para chamar a API, usa-se o <strong>access token</strong>.‖The “Sign in with Google” button uses OpenID Connect. It delivers an <strong>ID token</strong>, which says who you are and is meant only for the app. To call the API, the <strong>access token</strong> is used.⟧</p></div>
+</section>
+
+<section class="band zone" id="pkce">
+<div class="head"><h2>⟦PKCE: um código roubado não serve para nada‖PKCE: a stolen code is worthless⟧</h2><p>⟦O código do passo 3 passa pelo navegador, onde pode ser interceptado. O PKCE prova que quem troca o código é o mesmo app que começou o login.‖The code from step 3 goes through the browser, where it can be intercepted. PKCE proves that whoever exchanges the code is the same app that started the login.⟧</p></div>
+<div class="lab"><h3>⟦Teste: alguém interceptou o código‖Try it: someone intercepted the code⟧</h3>
+<div class="ctl"><button data-p="0" aria-pressed="true">⟦Sem PKCE‖Without PKCE⟧</button><button data-p="1" aria-pressed="false">⟦Com PKCE‖With PKCE⟧</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="pk"></div><div aria-live="polite"><p class="big" id="pkr"></p><p id="pkt"></p></div></div></div>
+<ol class="steps sub" style="--zone:var(--bg)"><li><b>code_verifier</b>⟦Um segredo sorteado pelo app a cada login. Fica guardado com ele.‖A secret the app generates at random for each login. It keeps it to itself.⟧</li><li><b>code_challenge</b>⟦O SHA-256 desse segredo. Vai no começo, e quem o vê não consegue descobrir o original.‖The SHA-256 of that secret. It is sent at the start, and whoever sees it can't work out the original.⟧</li><li><b>⟦Na troca‖At the exchange⟧</b>⟦O app mostra o segredo. O servidor calcula o SHA-256 e compara com o que recebeu antes.‖The app shows the secret. The server computes the SHA-256 and compares it with what it got earlier.⟧</li></ol>
+</section>
+
+<section class="band" id="jwt">
+<div class="head"><h2>⟦JWT: três partes separadas por ponto‖JWT: three parts separated by dots⟧</h2><p>⟦O JWT é um texto assinado. As duas primeiras partes são JSON em Base64, um formato que <strong>qualquer pessoa consegue ler</strong>. A terceira prova que nada foi alterado.‖A JWT is a signed text. The first two parts are JSON in Base64, a format <strong>anyone can read</strong>. The third proves nothing was changed.⟧</p></div>
+<div class="lab"><h3>⟦Teste: a API aceita este token?‖Try it: does the API accept this token?⟧</h3>
+<div class="ctl"><button data-j="0" aria-pressed="true">⟦Original‖Original⟧</button><button data-j="1" aria-pressed="false">⟦Trocar ana por admin‖Change ana to admin⟧</button><button data-j="2" aria-pressed="false">⟦Vencido‖Expired⟧</button><button data-j="3" aria-pressed="false">⟦Feito para outra API‖Made for another API⟧</button></div>
+<p class="jwt" id="tok"></p>
+<div class="jp"><div><h4 class="a">⟦Cabeçalho‖Header⟧</h4><pre id="jh"></pre></div><div><h4 class="b">⟦Dados‖Payload⟧</h4><pre id="jd"></pre></div><div><h4 class="c">⟦Assinatura‖Signature⟧</h4><p style="margin:0;font-size:15px">⟦Calculada com a chave do servidor sobre as duas primeiras partes. Mudou uma letra, não confere mais.‖Computed with the server's key over the first two parts. Change one letter and it no longer matches.⟧</p></div></div>
+<div aria-live="polite"><p class="big" id="jr"></p><p id="jt"></p></div></div>
+<p>⟦<strong>Não coloque segredos num JWT.</strong> Ele é assinado, não criptografado. Senhas, documentos e dados pessoais ficam de fora.‖<strong>Don't put secrets in a JWT.</strong> It is signed, not encrypted. Passwords, ID numbers and personal data stay out.⟧</p>
+<p class="note">⟦Este exemplo usa HS256, com uma chave só para assinar e conferir. Servidores de login costumam usar RS256 ou ES256: assinam com uma chave privada, e as APIs conferem com a pública.‖This example uses HS256, with a single key to sign and verify. Login servers usually use RS256 or ES256: they sign with a private key, and APIs verify with the public one.⟧</p>
+</section>
+
+<section class="band zone" id="validar">
+<div class="head"><h2>⟦Ler o token não é validar‖Reading a token is not validating it⟧</h2><p>⟦Decodificar é fácil, e por isso perigoso: parece que deu certo. A API precisa conferir tudo antes de confiar.‖Decoding is easy, and that makes it dangerous: it looks like it worked. The API has to check everything before trusting it.⟧</p></div>
+<div class="duo">
+<div><h3>⟦O que conferir‖What to check⟧</h3><ul class="plain"><li>⟦<strong>Assinatura</strong>, com a chave pública do servidor e só com os algoritmos que você espera.‖<strong>Signature</strong>, with the server's public key and only with the algorithms you expect.⟧</li><li>⟦<strong><code>iss</code></strong>: quem emitiu.‖<strong><code>iss</code></strong>: who issued it.⟧</li><li>⟦<strong><code>aud</code></strong>: se foi feito para a sua API.‖<strong><code>aud</code></strong>: whether it was made for your API.⟧</li><li>⟦<strong><code>exp</code></strong>: se ainda vale.‖<strong><code>exp</code></strong>: whether it is still valid.⟧</li><li>⟦<strong><code>scope</code></strong>: se permite esta operação.‖<strong><code>scope</code></strong>: whether it allows this operation.⟧</li></ul></div>
+<div><h3>⟦O que o token não resolve‖What the token doesn't solve⟧</h3><p>⟦O <code>scope</code> diz que o app pode ler pedidos. Não diz <strong>quais</strong>. A API ainda precisa conferir se o pedido 42 é mesmo da Ana.‖The <code>scope</code> says the app may read orders. It doesn't say <strong>which ones</strong>. The API still has to check that order 42 really belongs to Ana.⟧</p><p>⟦Esquecer essa conferência é uma das falhas mais comuns em APIs: basta trocar o número no endereço para ver o pedido de outra pessoa.‖Forgetting this check is one of the most common API flaws: just change the number in the address to see someone else's order.⟧</p></div>
+</div>
+<div class="two sub">
+<div><h3>⟦Como cancelar um JWT?‖How do you cancel a JWT?⟧</h3><p>⟦Esse é o ponto fraco dele. Como a API confere sozinha, ela não fica sabendo que o token foi cancelado. A saída comum:‖This is its weak spot. Since the API checks it on its own, it never hears that the token was cancelled. The usual way out:⟧</p><ul class="plain"><li>⟦<strong>Access token curto</strong>, de 5 a 15 minutos.‖<strong>A short access token</strong>, 5 to 15 minutes.⟧</li><li>⟦<strong>Refresh token</strong> mais longo, usado só para pedir outro access token ao servidor, que pode recusar.‖<strong>A longer refresh token</strong>, used only to ask the server for another access token, which it can refuse.⟧</li><li>⟦<strong>Rotação:</strong> cada refresh token vale uma vez. Se o antigo reaparecer, alguém o copiou, e tudo é cancelado.‖<strong>Rotation:</strong> each refresh token works once. If an old one shows up again, someone copied it, and everything is cancelled.⟧</li></ul></div>
+<div><h3>⟦JWT ou token opaco?‖JWT or opaque token?⟧</h3>
+<table class="stack"><thead><tr><th></th><th>JWT</th><th>⟦Opaco‖Opaque⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Conferir‖Checking⟧</b></td><td>⟦A própria API, sem rede‖The API itself, no network⟧</td><td>⟦Pergunta ao servidor‖Asks the server⟧</td></tr>
+<tr><td><b>⟦Cancelar‖Cancelling⟧</b></td><td>⟦Só quando vencer‖Only when it expires⟧</td><td>⟦Na hora‖Right away⟧</td></tr>
+<tr><td><b>⟦Conteúdo‖Content⟧</b></td><td>⟦Visível a quem o tem‖Visible to whoever holds it⟧</td><td>⟦Só um código sem sentido‖Just a meaningless code⟧</td></tr></tbody></table>
+<p style="margin-top:14px">⟦Se há um site só, com um servidor só, uma sessão comum em cookie costuma ser mais simples do que os dois.‖If you have a single site with a single server, an ordinary cookie session is usually simpler than both.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="fluxos">
+<div class="head"><h2>⟦Qual fluxo usar‖Which flow to use⟧</h2><p>⟦O OAuth tem um caminho para cada situação. Hoje, quase tudo se resolve com dois.‖OAuth has a path for each situation. Today, two of them cover almost everything.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Situação‖Situation⟧</th><th>⟦Fluxo‖Flow⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Uma pessoa usa um site ou app‖A person uses a site or app⟧</b></td><td>Authorization code + PKCE</td></tr>
+<tr><td><b>⟦Um serviço chama outro, sem ninguém na tela‖A service calls another, with nobody at the screen⟧</b></td><td>Client credentials</td></tr>
+<tr><td><b>⟦Uma TV ou terminal, sem teclado bom‖A TV or terminal without a proper keyboard⟧</b></td><td>Device authorization</td></tr>
+<tr><td><b>⟦Implicit e senha direta (password)‖Implicit and direct password⟧</b></td><td>⟦Não use mais‖Don't use them any more⟧</td></tr></tbody></table>
+<p style="margin-top:20px">⟦A recomendação oficial de segurança, a <a href="https://www.rfc-editor.org/info/rfc9700">RFC 9700</a>, desaconselha o implicit e proíbe o fluxo de senha. O <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/">OAuth 2.1</a>, que reúne essas regras, ainda era um rascunho em dezembro de 2026.‖The official security guidance, <a href="https://www.rfc-editor.org/info/rfc9700">RFC 9700</a>, advises against implicit and forbids the password flow. <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/">OAuth 2.1</a>, which gathers these rules, was still a draft in December 2026.⟧</p>
+<div class="sub"><h3>⟦Cuidados no app‖Care in the app⟧</h3><ul class="plain"><li>⟦<strong>No navegador, evite guardar tokens no <code>localStorage</code>:</strong> qualquer script da página consegue ler. Prefira um backend que guarda os tokens e entrega um cookie <code>HttpOnly</code>.‖<strong>In the browser, avoid keeping tokens in <code>localStorage</code>:</strong> any script on the page can read it. Prefer a backend that holds the tokens and hands out an <code>HttpOnly</code> cookie.⟧</li><li>⟦<strong>No celular,</strong> use o cofre do sistema: Keychain ou Keystore.‖<strong>On mobile,</strong> use the system vault: Keychain or Keystore.⟧</li><li>⟦<strong>Endereço de retorno exato:</strong> cadastre a URL completa, sem curingas.‖<strong>Exact return address:</strong> register the full URL, with no wildcards.⟧</li><li>⟦<strong>Peça pouco:</strong> só os escopos que o app usa.‖<strong>Ask for little:</strong> only the scopes the app uses.⟧</li></ul></div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com Spring Security‖In practice, in Java with Spring Security⟧</h2><p>⟦Não escreva a validação à mão. O Spring busca a chave pública do servidor e confere assinatura, emissor e validade.‖Don't write the validation by hand. Spring fetches the server's public key and checks the signature, issuer and expiry.⟧</p></div>
+<div class="two">
+<div><h3>⟦1. De quem aceitar‖1. Whom to accept⟧</h3><p>⟦Informe também a <code>audience</code>: ela não é conferida sem essa linha.‖Set the <code>audience</code> too: it isn't checked without this line.⟧</p>
+<pre>spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.example.com
+          audiences: orders-api</pre>
+<h3 style="margin-top:28px">⟦2. O que cada escopo permite‖2. What each scope allows⟧</h3>
+<pre>@Bean
+SecurityFilterChain api(HttpSecurity http)
+    throws Exception {
+  return http
+    .authorizeHttpRequests(r -> r
+      .requestMatchers(GET, "/orders/**")
+        .hasAuthority("SCOPE_orders:read")
+      .anyRequest().denyAll())
+    .oauth2ResourceServer(o -> o
+      .jwt(Customizer.withDefaults()))
+    .build();
+}</pre></div>
+<div><h3>⟦3. Conferir o dono‖3. Check the owner⟧</h3><p>⟦A busca já inclui quem está pedindo. Se o pedido for de outra pessoa, a resposta é 404.‖The query already includes who is asking. If the order belongs to someone else, the answer is 404.⟧</p>
+<pre>@GetMapping("/orders/{id}")
+Order get(
+    @PathVariable UUID id,
+    @AuthenticationPrincipal Jwt token) {
+
+  return orders
+    .findByIdAndCustomer(
+      id, token.getSubject())
+    .orElseThrow(NotFound::new);
+}</pre>
+<h3 style="margin-top:28px">⟦Erros que aparecem muito‖Mistakes that show up a lot⟧</h3><ul class="plain"><li>⟦Usar o ID token para chamar a API.‖Using the ID token to call the API.⟧</li><li>⟦Decodificar o JWT sem conferir a assinatura.‖Decoding the JWT without checking the signature.⟧</li><li>⟦Escrever o token inteiro nos logs.‖Writing the whole token to the logs.⟧</li></ul><p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports e as classes de acesso a dados.‖The examples are shortened: imports and the data access classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada papel‖Technologies for each role⟧</h2><p>⟦Não construa o seu próprio servidor de login. É muito trabalho, e um erro custa caro.‖Don't build your own login server. It is a lot of work, and a mistake is expensive.⟧</p></div>
+<div class="two tech">
+<div><h3>⟦Servidor de autorização‖Authorization server⟧</h3>
+<h4>⟦Código aberto‖Open source⟧</h4><ul><li>Keycloak, Ory Hydra, Authentik, Zitadel</li><li>⟦Spring Authorization Server, para montar o seu sobre o Spring‖Spring Authorization Server, to build your own on Spring⟧</li></ul>
+<h4>⟦Gerenciados‖Managed⟧</h4><ul><li>Auth0, Okta, Microsoft Entra ID, Amazon Cognito, Firebase Authentication</li></ul></div>
+<div><h3>⟦No app e na API‖In the app and the API⟧</h3>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring Security, Quarkus OIDC, Nimbus JOSE + JWT</li><li><strong>Node:</strong> jose, openid-client, Auth.js</li><li><strong>.NET:</strong> ASP.NET Core JwtBearer, Duende IdentityServer</li><li><strong>Python:</strong> Authlib, PyJWT</li><li><strong>⟦Celular‖Mobile⟧:</strong> AppAuth (iOS, Android)</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Escolher um servidor pronto‖Choose a ready-made server⟧</li><li>⟦Login com code + PKCE‖Login with code + PKCE⟧</li><li>⟦Validar tudo na API‖Validate everything in the API⟧</li><li>⟦Conferir o dono do dado‖Check who owns the data⟧</li><li>⟦Tokens curtos, com rotação‖Short tokens, with rotation⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</section>
