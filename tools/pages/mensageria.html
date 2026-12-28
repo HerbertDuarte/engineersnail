@@ -8,13 +8,15 @@
 .lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
 .lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
 .adv{min-height:11em}@media(max-width:600px){.adv{min-height:19em}}
+.krs{margin-top:22px}.krs h4{margin:0 0 10px;font:600 21px "Source Serif 4",Georgia,serif}.krs p{margin-top:12px;font-weight:600;min-height:4.8em}
+.kr{display:grid;grid-template-columns:5.6em repeat(6,minmax(0,1fr));gap:5px;align-items:center;margin-bottom:6px;min-height:36px;font-size:14px}.kr>span{color:var(--soft)}.kr i{font-style:normal;font-weight:600;text-align:center;border-radius:4px;padding:6px 0;background:var(--blue);color:var(--bg)}.kr .no{background:none;outline:2px dashed var(--line);outline-offset:-2px;color:transparent}.kr .at{background:none;color:var(--hot);padding:0;font-size:18px;line-height:1}
 </style>
 <header class="band hero"><div class="two">
 <div>
 <h1>⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧</h1>
 <p>⟦Quando um serviço chama outro e espera, os dois ficam presos: se um para, o outro para também. Com uma fila no meio, quem envia deixa a mensagem e continua. Quem recebe trata no próprio ritmo.‖When one service calls another and waits, the two are tied together: if one stops, so does the other. With a queue in between, the sender leaves the message and carries on. The receiver handles it at its own pace.⟧</p>
 <p>⟦Envie 10 pedidos de uma vez e depois aumente os consumidores.‖Send 10 orders at once, then add consumers.⟧</p>
-<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#topicos">⟦Filas e tópicos‖Queues and topics⟧</a><a href="#particoes">⟦Partições‖Partitions⟧</a><a href="#garantias">⟦Garantias‖Guarantees⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#escolher">⟦Qual escolher‖Which to choose⟧</a><a href="#redis">Redis</a><a href="#nuvem">⟦SQS e nuvem‖SQS and cloud⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#topicos">⟦Filas e tópicos‖Queues and topics⟧</a><a href="#particoes">⟦Partições‖Partitions⟧</a><a href="#garantias">⟦Garantias‖Guarantees⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#kafka-rabbit">⟦Kafka ou RabbitMQ‖Kafka or RabbitMQ⟧</a><a href="#escolher">⟦Qual escolher‖Which to choose⟧</a><a href="#redis">Redis</a><a href="#nuvem">⟦SQS e nuvem‖SQS and cloud⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Pode deixar na fila. Eu chego lá.‖Leave it in the queue. I'll get there.⟧</p></div>
 </div>
 <div>
@@ -125,15 +127,28 @@ DefaultErrorHandler ⟦erros‖errors⟧(
 <div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦O trabalho pode ser feito depois: e-mail, nota fiscal, relatório.‖The work can be done later: email, invoice, report.⟧</li><li>⟦Vários serviços reagem ao mesmo acontecimento.‖Several services react to the same event.⟧</li><li>⟦A carga vem em picos que você não controla.‖Load comes in spikes you don't control.⟧</li></ul></div>
 <div><h3>⟦Evite quando‖Avoid it when⟧</h3><ul class="plain"><li>⟦A tela depende da resposta para continuar, como um login.‖The screen needs the answer to continue, such as a login.⟧</li><li>⟦Há um serviço só, e uma tarefa em segundo plano resolve.‖There is a single service, and a background task is enough.⟧</li><li>⟦O time não teria como operar e monitorar o broker.‖The team couldn't operate and monitor the broker.⟧</li></ul></div>
 </div>
-<div class="sub"><h3>⟦Dois estilos de broker‖Two styles of broker⟧</h3><p>⟦RabbitMQ e SQS nasceram como filas. O Kafka é um log: um registro em ordem, que se pode reler.‖RabbitMQ and SQS began as queues. Kafka is a log: an ordered record that can be read again.⟧</p>
-<table class="stack"><thead><tr><th>⟦Pergunta‖Question⟧</th><th>⟦Fila‖Queue⟧</th><th>Log</th></tr></thead><tbody>
-<tr><td><b>⟦Depois de lida‖Once read⟧</b></td><td>⟦A mensagem é apagada‖The message is deleted⟧</td><td>⟦Fica guardada pelo prazo que você definir‖It is kept for as long as you set⟧</td></tr>
-<tr><td><b>⟦Reler o passado‖Rereading the past⟧</b></td><td>⟦Em geral, não‖Usually not⟧</td><td>⟦Sim, é só voltar a posição‖Yes, just move the position back⟧</td></tr>
-<tr><td><b>⟦Ordem‖Order⟧</b></td><td>⟦Limitada quando há vários consumidores‖Limited with several consumers⟧</td><td>⟦Garantida dentro da partição‖Guaranteed within a partition⟧</td></tr>
-<tr><td><b>⟦Melhor para‖Best for⟧</b></td><td>⟦Tarefas e roteamento flexível‖Tasks and flexible routing⟧</td><td>⟦Eventos em grande volume, com muitos leitores‖High-volume events with many readers⟧</td></tr></tbody></table></div>
 </section>
 
-<section class="band" id="escolher">
+<section class="band" id="kafka-rabbit">
+<div class="head"><h2>⟦Kafka ou RabbitMQ: a principal diferença‖Kafka or RabbitMQ: the main difference⟧</h2><p>⟦O <strong>RabbitMQ entrega e apaga</strong>. O <strong>Kafka guarda, e cada um lê de onde parou</strong>. O primeiro é um carteiro: entregou, acabou. O segundo é um livro de registros: ler uma página não a arranca.‖<strong>RabbitMQ delivers and deletes</strong>. <strong>Kafka keeps, and each reader picks up where it left off</strong>. The first is a mail carrier: once delivered, it is over. The second is a logbook: reading a page doesn't tear it out.⟧</p></div>
+<div class="lab"><h3>⟦Teste: as mesmas 6 mensagens nos dois‖Try it: the same 6 messages in both⟧</h3>
+<div class="ctl"><button id="kr1">⟦E-mail lê a próxima‖Email reads the next one⟧</button><button id="kr2">⟦Chega um serviço novo‖A new service arrives⟧</button><button id="kr3">⟦E-mail quer reler tudo‖Email wants to reread it all⟧</button><button id="kr0">⟦Recomeçar‖Start over⟧</button></div>
+<div class="two krs"><div><h4>RabbitMQ</h4><div id="kra"></div><p id="krat" aria-live="polite"></p></div><div><h4>Kafka</h4><div id="krb"></div><p id="krbt" aria-live="polite"></p></div></div></div>
+<div class="sub"><h3>⟦A pergunta que decide‖The question that decides⟧</h3><p>⟦A mensagem é uma <strong>tarefa a fazer</strong> ou um <strong>fato que aconteceu</strong>? “Envie este e-mail” interessa a um só e, depois de feito, não serve mais: RabbitMQ. “O pedido 42 foi pago” interessa a vários, hoje e no futuro: Kafka.‖Is the message a <strong>task to do</strong> or a <strong>fact that happened</strong>? “Send this email” matters to one and is useless once done: RabbitMQ. “Order 42 was paid” matters to many, today and in the future: Kafka.⟧</p></div>
+<div class="duo">
+<div><h3>⟦Use RabbitMQ quando‖Use RabbitMQ when⟧</h3><ul class="plain"><li>⟦São tarefas: enviar e-mail, gerar PDF, processar imagem.‖They are tasks: send an email, generate a PDF, process an image.⟧</li><li>⟦Cada tarefa tem duração diferente, e quem ficar livre pega a próxima.‖Each task takes a different time, and whoever is free takes the next one.⟧</li><li>⟦Você precisa de prioridade ou de regras para escolher a fila.‖You need priority, or rules to choose the queue.⟧</li><li>⟦O volume é de até alguns milhares de mensagens por segundo.‖Volume is up to a few thousand messages per second.⟧</li></ul></div>
+<div><h3>⟦Use Kafka quando‖Use Kafka when⟧</h3><ul class="plain"><li>⟦Vários serviços reagem ao mesmo evento, e outros virão depois.‖Several services react to the same event, and more will come later.⟧</li><li>⟦Você quer reler: corrigir um defeito e reprocessar a semana passada.‖You want to replay: fix a bug and reprocess last week.⟧</li><li>⟦A ordem importa em cada pedido ou conta, mesmo com muitos consumidores.‖Order matters for each order or account, even with many consumers.⟧</li><li>⟦O volume é enorme e contínuo: cliques, sensores, logs.‖Volume is huge and constant: clicks, sensors, logs.⟧</li></ul></div>
+</div>
+<table class="stack"><thead><tr><th>⟦Pergunta‖Question⟧</th><th>RabbitMQ</th><th>Kafka</th></tr></thead><tbody>
+<tr><td><b>⟦Depois de lida‖Once read⟧</b></td><td>⟦A mensagem é apagada‖The message is deleted⟧</td><td>⟦Fica guardada pelo prazo que você definir‖It is kept for as long as you set⟧</td></tr>
+<tr><td><b>⟦Quem controla a leitura‖Who tracks reading⟧</b></td><td>⟦O broker: ele sabe o que cada um recebeu‖The broker: it knows what each one received⟧</td><td>⟦O grupo: ele guarda a própria posição‖The group: it stores its own position⟧</td></tr>
+<tr><td><b>⟦Mais velocidade‖More speed⟧</b></td><td>⟦Some consumidores à vontade‖Add consumers freely⟧</td><td><span>⟦Some até o número de <a href="#particoes">partições</a>‖Add up to the number of <a href="#particoes">partitions</a>⟧</span></td></tr>
+<tr><td><b>⟦Ordem‖Order⟧</b></td><td>⟦Só com um consumidor por fila‖Only with one consumer per queue⟧</td><td>⟦Garantida dentro da partição‖Guaranteed within a partition⟧</td></tr>
+<tr><td><b>⟦Uma mensagem com defeito‖A faulty message⟧</b></td><td>⟦O próprio broker a envia à dead letter, se você configurar‖The broker itself sends it to the dead letter queue, if you set that up⟧</td><td>⟦Trava a partição até o consumidor desviá-la‖Blocks the partition until the consumer diverts it⟧</td></tr></tbody></table>
+<p style="margin-top:20px">⟦A fronteira está ficando menos nítida: o RabbitMQ tem o tipo <em>stream</em>, que guarda as mensagens, e o Kafka tem os <em>share groups</em>, que funcionam como fila. Escolha pelo uso principal. Muitas empresas têm os dois.‖The line is getting blurrier: RabbitMQ has the <em>stream</em> type, which keeps messages, and Kafka has <em>share groups</em>, which work like a queue. Choose by your main use. Many companies run both.⟧</p>
+</section>
+
+<section class="band zone" id="escolher">
 <div class="head"><h2>⟦Kafka, RabbitMQ, Redis ou SQS?‖Kafka, RabbitMQ, Redis or SQS?⟧</h2><p>⟦Os quatro são usados em produção. O que decide é o que você precisa fazer com a mensagem e quem vai cuidar do servidor.‖All four are used in production. What decides is what you need to do with the message and who will look after the server.⟧</p></div>
 <div class="lab"><h3>⟦Teste: qual é a sua situação?‖Try it: what is your situation?⟧</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">⟦Vários serviços, com releitura‖Several services, with replay⟧</button><button data-p="1" aria-pressed="false">⟦Rotas e prioridades‖Routing and priorities⟧</button><button data-p="2" aria-pressed="false">⟦Tarefas simples, já uso Redis‖Simple tasks, already on Redis⟧</button><button data-p="3" aria-pressed="false">⟦Estou na AWS, sem servidor para cuidar‖On AWS, no server to run⟧</button><button data-p="4" aria-pressed="false">⟦Cobrança que não pode sumir‖A charge that can't vanish⟧</button><button data-p="5" aria-pressed="false">⟦Só tenho a aplicação e o banco‖Just an app and a database⟧</button></div>
@@ -146,7 +161,7 @@ DefaultErrorHandler ⟦erros‖errors⟧(
 <tr><td><b>⟦Quem cuida‖Who runs it⟧</b></td><td>⟦Você ou um serviço gerenciado. É o mais trabalhoso‖You or a managed service. The most work⟧</td><td>⟦Você ou um serviço gerenciado‖You or a managed service⟧</td><td>⟦Você ou um serviço gerenciado‖You or a managed service⟧</td><td>⟦A AWS‖AWS⟧</td></tr></tbody></table>
 </section>
 
-<section class="band zone" id="redis">
+<section class="band" id="redis">
 <div class="head"><h2>⟦Redis como fila: sim, com cuidado‖Redis as a queue: yes, with care⟧</h2><p>⟦É comum no mercado. Bibliotecas muito usadas, como Sidekiq, BullMQ e Celery, funcionam sobre ele. O problema quase nunca é o Redis: é usar a estrutura errada.‖It is common in the industry. Widely used libraries, such as Sidekiq, BullMQ and Celery, run on it. The problem is rarely Redis itself: it is using the wrong structure.⟧</p></div>
 <div class="lab"><h3>⟦Teste: o consumidor caiu no meio do trabalho‖Try it: the consumer crashed halfway through⟧</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">⟦Lista simples‖Plain list⟧</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
@@ -157,7 +172,7 @@ DefaultErrorHandler ⟦erros‖errors⟧(
 </div>
 </section>
 
-<section class="band" id="nuvem">
+<section class="band zone" id="nuvem">
 <div class="head"><h2>⟦SQS e as filas de nuvem‖SQS and cloud queues⟧</h2><p>⟦Você cria a fila e usa. Não há servidor para atualizar nem disco para vigiar, e o preço segue o uso. O que muda é a forma de confirmar.‖You create the queue and use it. There is no server to update or disk to watch, and the price follows usage. What changes is how you acknowledge.⟧</p></div>
 <div class="lab"><h3>⟦Teste: o prazo de visibilidade‖Try it: the visibility timeout⟧</h3><p>⟦Quando um consumidor pega a mensagem, o SQS a <strong>esconde</strong> por um tempo. Se ela não for apagada nesse prazo, volta para a fila.‖When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.⟧</p>
 <div class="ctl"><button data-v="0" aria-pressed="false">⟦Tarefa de 10 s, prazo de 30 s‖10 s task, 30 s timeout⟧</button><button data-v="1" aria-pressed="true">⟦Tarefa de 45 s, prazo de 30 s‖45 s task, 30 s timeout⟧</button><button data-v="2" aria-pressed="false">⟦Tarefa de 45 s, prazo de 2 min‖45 s task, 2 min timeout⟧</button></div>
@@ -186,7 +201,7 @@ void ⟦aoReceber(PedidoFeito evento)‖onReceive(OrderPlaced event)⟧ {
 </div>
 </section>
 
-<section class="band zone" id="tecnologias">
+<section class="band" id="tecnologias">
 <div class="head"><h2>⟦Tecnologias para cada parte‖Technologies for each part⟧</h2></div>
 <div class="two tech">
 <div><h3>Brokers</h3>

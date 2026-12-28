@@ -129,13 +129,15 @@ pre{overflow-x:auto}
 .lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
 .lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
 .adv{min-height:11em}@media(max-width:600px){.adv{min-height:19em}}
+.krs{margin-top:22px}.krs h4{margin:0 0 10px;font:600 21px "Source Serif 4",Georgia,serif}.krs p{margin-top:12px;font-weight:600;min-height:4.8em}
+.kr{display:grid;grid-template-columns:5.6em repeat(6,minmax(0,1fr));gap:5px;align-items:center;margin-bottom:6px;min-height:36px;font-size:14px}.kr>span{color:var(--soft)}.kr i{font-style:normal;font-weight:600;text-align:center;border-radius:4px;padding:6px 0;background:var(--blue);color:var(--bg)}.kr .no{background:none;outline:2px dashed var(--line);outline-offset:-2px;color:transparent}.kr .at{background:none;color:var(--hot);padding:0;font-size:18px;line-height:1}
 </style>
 <header class="band hero"><div class="two">
 <div>
 <h1>Messaging: leave a message and move on</h1>
 <p>When one service calls another and waits, the two are tied together: if one stops, so does the other. With a queue in between, the sender leaves the message and carries on. The receiver handles it at its own pace.</p>
 <p>Send 10 orders at once, then add consumers.</p>
-<nav aria-label="Sections"><a href="#conceito">Concept</a><a href="#topicos">Queues and topics</a><a href="#particoes">Partitions</a><a href="#garantias">Guarantees</a><a href="#codigo">In Java</a><a href="#quando">When to use it</a><a href="#escolher">Which to choose</a><a href="#redis">Redis</a><a href="#nuvem">SQS and cloud</a><a href="#tecnologias">Technologies</a></nav>
+<nav aria-label="Sections"><a href="#conceito">Concept</a><a href="#topicos">Queues and topics</a><a href="#particoes">Partitions</a><a href="#garantias">Guarantees</a><a href="#codigo">In Java</a><a href="#quando">When to use it</a><a href="#kafka-rabbit">Kafka or RabbitMQ</a><a href="#escolher">Which to choose</a><a href="#redis">Redis</a><a href="#nuvem">SQS and cloud</a><a href="#tecnologias">Technologies</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="Pixel art snail with a database for a shell"></svg><p>Leave it in the queue. I'll get there.</p></div>
 </div>
 <div>
@@ -246,15 +248,28 @@ DefaultErrorHandler errors(
 <div><h3>It is worth it when</h3><ul class="plain"><li>The work can be done later: email, invoice, report.</li><li>Several services react to the same event.</li><li>Load comes in spikes you don't control.</li></ul></div>
 <div><h3>Avoid it when</h3><ul class="plain"><li>The screen needs the answer to continue, such as a login.</li><li>There is a single service, and a background task is enough.</li><li>The team couldn't operate and monitor the broker.</li></ul></div>
 </div>
-<div class="sub"><h3>Two styles of broker</h3><p>RabbitMQ and SQS began as queues. Kafka is a log: an ordered record that can be read again.</p>
-<table class="stack"><thead><tr><th>Question</th><th>Queue</th><th>Log</th></tr></thead><tbody>
-<tr><td><b>Once read</b></td><td>The message is deleted</td><td>It is kept for as long as you set</td></tr>
-<tr><td><b>Rereading the past</b></td><td>Usually not</td><td>Yes, just move the position back</td></tr>
-<tr><td><b>Order</b></td><td>Limited with several consumers</td><td>Guaranteed within a partition</td></tr>
-<tr><td><b>Best for</b></td><td>Tasks and flexible routing</td><td>High-volume events with many readers</td></tr></tbody></table></div>
 </section>
 
-<section class="band" id="escolher">
+<section class="band" id="kafka-rabbit">
+<div class="head"><h2>Kafka or RabbitMQ: the main difference</h2><p><strong>RabbitMQ delivers and deletes</strong>. <strong>Kafka keeps, and each reader picks up where it left off</strong>. The first is a mail carrier: once delivered, it is over. The second is a logbook: reading a page doesn't tear it out.</p></div>
+<div class="lab"><h3>Try it: the same 6 messages in both</h3>
+<div class="ctl"><button id="kr1">Email reads the next one</button><button id="kr2">A new service arrives</button><button id="kr3">Email wants to reread it all</button><button id="kr0">Start over</button></div>
+<div class="two krs"><div><h4>RabbitMQ</h4><div id="kra"></div><p id="krat" aria-live="polite"></p></div><div><h4>Kafka</h4><div id="krb"></div><p id="krbt" aria-live="polite"></p></div></div></div>
+<div class="sub"><h3>The question that decides</h3><p>Is the message a <strong>task to do</strong> or a <strong>fact that happened</strong>? “Send this email” matters to one and is useless once done: RabbitMQ. “Order 42 was paid” matters to many, today and in the future: Kafka.</p></div>
+<div class="duo">
+<div><h3>Use RabbitMQ when</h3><ul class="plain"><li>They are tasks: send an email, generate a PDF, process an image.</li><li>Each task takes a different time, and whoever is free takes the next one.</li><li>You need priority, or rules to choose the queue.</li><li>Volume is up to a few thousand messages per second.</li></ul></div>
+<div><h3>Use Kafka when</h3><ul class="plain"><li>Several services react to the same event, and more will come later.</li><li>You want to replay: fix a bug and reprocess last week.</li><li>Order matters for each order or account, even with many consumers.</li><li>Volume is huge and constant: clicks, sensors, logs.</li></ul></div>
+</div>
+<table class="stack"><thead><tr><th>Question</th><th>RabbitMQ</th><th>Kafka</th></tr></thead><tbody>
+<tr><td><b>Once read</b></td><td>The message is deleted</td><td>It is kept for as long as you set</td></tr>
+<tr><td><b>Who tracks reading</b></td><td>The broker: it knows what each one received</td><td>The group: it stores its own position</td></tr>
+<tr><td><b>More speed</b></td><td>Add consumers freely</td><td><span>Add up to the number of <a href="#particoes">partitions</a></span></td></tr>
+<tr><td><b>Order</b></td><td>Only with one consumer per queue</td><td>Guaranteed within a partition</td></tr>
+<tr><td><b>A faulty message</b></td><td>The broker itself sends it to the dead letter queue, if you set that up</td><td>Blocks the partition until the consumer diverts it</td></tr></tbody></table>
+<p style="margin-top:20px">The line is getting blurrier: RabbitMQ has the <em>stream</em> type, which keeps messages, and Kafka has <em>share groups</em>, which work like a queue. Choose by your main use. Many companies run both.</p>
+</section>
+
+<section class="band zone" id="escolher">
 <div class="head"><h2>Kafka, RabbitMQ, Redis or SQS?</h2><p>All four are used in production. What decides is what you need to do with the message and who will look after the server.</p></div>
 <div class="lab"><h3>Try it: what is your situation?</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">Several services, with replay</button><button data-p="1" aria-pressed="false">Routing and priorities</button><button data-p="2" aria-pressed="false">Simple tasks, already on Redis</button><button data-p="3" aria-pressed="false">On AWS, no server to run</button><button data-p="4" aria-pressed="false">A charge that can't vanish</button><button data-p="5" aria-pressed="false">Just an app and a database</button></div>
@@ -267,7 +282,7 @@ DefaultErrorHandler errors(
 <tr><td><b>Who runs it</b></td><td>You or a managed service. The most work</td><td>You or a managed service</td><td>You or a managed service</td><td>AWS</td></tr></tbody></table>
 </section>
 
-<section class="band zone" id="redis">
+<section class="band" id="redis">
 <div class="head"><h2>Redis as a queue: yes, with care</h2><p>It is common in the industry. Widely used libraries, such as Sidekiq, BullMQ and Celery, run on it. The problem is rarely Redis itself: it is using the wrong structure.</p></div>
 <div class="lab"><h3>Try it: the consumer crashed halfway through</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">Plain list</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
@@ -278,7 +293,7 @@ DefaultErrorHandler errors(
 </div>
 </section>
 
-<section class="band" id="nuvem">
+<section class="band zone" id="nuvem">
 <div class="head"><h2>SQS and cloud queues</h2><p>You create the queue and use it. There is no server to update or disk to watch, and the price follows usage. What changes is how you acknowledge.</p></div>
 <div class="lab"><h3>Try it: the visibility timeout</h3><p>When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.</p>
 <div class="ctl"><button data-v="0" aria-pressed="false">10 s task, 30 s timeout</button><button data-v="1" aria-pressed="true">45 s task, 30 s timeout</button><button data-v="2" aria-pressed="false">45 s task, 2 min timeout</button></div>
@@ -307,7 +322,7 @@ void onReceive(OrderPlaced event) {
 </div>
 </section>
 
-<section class="band zone" id="tecnologias">
+<section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each part</h2></div>
 <div class="two tech">
 <div><h3>Brokers</h3>
@@ -397,6 +412,17 @@ const VT=[[[[0,'0 s: takes the message'],[1,'0 to 10 s: can’t see it','wait'],
 [[[0,'0 s: takes the message'],[1,'0 to 30 s: can’t see it','wait'],[1,'30 s: it is back, takes it too','bad'],[0,'45 s: finishes'],[1,'75 s: finishes again','bad']],'Done twice','Nobody crashed. The timeout was just shorter than the task, and SQS assumed the first one had given up. It is a common mistake with SQS.'],
 [[[0,'0 s: takes the message'],[1,'0 to 45 s: can’t see it','wait'],[0,'45 s: finishes and deletes']],'Done once','With room to spare, it works. The other side: if the consumer crashes, the message only returns after 2 minutes.']];
 const vis=i=>{const [s,r,t]=VT[i];$('vt').innerHTML='<b>Consumer 1</b><b>Consumer 2</b>'+s.map(([w,x,c=''])=>{const d=`<div class="${c}">${x}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');$('vb').textContent=r;$('vp').textContent=t};press('[data-v]',b=>vis(+b.dataset.v));vis(1);
+
+let krE=0,krN=false,krR=0;
+const krShow=(a,b)=>{const c=[1,2,3,4,5,6],row=(t,f)=>`<div class="kr"><span>${t}</span>${c.map(f).join('')}</div>`,at=(t,p)=>row(t,n=>n===p+1?'<i class="at">▲</i>':'<b></b>');
+$('kra').innerHTML=row('Queue',n=>`<i class="${n<=krR?'no':''}">${n}</i>`)+(krN?row('New queue',n=>`<i class="no">${n}</i>`):'<div class="kr"></div>')+'<div class="kr"></div>';
+$('krb').innerHTML=row('Topic',n=>`<i>${n}</i>`)+at('Email',krE)+(krN?at('New',0):'<div class="kr"></div>');$('krat').textContent=a;$('krbt').textContent=b};
+const krInit=()=>{krE=krR=0;krN=false;krShow('Six messages waiting in the email queue.','Six messages in the topic. The arrow marks the email’s position.')};
+$('kr0').onclick=krInit;
+$('kr1').onclick=()=>{const r=krR<6,k=krE<6;if(r)krR++;if(k)krE++;krShow(r?`Message ${krR} was delivered, acknowledged and deleted.`:'The queue is empty. There is nothing left to read.',k?`Message ${krE} was read and is still there. Only the arrow moved.`:'Email has read everything, and all six are still stored.')};
+$('kr2').onclick=()=>{krN=true;krShow('The new service gets an empty queue. It only receives what is sent from now on.','The new service can start from message 1, even though it arrived later.')};
+$('kr3').onclick=()=>{const had=krR;krE=0;krShow(had?'Not possible: the messages it read were deleted. They would have to be sent again.':'Email hasn’t read anything yet. Read a few and try again.','Just move the arrow back to the start. Other readers don’t even notice.')};
+krInit();
 const px=`................o...o.
 ................o...o.
 ....oooooooo....o...o.
