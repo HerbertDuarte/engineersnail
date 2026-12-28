@@ -15,6 +15,7 @@ from themes import TEMAS, CATEGORIAS
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 SITE = 'https://engineersnail.vercel.app'
+GOOGLE = '1Ew4rsImJM4TG_k_NdcDpuzlz6YYDDtHuppn1WKeJTA'  # verificação do Google Search Console, na capa
 ler = lambda *p: open(os.path.join(*p), encoding='utf-8').read()
 erros = []
 
@@ -60,8 +61,9 @@ def seo(slug, titulo, desc, l):
             {'@type': 'ListItem', 'position': i + 1, 'name': puro(t[3]), 'url': SITE + url(t[0], l)} for i, t in enumerate(TEMAS)]})
     if not os.path.exists(os.path.join(ROOT, f'og/{l}/{slug}.png')):
         erros.append(f'Falta a imagem de compartilhamento og/{l}/{slug}.png: rode python3 tools/imagens.py')
+    google = f'<meta name="google-site-verification" content="{GOOGLE}">\n' if slug == 'capa' else ''
     return f'''<!--seo-->
-<link rel="canonical" href="{aqui}">
+{google}<link rel="canonical" href="{aqui}">
 <link rel="alternate" hreflang="pt-BR" href="{SITE}{url(slug, 'pt')}">
 <link rel="alternate" hreflang="en" href="{SITE}{url(slug, 'en')}">
 <link rel="alternate" hreflang="x-default" href="{SITE}{url(slug, 'en')}">
