@@ -312,6 +312,7 @@ service:
 <div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Instrumentação automática em um serviço</li><li>Jaeger local para ver traces</li><li>trace_id nos logs</li><li>Collector no meio</li><li>Amostragem e alertas</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="sub"><p>Veja também: <a href="/banco">Como escalar um banco de dados</a></p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>
 <nav class="next" aria-label="Próximo tema"><div><a class="go" href="/estilos-de-api"><span>Próximo tema</span><b>REST, gRPC e GraphQL: três jeitos de pedir dados</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
 <script>
@@ -401,10 +402,12 @@ document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23
 document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 
 
-const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
-const setPause=p=>{const was=stop;stop=p;if(p)paint(T);else if(was){t0=performance.now();tick()}svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
-pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one.closest('.hero');let off1=false,off=false;
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{off1=p;const was=stop;stop=p;if(p)paint(T);else if(was){t0=performance.now();tick()}freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Animar':'Pausar';};
+const setAll=p=>{setOne(p);off=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Animar tudo':'Pausar todas as animações'};
+one.onclick=()=>setOne(!off1);all.onclick=()=>setAll(!off);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
 }
 </script>
 </body>

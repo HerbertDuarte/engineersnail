@@ -296,7 +296,7 @@ Map&lt;Pedido, Cliente&gt; cliente(
 </div>
 <div class="sub"><h3>Por onde começar</h3><ol class="path"><li>REST com contrato OpenAPI</li><li>Paginação e ETag</li><li>Medir quantas chamadas cada tela faz</li><li>gRPC entre serviços que conversam muito</li><li>GraphQL se as telas variam demais</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
-<div class="ctl lab"><button id="pause" aria-pressed="false">Pausar</button></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>
 <nav class="next" aria-label="Próximo tema"><div><a class="go" href="/idempotencia"><span>Próximo tema</span><b>Idempotência: repetir sem cobrar duas vezes</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
 <script>
@@ -311,7 +311,7 @@ const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate($
 const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
 
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let paused=false,RUN=0;
+let paused=false,pausedAll=false,RUN=0;
 const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
 const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
 const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
@@ -379,10 +379,13 @@ const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc
 document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
 document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 
-const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
-const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
-pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+// "Pausar" (#pause) afeta só o bloco em que está; "Pausar todas" (#pauseAll) afeta a página.
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one&&one.closest('.hero');
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{paused=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Animar':'Pausar'};
+const setAll=p=>{if(one)setOne(p);paused=pausedAll=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Animar tudo':'Pausar todas as animações'};
+if(one)one.onclick=()=>setOne(!paused);all.onclick=()=>setAll(!pausedAll);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
 }
 </script>
 </body>

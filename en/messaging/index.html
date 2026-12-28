@@ -334,6 +334,7 @@ void onReceive(OrderPlaced event) {
 </div>
 <div class="sub"><h3>Where to start</h3><ol class="path"><li>One task that can wait, such as email</li><li>Idempotent consumer</li><li>Retries and dead letter</li><li>Lag alert</li><li>Outbox on the sender</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
 <nav class="next" aria-label="Next topic"><div><a class="go" href="/en/sagas"><span>Next topic</span><b>Sagas: undoing when you can’t go back in time</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
 <script>
@@ -348,7 +349,7 @@ const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate($
 const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
 
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let paused=false,RUN=0;
+let paused=false,pausedAll=false,RUN=0;
 const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
 const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
 const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
@@ -381,7 +382,7 @@ const LD=[[[42,'placed'],[42,'paid'],[42,'shipped'],[50,'placed']],[[43,'placed'
 let gn=2,gp=[0,0,0,0],gt=null,ge=0,gl=[];
 const lanes=()=>{$('asg').innerHTML=LD.map((q,p)=>`<div class="lane"><b>P${p}</b><div class="q">${q.map(([o,t],i)=>`<span class="${o===42?'o':''} ${i<gp[p]?'d':''}"><b>${o}</b>${t}</span>`).join('')}</div><span class="c">C${p%gn+1}</span></div>`).join('')+`<p class="idle">${gn>4?'C5 is idle: there is no partition left for it.':''}</p>`};
 const refill=()=>{clearInterval(gt);gt=null;gp=[0,0,0,0];lanes();$('asgt').textContent=gn===1?'C1 looks after all 4 partitions alone.':gn<4?`${gn} consumers share the 4 partitions.`:'One consumer for each partition.'};
-const serve=()=>{refill();ge=0;gl=Array(5).fill(-1);$('asgt').textContent='Serving…';gt=setInterval(()=>{if(paused)return;ge++;for(let c=0;c<gn;c++){const o=[0,1,2,3].filter(p=>p%gn===c&&gp[p]<4);if(!o.length)continue;const p=o.find(x=>x>gl[c])??o[0];gp[p]++;gl[c]=p}lanes();
+const serve=()=>{refill();ge=0;gl=Array(5).fill(-1);$('asgt').textContent='Serving…';gt=setInterval(()=>{ge++;for(let c=0;c<gn;c++){const o=[0,1,2,3].filter(p=>p%gn===c&&gp[p]<4);if(!o.length)continue;const p=o.find(x=>x>gl[c])??o[0];gp[p]++;gl[c]=p}lanes();
 if(gp.every(x=>x===4)){clearInterval(gt);gt=null;$('asgt').textContent=`16 messages in ${ge} rounds. `+['','It works, but it is the slowest.','Half the time of a single one: each handled two partitions.','Same as 2 consumers: C1 had two partitions and held up the finish.','That is top speed for 4 partitions.','Same as 4 consumers: the fifth didn’t help. To go further, create more partitions.'][gn]}},650)};
 press('#cg [data-n]',b=>{gn=+b.dataset.n;refill()});$('refill').onclick=refill;$('serve').onclick=serve;refill();
 const keyed=k=>{const e=['placed','paid','shipped'].map(x=>['42 '+x,'hotk']);rows('key',k?[['P0',e],['P1',['17 placed']],['P2',['8 paid']]]:[['P0',[e[2]]],['P1',['17 placed',e[0]]],['P2',['8 paid',e[1]]]]);
@@ -445,10 +446,13 @@ const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc
 document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
 document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 
-const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
-const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Play':'Pause'};
-pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+// "Pausar" (#pause) afeta só o bloco em que está; "Pausar todas" (#pauseAll) afeta a página.
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one&&one.closest('.hero');
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{paused=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Play':'Pause'};
+const setAll=p=>{if(one)setOne(p);paused=pausedAll=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Play all':'Pause all animations'};
+if(one)one.onclick=()=>setOne(!paused);all.onclick=()=>setAll(!pausedAll);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
 }
 </script>
 </body>

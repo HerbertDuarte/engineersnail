@@ -225,6 +225,7 @@ thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font
 <tr><th>Java</th><td>Spring</td><td>ShardingSphere-JDBC</td></tr>
 <tr><th>New project at huge scale</th><td>Usually already included</td><td>CockroachDB, YugabyteDB or DynamoDB</td></tr></tbody></table>
 <p class="note" style="margin-top:18px">List from December 2026. Features change between versions: check the official documentation before choosing.</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
 
 <nav class="next" aria-label="Next topic"><div><a class="go" href="/en/transactions"><span>Next topic</span><b>Transactions: two purchases, one item</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
@@ -284,10 +285,12 @@ const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc
 document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
 document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 
-const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
-const setPause=p=>{svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Play':'Pause'};
-pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one.closest('.hero');let off1=false,off=false;
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{off1=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Play':'Pause';};
+const setAll=p=>{setOne(p);off=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Play all':'Pause all animations'};
+one.onclick=()=>setOne(!off1);all.onclick=()=>setAll(!off);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
 const fs=[...document.querySelectorAll('[data-f]')];
 fs.forEach(b=>b.onclick=()=>{$('hero').setAttribute('class',b.dataset.f);fs.forEach(x=>x.setAttribute('aria-pressed',x===b))});
 

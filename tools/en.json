@@ -529,7 +529,8 @@
   "<strong>Mesmo banco:</strong> tabelas próprias ou <em>materialized views</em>": "<strong>Same database:</strong> dedicated tables or <em>materialized views</em>",
   "<strong>Busca e filtros:</strong> Elasticsearch, OpenSearch": "<strong>Search and filters:</strong> Elasticsearch, OpenSearch",
   "<strong>Acesso por chave:</strong> Redis, DynamoDB": "<strong>Key access:</strong> Redis, DynamoDB",
-  "<strong>Relatórios:</strong> ClickHouse": "<strong>Reports:</strong> ClickHouse"
+  "<strong>Relatórios:</strong> ClickHouse": "<strong>Reports:</strong> ClickHouse",
+  "Pausar todas as animações": "Pause all animations"
  },
  "scripts": {
   "'pt-BR'": "'en-US'",
@@ -566,7 +567,6 @@
   "'Só o que faltou'": "'Only the misses'",
   "$('hc').textContent=h*10+' por segundo'": "$('hc').textContent=h*10+' per second'",
   "+' por segundo'": "+' per second'",
-  "p?'Animar':'Pausar'": "p?'Play':'Pause'",
   "'Situação inicial: cada shard guarda 4 clientes.'": "'Starting point: each shard holds 4 customers.'",
   " dos 12 clientes mudaram de shard: ${m/12*100}% dos dados precisam ser movidos.": " of the 12 customers changed shards: ${m/12*100}% of the data has to move.",
   "// [id, nivel, serviço, operação, início, duração, detalhe]": "// [level, service, operation, start, duration, detail]",
@@ -667,6 +667,8 @@
   "'ignorado':'repetido, +1'": "'ignored':'repeated, +1'",
   "'2 pedidos hoje':'3 pedidos hoje'": "'2 orders today':'3 orders today'",
   "'Certo: o projetor já tinha visto o id 42 e ignorou a cópia.'": "'Right: the projector had already seen id 42 and ignored the copy.'",
-  "'Errado: só houve 2 pedidos, e um foi contado duas vezes.'": "'Wrong: there were only 2 orders, and one was counted twice.'"
+  "'Errado: só houve 2 pedidos, e um foi contado duas vezes.'": "'Wrong: there were only 2 orders, and one was counted twice.'",
+  "p?'Animar':'Pausar';": "p?'Play':'Pause';",
+  "p?'Animar tudo':'Pausar todas as animações'": "p?'Play all':'Pause all animations'"
  }
 }

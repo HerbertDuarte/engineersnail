@@ -144,7 +144,7 @@ pre{overflow-x:auto}
 <div class="fig"><h3>The problem: one model for everything</h3><p>The same <code>Order</code> class validates rules, builds screens and feeds reports. Every new screen asks for more joins and fields, and touching one part threatens the others.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Reads and writes go through the same model before reaching the database."></svg></div>
 <div class="fig"><h3>The solution: two models</h3><p>The write model protects the rules. The read model already holds the ready answer, with no joins. Each one changes and grows without getting in the other's way.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Writes go to the write model, reads go to the read model, and the two are kept in sync."></svg></div>
 </div>
-<div class="ctl lab"><button id="pause" aria-pressed="false">Pause</button></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
 
 <section class="band zone" id="niveis">
@@ -334,10 +334,10 @@ const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc
 document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
 document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
 
-const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
-const setPause=p=>{svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Play':'Pause'};
-pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+const svgs=[...document.querySelectorAll('svg')],all=$('pauseAll');let off=false;
+const setAll=p=>{off=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Play all':'Pause all animations'};
+all.onclick=()=>setAll(!off);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
 }
 </script>
 </body>
