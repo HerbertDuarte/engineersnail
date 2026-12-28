@@ -128,13 +128,14 @@ pre{overflow-x:auto}
 #key div{background:var(--zone)}.lanes{margin:16px 0}.lane{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px}.lane>b{font-size:15px}
 .lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
 .lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
+.adv{min-height:11em}@media(max-width:600px){.adv{min-height:19em}}
 </style>
 <header class="band hero"><div class="two">
 <div>
 <h1>Mensageria: deixe o recado e siga em frente</h1>
 <p>Quando um serviço chama outro e espera, os dois ficam presos: se um para, o outro para também. Com uma fila no meio, quem envia deixa a mensagem e continua. Quem recebe trata no próprio ritmo.</p>
 <p>Envie 10 pedidos de uma vez e depois aumente os consumidores.</p>
-<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#topicos">Filas e tópicos</a><a href="#particoes">Partições</a><a href="#garantias">Garantias</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#topicos">Filas e tópicos</a><a href="#particoes">Partições</a><a href="#garantias">Garantias</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#escolher">Qual escolher</a><a href="#redis">Redis</a><a href="#nuvem">SQS e nuvem</a><a href="#tecnologias">Tecnologias</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Pode deixar na fila. Eu chego lá.</p></div>
 </div>
 <div>
@@ -253,14 +254,67 @@ DefaultErrorHandler erros(
 <tr><td><b>Melhor para</b></td><td>Tarefas e roteamento flexível</td><td>Eventos em grande volume, com muitos leitores</td></tr></tbody></table></div>
 </section>
 
-<section class="band" id="tecnologias">
+<section class="band" id="escolher">
+<div class="head"><h2>Kafka, RabbitMQ, Redis ou SQS?</h2><p>Os quatro são usados em produção. O que decide é o que você precisa fazer com a mensagem e quem vai cuidar do servidor.</p></div>
+<div class="lab"><h3>Teste: qual é a sua situação?</h3>
+<div class="ctl"><button data-p="0" aria-pressed="true">Vários serviços, com releitura</button><button data-p="1" aria-pressed="false">Rotas e prioridades</button><button data-p="2" aria-pressed="false">Tarefas simples, já uso Redis</button><button data-p="3" aria-pressed="false">Estou na AWS, sem servidor para cuidar</button><button data-p="4" aria-pressed="false">Cobrança que não pode sumir</button><button data-p="5" aria-pressed="false">Só tenho a aplicação e o banco</button></div>
+<div class="adv" aria-live="polite"><p class="big" id="pb"></p><p id="pt"></p><p id="pc"></p></div></div>
+<table class="stack"><thead><tr><th>Pergunta</th><th>Kafka</th><th>RabbitMQ</th><th>Redis</th><th>SQS</th></tr></thead><tbody>
+<tr><td><b>O que é</b></td><td>Log de eventos</td><td>Fila com roteamento</td><td>Banco em memória, com listas e streams</td><td>Fila pronta, da AWS</td></tr>
+<tr><td><b>Reler o passado</b></td><td>Sim</td><td>Só no tipo stream</td><td>Só em Streams</td><td>Não</td></tr>
+<tr><td><b>Prioridade</b></td><td>Não</td><td>Sim</td><td>Com uma lib</td><td>Não: use uma fila para cada</td></tr>
+<tr><td><b>Volume muito alto</b></td><td>É o ponto forte</td><td>Bom</td><td>Alto, mas ocupa memória</td><td>Quase sem limite na fila padrão</td></tr>
+<tr><td><b>Quem cuida</b></td><td>Você ou um serviço gerenciado. É o mais trabalhoso</td><td>Você ou um serviço gerenciado</td><td>Você ou um serviço gerenciado</td><td>A AWS</td></tr></tbody></table>
+</section>
+
+<section class="band zone" id="redis">
+<div class="head"><h2>Redis como fila: sim, com cuidado</h2><p>É comum no mercado. Bibliotecas muito usadas, como Sidekiq, BullMQ e Celery, funcionam sobre ele. O problema quase nunca é o Redis: é usar a estrutura errada.</p></div>
+<div class="lab"><h3>Teste: o consumidor caiu no meio do trabalho</h3>
+<div class="ctl"><button data-r="0" aria-pressed="true">Lista simples</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
+<div class="two" style="margin-top:8px"><ol class="ev" id="rd" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="rb"></p><p id="rt"></p></div></div></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>Você já tem Redis, e as tarefas são simples: e-mail, miniatura de imagem, limpeza.</li><li>A fila costuma ficar curta.</li><li>Perder uma tarefa de vez em quando é aceitável, ou dá para refazê-la a partir do banco.</li></ul></div>
+<div><h3>Evite quando</h3><ul class="plain"><li><strong>A mensagem não pode sumir.</strong> Mesmo com o registro em disco (AOF) ligado, o padrão é gravar a cada segundo, e a cópia para a réplica não é esperada. Uma queda pode levar as últimas.</li><li><strong>A fila pode crescer muito.</strong> Ela fica na memória, que é cara e acaba.</li><li><strong>É o mesmo Redis do cache.</strong> Com a memória cheia, ele pode apagar chaves, e a fila pode ir junto. Separe os dois.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="nuvem">
+<div class="head"><h2>SQS e as filas de nuvem</h2><p>Você cria a fila e usa. Não há servidor para atualizar nem disco para vigiar, e o preço segue o uso. O que muda é a forma de confirmar.</p></div>
+<div class="lab"><h3>Teste: o prazo de visibilidade</h3><p>Quando um consumidor pega a mensagem, o SQS a <strong>esconde</strong> por um tempo. Se ela não for apagada nesse prazo, volta para a fila.</p>
+<div class="ctl"><button data-v="0" aria-pressed="false">Tarefa de 10 s, prazo de 30 s</button><button data-v="1" aria-pressed="true">Tarefa de 45 s, prazo de 30 s</button><button data-v="2" aria-pressed="false">Tarefa de 45 s, prazo de 2 min</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="vt"></div><div aria-live="polite"><p class="big" id="vb"></p><p id="vp"></p></div></div></div>
+<div class="two sub">
+<div><h3>Dois tipos de fila no SQS</h3>
+<table class="stack"><thead><tr><th></th><th>Padrão</th><th>FIFO</th></tr></thead><tbody>
+<tr><td><b>Ordem</b></td><td>Aproximada</td><td>Garantida dentro de cada grupo</td></tr>
+<tr><td><b>Repetidas</b></td><td>Podem chegar</td><td>Envios repetidos são barrados por 5 minutos</td></tr>
+<tr><td><b>Velocidade</b></td><td>Quase sem limite</td><td>300 chamadas por segundo, ou 3 mil mensagens em lotes. O modo de alta vazão vai além</td></tr></tbody></table>
+<p style="margin-top:14px">O grupo da FIFO faz o papel da chave do Kafka: use o id do pedido.</p></div>
+<div><h3>Limites para conhecer antes</h3><ul class="plain"><li><strong>Tamanho:</strong> até 1 MiB por mensagem. Arquivos vão para o S3, e a mensagem leva o endereço.</li><li><strong>Validade:</strong> 4 dias por padrão, 14 no máximo. Depois, a mensagem some.</li><li><strong>Prazo de visibilidade:</strong> 30 segundos por padrão, 12 horas no máximo.</li><li><strong>Um interessado por fila:</strong> para avisar vários serviços, publique no SNS, que copia para uma fila de cada um.</li></ul>
+<p class="note" style="margin-top:14px">Números da <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">documentação da AWS</a> em dezembro de 2026.</p></div>
+</div>
+<div class="two sub">
+<div><h3>Em Java, com Spring Cloud AWS</h3><p>Se o método termina sem erro, a mensagem é apagada. Se lança uma exceção, ela volta quando o prazo vence.</p>
+<pre>@SqsListener("pedidos")
+@Transactional
+void aoReceber(PedidoFeito evento) {
+  if (!processados.registrar(evento.id()))
+    return; // repetida: ignora
+  estoque.reservar(evento);
+}</pre></div>
+<div><h3>Nas outras nuvens</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> já nasce como tópico, com uma assinatura por serviço. O prazo para confirmar começa em 10 segundos, e dá para voltar no tempo.</li><li><strong>Azure Service Bus:</strong> o mais parecido com o RabbitMQ. Tem filas, tópicos com filtros, sessões para ordem e envio agendado.</li><li><strong>Kafka e RabbitMQ gerenciados:</strong> Amazon MSK, Amazon MQ e Confluent Cloud, se você quer o broker sem cuidar da máquina.</li></ul>
+<p style="margin-top:14px"><strong>O preço da comodidade:</strong> o código e a operação ficam presos àquela nuvem, e testar no seu computador exige um emulador.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada parte</h2></div>
 <div class="two tech">
 <div><h3>Brokers</h3>
-<h4>Filas</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li></ul>
+<h4>Filas</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li><li><strong>Sobre o Redis:</strong> BullMQ, Sidekiq, Celery, Redisson</li></ul>
 <h4>Logs de eventos</h4><ul><li><strong>Apache Kafka:</strong> desde a versão 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">roda sem ZooKeeper</a></li><li><strong>Outros:</strong> Redpanda (compatível com Kafka), Apache Pulsar, NATS JetStream, Redis Streams</li></ul></div>
 <div><h3>Libs e ferramentas</h3>
-<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Spring Cloud AWS, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
 <h4>Contratos e testes</h4><ul><li><strong>Contratos:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI</li><li><strong>Testes:</strong> Testcontainers</li></ul></div>
 </div>
 <div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Uma tarefa que pode esperar, como o e-mail</li><li>Consumidor idempotente</li><li>Tentativas e dead letter</li><li>Alerta de lag</li><li>Outbox em quem envia</li></ol>
@@ -325,6 +379,24 @@ const ACK=[
 [[['Recebe a mensagem 42',''],['Cobra e anota o id 42','✓'],['Cai antes de confirmar','✕'],['Volta e recebe a 42 de novo','42'],['Vê o id anotado e ignora','✓']],'1 cobrança','A mensagem veio duas vezes, mas o efeito foi um só. O provedor de pagamento também precisa aceitar um id único por cobrança.']];
 const ackIt=i=>{const [r,b,t]=ACK[i];$('ack').innerHTML=r.map(([a,m])=>`<li><div class="${m==='✕'?'dup':''}"><span>${a}</span><b>${m}</b></div></li>`).join('');$('ackr').textContent=b;$('ackt').innerHTML=t};
 press('[data-a]',b=>ackIt(+b.dataset.a));ackIt(1);
+
+const PK=[['Kafka','As mensagens ficam guardadas, e cada serviço lê no próprio ritmo. Um serviço criado hoje pode ler os eventos do mês passado.','é o mais trabalhoso de operar. Para poucas mensagens e um serviço só, é exagero.'],
+['RabbitMQ','Ele decide para qual fila cada mensagem vai, por regras que você define, e atende primeiro as urgentes.','use as filas do tipo quorum, que têm cópias. As filas clássicas não são mais replicadas desde a versão 4.'],
+['Redis','Uma peça a menos para cuidar. Com uma biblioteca pronta, você ganha tentativas, atraso e prioridade.','não escreva a fila à mão e não use o mesmo Redis do cache. Veja a próxima seção.'],
+['SQS','Em minutos você tem uma fila que cresce sozinha, com dead letter queue pronta.','não dá para reler mensagens antigas, e o prazo de visibilidade precisa combinar com a duração da tarefa.'],
+['RabbitMQ, SQS ou Kafka','Os três podem gravar em mais de uma máquina antes de dizer “recebi”. No RabbitMQ, com filas quorum. No Kafka, com réplicas e acks=all.','guardar bem não basta. A mensagem ainda pode chegar duas vezes, então o consumidor precisa ser idempotente.'],
+['Uma tabela no banco','Uma tabela de tarefas, lida com FOR UPDATE SKIP LOCKED, vai longe. E a tarefa é gravada na mesma transação do pedido.','com muitas tarefas por segundo, ela começa a disputar o banco com o resto. Aí, passe para um broker.']];
+const advise=i=>{const [b,t,c]=PK[i];$('pb').textContent=b;$('pt').textContent=t;$('pc').innerHTML='<strong>Cuidado:</strong> '+c};press('[data-p]',b=>advise(+b.dataset.p));advise(0);
+
+const RD=[[[['O consumidor retira a tarefa 42 da lista','LPOP'],['Cai antes de terminar','✕'],['Volta e olha a lista','vazia']],'A tarefa sumiu','Ao sair da lista, ela só existia na memória do consumidor. Dá para corrigir com LMOVE, que move a tarefa para uma lista “em andamento”.'],
+[[['O consumidor está fora do ar','✕'],['A tarefa 42 é publicada','PUBLISH'],['Ninguém estava ouvindo','0 entregas']],'A tarefa sumiu','O Pub/Sub do Redis não guarda nada: só entrega a quem está conectado na hora. Serve para avisos ao vivo, não para tarefas.'],
+[[['O consumidor recebe a tarefa 42','XREADGROUP'],['Cai antes de confirmar','✕'],['A 42 continua como pendente','42'],['Outro consumidor assume','XAUTOCLAIM']],'A tarefa foi feita','Streams têm grupos e confirmação, como um broker. É a estrutura certa se você não usar uma biblioteca pronta.']];
+const rds=i=>{const [r,b,t]=RD[i];$('rd').innerHTML=r.map(([a,m])=>`<li><div class="${m==='✕'?'dup':''}"><span>${a}</span><b>${m}</b></div></li>`).join('');$('rb').textContent=b;$('rt').textContent=t};press('[data-r]',b=>rds(+b.dataset.r));rds(0);
+
+const VT=[[[[0,'0 s: pega a mensagem'],[1,'0 a 10 s: não a enxerga','wait'],[0,'10 s: termina e apaga']],'Feita uma vez','A mensagem foi apagada antes do prazo. É o caso normal.'],
+[[[0,'0 s: pega a mensagem'],[1,'0 a 30 s: não a enxerga','wait'],[1,'30 s: ela voltou, pega também','bad'],[0,'45 s: termina'],[1,'75 s: termina de novo','bad']],'Feita duas vezes','Ninguém caiu. O prazo só era menor que a tarefa, e o SQS achou que o primeiro tinha desistido. É um engano comum com SQS.'],
+[[[0,'0 s: pega a mensagem'],[1,'0 a 45 s: não a enxerga','wait'],[0,'45 s: termina e apaga']],'Feita uma vez','Com folga, funciona. O outro lado: se o consumidor cair, a mensagem só volta depois de 2 minutos.']];
+const vis=i=>{const [s,r,t]=VT[i];$('vt').innerHTML='<b>Consumidor 1</b><b>Consumidor 2</b>'+s.map(([w,x,c=''])=>{const d=`<div class="${c}">${x}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');$('vb').textContent=r;$('vp').textContent=t};press('[data-v]',b=>vis(+b.dataset.v));vis(1);
 const px=`................o...o.
 ................o...o.
 ....oooooooo....o...o.

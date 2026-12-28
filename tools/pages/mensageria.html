@@ -7,13 +7,14 @@
 #key div{background:var(--zone)}.lanes{margin:16px 0}.lane{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px}.lane>b{font-size:15px}
 .lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
 .lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
+.adv{min-height:11em}@media(max-width:600px){.adv{min-height:19em}}
 </style>
 <header class="band hero"><div class="two">
 <div>
 <h1>⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧</h1>
 <p>⟦Quando um serviço chama outro e espera, os dois ficam presos: se um para, o outro para também. Com uma fila no meio, quem envia deixa a mensagem e continua. Quem recebe trata no próprio ritmo.‖When one service calls another and waits, the two are tied together: if one stops, so does the other. With a queue in between, the sender leaves the message and carries on. The receiver handles it at its own pace.⟧</p>
 <p>⟦Envie 10 pedidos de uma vez e depois aumente os consumidores.‖Send 10 orders at once, then add consumers.⟧</p>
-<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#topicos">⟦Filas e tópicos‖Queues and topics⟧</a><a href="#particoes">⟦Partições‖Partitions⟧</a><a href="#garantias">⟦Garantias‖Guarantees⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#topicos">⟦Filas e tópicos‖Queues and topics⟧</a><a href="#particoes">⟦Partições‖Partitions⟧</a><a href="#garantias">⟦Garantias‖Guarantees⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#escolher">⟦Qual escolher‖Which to choose⟧</a><a href="#redis">Redis</a><a href="#nuvem">⟦SQS e nuvem‖SQS and cloud⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Pode deixar na fila. Eu chego lá.‖Leave it in the queue. I'll get there.⟧</p></div>
 </div>
 <div>
@@ -132,14 +133,67 @@ DefaultErrorHandler ⟦erros‖errors⟧(
 <tr><td><b>⟦Melhor para‖Best for⟧</b></td><td>⟦Tarefas e roteamento flexível‖Tasks and flexible routing⟧</td><td>⟦Eventos em grande volume, com muitos leitores‖High-volume events with many readers⟧</td></tr></tbody></table></div>
 </section>
 
-<section class="band" id="tecnologias">
+<section class="band" id="escolher">
+<div class="head"><h2>⟦Kafka, RabbitMQ, Redis ou SQS?‖Kafka, RabbitMQ, Redis or SQS?⟧</h2><p>⟦Os quatro são usados em produção. O que decide é o que você precisa fazer com a mensagem e quem vai cuidar do servidor.‖All four are used in production. What decides is what you need to do with the message and who will look after the server.⟧</p></div>
+<div class="lab"><h3>⟦Teste: qual é a sua situação?‖Try it: what is your situation?⟧</h3>
+<div class="ctl"><button data-p="0" aria-pressed="true">⟦Vários serviços, com releitura‖Several services, with replay⟧</button><button data-p="1" aria-pressed="false">⟦Rotas e prioridades‖Routing and priorities⟧</button><button data-p="2" aria-pressed="false">⟦Tarefas simples, já uso Redis‖Simple tasks, already on Redis⟧</button><button data-p="3" aria-pressed="false">⟦Estou na AWS, sem servidor para cuidar‖On AWS, no server to run⟧</button><button data-p="4" aria-pressed="false">⟦Cobrança que não pode sumir‖A charge that can't vanish⟧</button><button data-p="5" aria-pressed="false">⟦Só tenho a aplicação e o banco‖Just an app and a database⟧</button></div>
+<div class="adv" aria-live="polite"><p class="big" id="pb"></p><p id="pt"></p><p id="pc"></p></div></div>
+<table class="stack"><thead><tr><th>⟦Pergunta‖Question⟧</th><th>Kafka</th><th>RabbitMQ</th><th>Redis</th><th>SQS</th></tr></thead><tbody>
+<tr><td><b>⟦O que é‖What it is⟧</b></td><td>⟦Log de eventos‖Event log⟧</td><td>⟦Fila com roteamento‖Queue with routing⟧</td><td>⟦Banco em memória, com listas e streams‖In-memory database, with lists and streams⟧</td><td>⟦Fila pronta, da AWS‖Ready-made queue, from AWS⟧</td></tr>
+<tr><td><b>⟦Reler o passado‖Rereading the past⟧</b></td><td>⟦Sim‖Yes⟧</td><td>⟦Só no tipo stream‖Only with the stream type⟧</td><td>⟦Só em Streams‖Only with Streams⟧</td><td>⟦Não‖No⟧</td></tr>
+<tr><td><b>⟦Prioridade‖Priority⟧</b></td><td>⟦Não‖No⟧</td><td>⟦Sim‖Yes⟧</td><td>⟦Com uma lib‖With a library⟧</td><td>⟦Não: use uma fila para cada‖No: use one queue per level⟧</td></tr>
+<tr><td><b>⟦Volume muito alto‖Very high volume⟧</b></td><td>⟦É o ponto forte‖Its strong point⟧</td><td>⟦Bom‖Good⟧</td><td>⟦Alto, mas ocupa memória‖High, but it takes up memory⟧</td><td>⟦Quase sem limite na fila padrão‖Nearly unlimited on the standard queue⟧</td></tr>
+<tr><td><b>⟦Quem cuida‖Who runs it⟧</b></td><td>⟦Você ou um serviço gerenciado. É o mais trabalhoso‖You or a managed service. The most work⟧</td><td>⟦Você ou um serviço gerenciado‖You or a managed service⟧</td><td>⟦Você ou um serviço gerenciado‖You or a managed service⟧</td><td>⟦A AWS‖AWS⟧</td></tr></tbody></table>
+</section>
+
+<section class="band zone" id="redis">
+<div class="head"><h2>⟦Redis como fila: sim, com cuidado‖Redis as a queue: yes, with care⟧</h2><p>⟦É comum no mercado. Bibliotecas muito usadas, como Sidekiq, BullMQ e Celery, funcionam sobre ele. O problema quase nunca é o Redis: é usar a estrutura errada.‖It is common in the industry. Widely used libraries, such as Sidekiq, BullMQ and Celery, run on it. The problem is rarely Redis itself: it is using the wrong structure.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o consumidor caiu no meio do trabalho‖Try it: the consumer crashed halfway through⟧</h3>
+<div class="ctl"><button data-r="0" aria-pressed="true">⟦Lista simples‖Plain list⟧</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
+<div class="two" style="margin-top:8px"><ol class="ev" id="rd" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="rb"></p><p id="rt"></p></div></div></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦Você já tem Redis, e as tarefas são simples: e-mail, miniatura de imagem, limpeza.‖You already have Redis and the tasks are simple: email, image thumbnails, cleanup.⟧</li><li>⟦A fila costuma ficar curta.‖The queue usually stays short.⟧</li><li>⟦Perder uma tarefa de vez em quando é aceitável, ou dá para refazê-la a partir do banco.‖Losing a task once in a while is acceptable, or you can rebuild it from the database.⟧</li></ul></div>
+<div><h3>⟦Evite quando‖Avoid it when⟧</h3><ul class="plain"><li>⟦<strong>A mensagem não pode sumir.</strong> Mesmo com o registro em disco (AOF) ligado, o padrão é gravar a cada segundo, e a cópia para a réplica não é esperada. Uma queda pode levar as últimas.‖<strong>The message can't vanish.</strong> Even with the on-disk log (AOF) turned on, the default is to write every second, and it does not wait for the replica copy. A crash can take the latest ones.⟧</li><li>⟦<strong>A fila pode crescer muito.</strong> Ela fica na memória, que é cara e acaba.‖<strong>The queue may grow a lot.</strong> It lives in memory, which is expensive and runs out.⟧</li><li>⟦<strong>É o mesmo Redis do cache.</strong> Com a memória cheia, ele pode apagar chaves, e a fila pode ir junto. Separe os dois.‖<strong>It is the same Redis as your cache.</strong> When memory is full it may evict keys, and the queue may go with them. Keep the two apart.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="nuvem">
+<div class="head"><h2>⟦SQS e as filas de nuvem‖SQS and cloud queues⟧</h2><p>⟦Você cria a fila e usa. Não há servidor para atualizar nem disco para vigiar, e o preço segue o uso. O que muda é a forma de confirmar.‖You create the queue and use it. There is no server to update or disk to watch, and the price follows usage. What changes is how you acknowledge.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o prazo de visibilidade‖Try it: the visibility timeout⟧</h3><p>⟦Quando um consumidor pega a mensagem, o SQS a <strong>esconde</strong> por um tempo. Se ela não for apagada nesse prazo, volta para a fila.‖When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.⟧</p>
+<div class="ctl"><button data-v="0" aria-pressed="false">⟦Tarefa de 10 s, prazo de 30 s‖10 s task, 30 s timeout⟧</button><button data-v="1" aria-pressed="true">⟦Tarefa de 45 s, prazo de 30 s‖45 s task, 30 s timeout⟧</button><button data-v="2" aria-pressed="false">⟦Tarefa de 45 s, prazo de 2 min‖45 s task, 2 min timeout⟧</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="vt"></div><div aria-live="polite"><p class="big" id="vb"></p><p id="vp"></p></div></div></div>
+<div class="two sub">
+<div><h3>⟦Dois tipos de fila no SQS‖Two kinds of queue in SQS⟧</h3>
+<table class="stack"><thead><tr><th></th><th>⟦Padrão‖Standard⟧</th><th>FIFO</th></tr></thead><tbody>
+<tr><td><b>⟦Ordem‖Order⟧</b></td><td>⟦Aproximada‖Approximate⟧</td><td>⟦Garantida dentro de cada grupo‖Guaranteed within each group⟧</td></tr>
+<tr><td><b>⟦Repetidas‖Duplicates⟧</b></td><td>⟦Podem chegar‖May arrive⟧</td><td>⟦Envios repetidos são barrados por 5 minutos‖Repeated sends are blocked for 5 minutes⟧</td></tr>
+<tr><td><b>⟦Velocidade‖Speed⟧</b></td><td>⟦Quase sem limite‖Nearly unlimited⟧</td><td>⟦300 chamadas por segundo, ou 3 mil mensagens em lotes. O modo de alta vazão vai além‖300 calls per second, or 3 thousand messages in batches. High-throughput mode goes further⟧</td></tr></tbody></table>
+<p style="margin-top:14px">⟦O grupo da FIFO faz o papel da chave do Kafka: use o id do pedido.‖The FIFO group plays the role of Kafka's key: use the order id.⟧</p></div>
+<div><h3>⟦Limites para conhecer antes‖Limits to know beforehand⟧</h3><ul class="plain"><li>⟦<strong>Tamanho:</strong> até 1 MiB por mensagem. Arquivos vão para o S3, e a mensagem leva o endereço.‖<strong>Size:</strong> up to 1 MiB per message. Files go to S3, and the message carries the address.⟧</li><li>⟦<strong>Validade:</strong> 4 dias por padrão, 14 no máximo. Depois, a mensagem some.‖<strong>Retention:</strong> 4 days by default, 14 at most. After that, the message is gone.⟧</li><li>⟦<strong>Prazo de visibilidade:</strong> 30 segundos por padrão, 12 horas no máximo.‖<strong>Visibility timeout:</strong> 30 seconds by default, 12 hours at most.⟧</li><li>⟦<strong>Um interessado por fila:</strong> para avisar vários serviços, publique no SNS, que copia para uma fila de cada um.‖<strong>One interested party per queue:</strong> to notify several services, publish to SNS, which copies into one queue for each.⟧</li></ul>
+<p class="note" style="margin-top:14px">⟦Números da <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">documentação da AWS</a> em dezembro de 2026.‖Figures from the <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">AWS documentation</a> in December 2026.⟧</p></div>
+</div>
+<div class="two sub">
+<div><h3>⟦Em Java, com Spring Cloud AWS‖In Java, with Spring Cloud AWS⟧</h3><p>⟦Se o método termina sem erro, a mensagem é apagada. Se lança uma exceção, ela volta quando o prazo vence.‖If the method finishes without an error, the message is deleted. If it throws an exception, the message returns when the timeout expires.⟧</p>
+<pre>@SqsListener("⟦pedidos‖orders⟧")
+@Transactional
+void ⟦aoReceber(PedidoFeito evento)‖onReceive(OrderPlaced event)⟧ {
+  ⟦if (!processados.registrar(evento.id()))‖if (!processed.register(event.id()))⟧
+    return; // ⟦repetida: ignora‖duplicate: ignore⟧
+  ⟦estoque.reservar(evento)‖inventory.reserve(event)⟧;
+}</pre></div>
+<div><h3>⟦Nas outras nuvens‖On the other clouds⟧</h3><ul class="plain"><li>⟦<strong>Google Pub/Sub:</strong> já nasce como tópico, com uma assinatura por serviço. O prazo para confirmar começa em 10 segundos, e dá para voltar no tempo.‖<strong>Google Pub/Sub:</strong> a topic from the start, with one subscription per service. The time to acknowledge starts at 10 seconds, and you can go back in time.⟧</li><li>⟦<strong>Azure Service Bus:</strong> o mais parecido com o RabbitMQ. Tem filas, tópicos com filtros, sessões para ordem e envio agendado.‖<strong>Azure Service Bus:</strong> the closest to RabbitMQ. It has queues, topics with filters, sessions for ordering and scheduled delivery.⟧</li><li>⟦<strong>Kafka e RabbitMQ gerenciados:</strong> Amazon MSK, Amazon MQ e Confluent Cloud, se você quer o broker sem cuidar da máquina.‖<strong>Managed Kafka and RabbitMQ:</strong> Amazon MSK, Amazon MQ and Confluent Cloud, if you want the broker without running the machine.⟧</li></ul>
+<p style="margin-top:14px">⟦<strong>O preço da comodidade:</strong> o código e a operação ficam presos àquela nuvem, e testar no seu computador exige um emulador.‖<strong>The price of convenience:</strong> your code and operations become tied to that cloud, and testing on your computer needs an emulator.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
 <div class="head"><h2>⟦Tecnologias para cada parte‖Technologies for each part⟧</h2></div>
 <div class="two tech">
 <div><h3>Brokers</h3>
-<h4>⟦Filas‖Queues⟧</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li>⟦<strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub‖<strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub⟧</li></ul>
+<h4>⟦Filas‖Queues⟧</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li>⟦<strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub‖<strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub⟧</li><li>⟦<strong>Sobre o Redis:</strong> BullMQ, Sidekiq, Celery, Redisson‖<strong>On Redis:</strong> BullMQ, Sidekiq, Celery, Redisson⟧</li></ul>
 <h4>⟦Logs de eventos‖Event logs⟧</h4><ul><li>⟦<strong>Apache Kafka:</strong> desde a versão 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">roda sem ZooKeeper</a>‖<strong>Apache Kafka:</strong> since version 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">it runs without ZooKeeper</a>⟧</li><li>⟦<strong>Outros:</strong> Redpanda (compatível com Kafka), Apache Pulsar, NATS JetStream, Redis Streams‖<strong>Others:</strong> Redpanda (Kafka compatible), Apache Pulsar, NATS JetStream, Redis Streams⟧</li></ul></div>
 <div><h3>⟦Libs e ferramentas‖Libraries and tools⟧</h3>
-<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Spring Cloud AWS, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
 <h4>⟦Contratos e testes‖Contracts and tests⟧</h4><ul><li>⟦<strong>Contratos:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI‖<strong>Contracts:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI⟧</li><li>⟦<strong>Testes:</strong> Testcontainers‖<strong>Tests:</strong> Testcontainers⟧</li></ul></div>
 </div>
 <div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Uma tarefa que pode esperar, como o e-mail‖One task that can wait, such as email⟧</li><li>⟦Consumidor idempotente‖Idempotent consumer⟧</li><li>⟦Tentativas e dead letter‖Retries and dead letter⟧</li><li>⟦Alerta de lag‖Lag alert⟧</li><li>⟦Outbox em quem envia‖Outbox on the sender⟧</li></ol>

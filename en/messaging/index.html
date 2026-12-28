@@ -128,13 +128,14 @@ pre{overflow-x:auto}
 #key div{background:var(--zone)}.lanes{margin:16px 0}.lane{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px}.lane>b{font-size:15px}
 .lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
 .lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
+.adv{min-height:11em}@media(max-width:600px){.adv{min-height:19em}}
 </style>
 <header class="band hero"><div class="two">
 <div>
 <h1>Messaging: leave a message and move on</h1>
 <p>When one service calls another and waits, the two are tied together: if one stops, so does the other. With a queue in between, the sender leaves the message and carries on. The receiver handles it at its own pace.</p>
 <p>Send 10 orders at once, then add consumers.</p>
-<nav aria-label="Sections"><a href="#conceito">Concept</a><a href="#topicos">Queues and topics</a><a href="#particoes">Partitions</a><a href="#garantias">Guarantees</a><a href="#codigo">In Java</a><a href="#quando">When to use it</a><a href="#tecnologias">Technologies</a></nav>
+<nav aria-label="Sections"><a href="#conceito">Concept</a><a href="#topicos">Queues and topics</a><a href="#particoes">Partitions</a><a href="#garantias">Guarantees</a><a href="#codigo">In Java</a><a href="#quando">When to use it</a><a href="#escolher">Which to choose</a><a href="#redis">Redis</a><a href="#nuvem">SQS and cloud</a><a href="#tecnologias">Technologies</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="Pixel art snail with a database for a shell"></svg><p>Leave it in the queue. I'll get there.</p></div>
 </div>
 <div>
@@ -253,14 +254,67 @@ DefaultErrorHandler errors(
 <tr><td><b>Best for</b></td><td>Tasks and flexible routing</td><td>High-volume events with many readers</td></tr></tbody></table></div>
 </section>
 
-<section class="band" id="tecnologias">
+<section class="band" id="escolher">
+<div class="head"><h2>Kafka, RabbitMQ, Redis or SQS?</h2><p>All four are used in production. What decides is what you need to do with the message and who will look after the server.</p></div>
+<div class="lab"><h3>Try it: what is your situation?</h3>
+<div class="ctl"><button data-p="0" aria-pressed="true">Several services, with replay</button><button data-p="1" aria-pressed="false">Routing and priorities</button><button data-p="2" aria-pressed="false">Simple tasks, already on Redis</button><button data-p="3" aria-pressed="false">On AWS, no server to run</button><button data-p="4" aria-pressed="false">A charge that can't vanish</button><button data-p="5" aria-pressed="false">Just an app and a database</button></div>
+<div class="adv" aria-live="polite"><p class="big" id="pb"></p><p id="pt"></p><p id="pc"></p></div></div>
+<table class="stack"><thead><tr><th>Question</th><th>Kafka</th><th>RabbitMQ</th><th>Redis</th><th>SQS</th></tr></thead><tbody>
+<tr><td><b>What it is</b></td><td>Event log</td><td>Queue with routing</td><td>In-memory database, with lists and streams</td><td>Ready-made queue, from AWS</td></tr>
+<tr><td><b>Rereading the past</b></td><td>Yes</td><td>Only with the stream type</td><td>Only with Streams</td><td>No</td></tr>
+<tr><td><b>Priority</b></td><td>No</td><td>Yes</td><td>With a library</td><td>No: use one queue per level</td></tr>
+<tr><td><b>Very high volume</b></td><td>Its strong point</td><td>Good</td><td>High, but it takes up memory</td><td>Nearly unlimited on the standard queue</td></tr>
+<tr><td><b>Who runs it</b></td><td>You or a managed service. The most work</td><td>You or a managed service</td><td>You or a managed service</td><td>AWS</td></tr></tbody></table>
+</section>
+
+<section class="band zone" id="redis">
+<div class="head"><h2>Redis as a queue: yes, with care</h2><p>It is common in the industry. Widely used libraries, such as Sidekiq, BullMQ and Celery, run on it. The problem is rarely Redis itself: it is using the wrong structure.</p></div>
+<div class="lab"><h3>Try it: the consumer crashed halfway through</h3>
+<div class="ctl"><button data-r="0" aria-pressed="true">Plain list</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
+<div class="two" style="margin-top:8px"><ol class="ev" id="rd" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="rb"></p><p id="rt"></p></div></div></div>
+<div class="duo">
+<div><h3>It is worth it when</h3><ul class="plain"><li>You already have Redis and the tasks are simple: email, image thumbnails, cleanup.</li><li>The queue usually stays short.</li><li>Losing a task once in a while is acceptable, or you can rebuild it from the database.</li></ul></div>
+<div><h3>Avoid it when</h3><ul class="plain"><li><strong>The message can't vanish.</strong> Even with the on-disk log (AOF) turned on, the default is to write every second, and it does not wait for the replica copy. A crash can take the latest ones.</li><li><strong>The queue may grow a lot.</strong> It lives in memory, which is expensive and runs out.</li><li><strong>It is the same Redis as your cache.</strong> When memory is full it may evict keys, and the queue may go with them. Keep the two apart.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="nuvem">
+<div class="head"><h2>SQS and cloud queues</h2><p>You create the queue and use it. There is no server to update or disk to watch, and the price follows usage. What changes is how you acknowledge.</p></div>
+<div class="lab"><h3>Try it: the visibility timeout</h3><p>When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.</p>
+<div class="ctl"><button data-v="0" aria-pressed="false">10 s task, 30 s timeout</button><button data-v="1" aria-pressed="true">45 s task, 30 s timeout</button><button data-v="2" aria-pressed="false">45 s task, 2 min timeout</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="vt"></div><div aria-live="polite"><p class="big" id="vb"></p><p id="vp"></p></div></div></div>
+<div class="two sub">
+<div><h3>Two kinds of queue in SQS</h3>
+<table class="stack"><thead><tr><th></th><th>Standard</th><th>FIFO</th></tr></thead><tbody>
+<tr><td><b>Order</b></td><td>Approximate</td><td>Guaranteed within each group</td></tr>
+<tr><td><b>Duplicates</b></td><td>May arrive</td><td>Repeated sends are blocked for 5 minutes</td></tr>
+<tr><td><b>Speed</b></td><td>Nearly unlimited</td><td>300 calls per second, or 3 thousand messages in batches. High-throughput mode goes further</td></tr></tbody></table>
+<p style="margin-top:14px">The FIFO group plays the role of Kafka's key: use the order id.</p></div>
+<div><h3>Limits to know beforehand</h3><ul class="plain"><li><strong>Size:</strong> up to 1 MiB per message. Files go to S3, and the message carries the address.</li><li><strong>Retention:</strong> 4 days by default, 14 at most. After that, the message is gone.</li><li><strong>Visibility timeout:</strong> 30 seconds by default, 12 hours at most.</li><li><strong>One interested party per queue:</strong> to notify several services, publish to SNS, which copies into one queue for each.</li></ul>
+<p class="note" style="margin-top:14px">Figures from the <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">AWS documentation</a> in December 2026.</p></div>
+</div>
+<div class="two sub">
+<div><h3>In Java, with Spring Cloud AWS</h3><p>If the method finishes without an error, the message is deleted. If it throws an exception, the message returns when the timeout expires.</p>
+<pre>@SqsListener("orders")
+@Transactional
+void onReceive(OrderPlaced event) {
+  if (!processed.register(event.id()))
+    return; // duplicate: ignore
+  inventory.reserve(event);
+}</pre></div>
+<div><h3>On the other clouds</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> a topic from the start, with one subscription per service. The time to acknowledge starts at 10 seconds, and you can go back in time.</li><li><strong>Azure Service Bus:</strong> the closest to RabbitMQ. It has queues, topics with filters, sessions for ordering and scheduled delivery.</li><li><strong>Managed Kafka and RabbitMQ:</strong> Amazon MSK, Amazon MQ and Confluent Cloud, if you want the broker without running the machine.</li></ul>
+<p style="margin-top:14px"><strong>The price of convenience:</strong> your code and operations become tied to that cloud, and testing on your computer needs an emulator.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
 <div class="head"><h2>Technologies for each part</h2></div>
 <div class="two tech">
 <div><h3>Brokers</h3>
-<h4>Queues</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li></ul>
+<h4>Queues</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li><li><strong>On Redis:</strong> BullMQ, Sidekiq, Celery, Redisson</li></ul>
 <h4>Event logs</h4><ul><li><strong>Apache Kafka:</strong> since version 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">it runs without ZooKeeper</a></li><li><strong>Others:</strong> Redpanda (Kafka compatible), Apache Pulsar, NATS JetStream, Redis Streams</li></ul></div>
 <div><h3>Libraries and tools</h3>
-<h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
+<h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Spring Cloud AWS, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
 <h4>Contracts and tests</h4><ul><li><strong>Contracts:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI</li><li><strong>Tests:</strong> Testcontainers</li></ul></div>
 </div>
 <div class="sub"><h3>Where to start</h3><ol class="path"><li>One task that can wait, such as email</li><li>Idempotent consumer</li><li>Retries and dead letter</li><li>Lag alert</li><li>Outbox on the sender</li></ol>
@@ -325,6 +379,24 @@ const ACK=[
 [[['Receives message 42',''],['Charges and records id 42','✓'],['Crashes before acknowledging','✕'],['Comes back and gets 42 again','42'],['Sees the recorded id and ignores it','✓']],'1 charge','The message came twice, but the effect happened once. The payment provider also has to accept a unique id per charge.']];
 const ackIt=i=>{const [r,b,t]=ACK[i];$('ack').innerHTML=r.map(([a,m])=>`<li><div class="${m==='✕'?'dup':''}"><span>${a}</span><b>${m}</b></div></li>`).join('');$('ackr').textContent=b;$('ackt').innerHTML=t};
 press('[data-a]',b=>ackIt(+b.dataset.a));ackIt(1);
+
+const PK=[['Kafka','Messages are kept, and each service reads at its own pace. A service created today can read last month’s events.','it takes the most work to run. For few messages and a single service, it is overkill.'],
+['RabbitMQ','It decides which queue each message goes to, by rules you define, and serves the urgent ones first.','use quorum queues, which keep copies. Classic queues are no longer replicated since version 4.'],
+['Redis','One less piece to look after. With a ready-made library, you get retries, delays and priority.','don’t write the queue by hand, and don’t use the same Redis as your cache. See the next section.'],
+['SQS','Within minutes you have a queue that scales by itself, with a dead letter queue built in.','you can’t reread old messages, and the visibility timeout must match how long the task takes.'],
+['RabbitMQ, SQS or Kafka','All three can write to more than one machine before saying “got it”. In RabbitMQ, with quorum queues. In Kafka, with replicas and acks=all.','storing it safely isn’t enough. The message can still arrive twice, so the consumer has to be idempotent.'],
+['A database table','A task table, read with FOR UPDATE SKIP LOCKED, goes a long way. And the task is stored in the same transaction as the order.','with many tasks per second, it starts competing with everything else for the database. Then, move to a broker.']];
+const advise=i=>{const [b,t,c]=PK[i];$('pb').textContent=b;$('pt').textContent=t;$('pc').innerHTML='<strong>Careful:</strong> '+c};press('[data-p]',b=>advise(+b.dataset.p));advise(0);
+
+const RD=[[[['The consumer takes task 42 off the list','LPOP'],['Crashes before finishing','✕'],['Comes back and checks the list','empty']],'The task is gone','Once off the list, it only existed in the consumer’s memory. LMOVE fixes this by moving the task to an “in progress” list.'],
+[[['The consumer is down','✕'],['Task 42 is published','PUBLISH'],['Nobody was listening','0 delivered']],'The task is gone','Redis Pub/Sub stores nothing: it only delivers to whoever is connected at that moment. It suits live notices, not tasks.'],
+[[['The consumer receives task 42','XREADGROUP'],['Crashes before acknowledging','✕'],['42 stays pending','42'],['Another consumer takes over','XAUTOCLAIM']],'The task was done','Streams have groups and acknowledgement, like a broker. It is the right structure if you don’t use a ready-made library.']];
+const rds=i=>{const [r,b,t]=RD[i];$('rd').innerHTML=r.map(([a,m])=>`<li><div class="${m==='✕'?'dup':''}"><span>${a}</span><b>${m}</b></div></li>`).join('');$('rb').textContent=b;$('rt').textContent=t};press('[data-r]',b=>rds(+b.dataset.r));rds(0);
+
+const VT=[[[[0,'0 s: takes the message'],[1,'0 to 10 s: can’t see it','wait'],[0,'10 s: finishes and deletes']],'Done once','The message was deleted before the timeout. This is the normal case.'],
+[[[0,'0 s: takes the message'],[1,'0 to 30 s: can’t see it','wait'],[1,'30 s: it is back, takes it too','bad'],[0,'45 s: finishes'],[1,'75 s: finishes again','bad']],'Done twice','Nobody crashed. The timeout was just shorter than the task, and SQS assumed the first one had given up. It is a common mistake with SQS.'],
+[[[0,'0 s: takes the message'],[1,'0 to 45 s: can’t see it','wait'],[0,'45 s: finishes and deletes']],'Done once','With room to spare, it works. The other side: if the consumer crashes, the message only returns after 2 minutes.']];
+const vis=i=>{const [s,r,t]=VT[i];$('vt').innerHTML='<b>Consumer 1</b><b>Consumer 2</b>'+s.map(([w,x,c=''])=>{const d=`<div class="${c}">${x}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');$('vb').textContent=r;$('vp').textContent=t};press('[data-v]',b=>vis(+b.dataset.v));vis(1);
 const px=`................o...o.
 ................o...o.
 ....oooooooo....o...o.
