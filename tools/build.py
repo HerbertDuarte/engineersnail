@@ -28,7 +28,7 @@ def lang(texto, l):
     texto = re.sub(r'⟦(.*?)‖(.*?)⟧', lambda m: m[1 if l == 'pt' else 2], texto, flags=re.S)
     if '⟦' in texto or '‖' in texto:
         erros.append('Marca de idioma aberta: ' + texto[max(0, texto.find('‖') - 60):][:120])
-    return re.sub(r'"@(\w+)', lambda m: '"' + url(m[1], l), texto)
+    return re.sub(r'"@([\w-]+)', lambda m: '"' + url(m[1], l), texto)
 
 def url(slug, l):
     if slug == 'capa':

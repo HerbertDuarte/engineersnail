@@ -1,0 +1,161 @@
+<!--title Rate limiting-->
+<!--desc ⟦Rate limiting explicado com desenhos animados: token bucket, janela fixa e deslizante, resposta 429, limite com vários servidores e exemplos em Java.‖Rate limiting explained with animated drawings: token bucket, fixed and sliding windows, the 429 response, limits across several servers and Java examples.⟧-->
+<style>
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.al{display:grid;gap:22px;margin:20px 0}.al h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.al h4 span{font-weight:500;color:var(--soft);font-size:15px}.al h4 .x{color:var(--hot);font-weight:600}
+.tv{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;align-items:end;height:92px;border-bottom:2px solid var(--soft);margin-top:8px}.tv span{display:grid;gap:2px}.tv .mid{border-left:2px dashed var(--soft);height:100%;align-content:end}.tv i{display:block;height:7px;border-radius:2px;background:var(--blue)}.tv .no{background:var(--hot)}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:8px;margin-right:20px}.key i{width:14px;height:14px;border-radius:3px;background:var(--blue)}.key .no{background:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Rate limiting: quanto cada um pode pedir‖Rate limiting: how much each one can ask for⟧</h1>
+<p>⟦Um cliente com defeito, ou com pressa, pode fazer milhares de chamadas por segundo e deixar todos os outros sem atendimento. Um limite por cliente garante a vez de cada um.‖A client with a bug, or in a hurry, can make thousands of calls per second and leave everyone else without service. A limit per client gives each one a turn.⟧</p>
+<p>⟦Cada chamada gasta uma ficha do balde. Faça uma rajada e veja quando a API começa a recusar.‖Each call spends one token from the bucket. Send a burst and see when the API starts refusing.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#algoritmos">⟦Como contar‖How to count⟧</a><a href="#quem">⟦Por quem contar‖Who to count⟧</a><a href="#resposta">⟦A resposta 429‖The 429 response⟧</a><a href="#servidores">⟦Vários servidores‖Several servers⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Um limite de velocidade? Nunca passei de um.‖A speed limit? I've never gone over one.⟧</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 210" role="img" aria-label="⟦O cliente chama a API. Cada chamada aceita gasta uma ficha de um balde que enche aos poucos.‖The client calls the API. Each accepted call spends one token from a bucket that slowly refills.⟧"></svg><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="one">⟦1 chamada‖1 call⟧</button><button id="burst">⟦Rajada de 15‖Burst of 15⟧</button><button id="flood" aria-pressed="false">⟦Cliente insistente‖Pushy client⟧</button></div>
+<div class="ctl"><button id="again">⟦Recomeçar‖Start over⟧</button><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Sem limite, quem grita mais leva tudo‖Without a limit, the loudest takes it all⟧</h2><p>⟦Nem sempre é um ataque. Muitas vezes é um laço sem fim no código de um parceiro, ou uma planilha que consulta a API a cada segundo.‖It isn't always an attack. Often it is an endless loop in a partner's code, or a spreadsheet that queries the API every second.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: um ocupa o lugar de todos‖The problem: one takes everyone's place⟧</h3><p>⟦O cliente A dispara sem parar. A API gasta tudo com ele, e B e C recebem erros sem ter feito nada.‖Client A fires non-stop. The API spends everything on it, and B and C get errors without having done anything.⟧</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="⟦O cliente A enche a API de chamadas, e B e C ficam sem resposta.‖Client A floods the API with calls, and B and C get no answer.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: uma medida para cada um‖The solution: a measure for each⟧</h3><p>⟦Cada cliente tem o seu limite. O excesso de A é recusado logo na entrada, o que custa muito pouco. B e C nem percebem.‖Each client has its own limit. A's excess is refused right at the door, which costs very little. B and C don't even notice.⟧</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="⟦O limite recusa o excesso do cliente A, e os três são atendidos.‖The limit refuses client A's excess, and all three are served.⟧"></svg></div>
+</div>
+<div class="sub"><h3>⟦Quatro nomes parecidos‖Four similar names⟧</h3>
+<ol class="steps"><li><b>Rate limiting</b>⟦Limita o ritmo de cada cliente. Exemplo: 10 por segundo.‖Limits each client's pace. Example: 10 per second.⟧</li><li><b>⟦Cota‖Quota⟧</b>⟦Limita o total em um período longo, em geral por causa do plano pago. Exemplo: 50 mil por mês.‖Limits the total over a long period, usually because of the paid plan. Example: 50 thousand per month.⟧</li><li><b>Throttling</b>⟦Em vez de recusar, atrasa: a chamada espera a vez. Muita gente usa o termo como sinônimo de rate limiting.‖Instead of refusing, it slows down: the call waits its turn. Many people use the term as a synonym for rate limiting.⟧</li><li><b>Load shedding</b>⟦Olha para a saúde do servidor, não para o cliente. Sobrecarregado, ele recusa parte de tudo.‖Looks at the server's health, not at the client. When overloaded, it refuses part of everything.⟧</li></ol></div>
+</section>
+
+<section class="band zone" id="algoritmos">
+<div class="head"><h2>⟦“10 a cada 10 segundos” tem mais de um sentido‖“10 every 10 seconds” has more than one meaning⟧</h2><p>⟦O que muda é como você conta. A diferença só aparece quando as chamadas vêm juntas.‖What changes is how you count. The difference only shows when calls arrive together.⟧</p></div>
+<div class="lab"><h3>⟦Teste: 20 chamadas, três formas de contar‖Try it: 20 calls, three ways to count⟧</h3>
+<div class="ctl"><button data-a="0" aria-pressed="false">⟦Ritmo constante‖Steady pace⟧</button><button data-a="1" aria-pressed="true">⟦Rajada na virada‖Burst at the boundary⟧</button><button data-a="2" aria-pressed="false">⟦Tudo de uma vez‖All at once⟧</button></div>
+<div class="al" id="al"></div>
+<p class="key"><span><i></i>⟦aceita‖accepted⟧</span><span><i class="no"></i>⟦recusada‖refused⟧</span></p>
+<p id="at" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<table class="stack"><thead><tr><th>⟦Forma‖Method⟧</th><th>⟦Como funciona‖How it works⟧</th><th>⟦O que pesa‖The catch⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Janela fixa‖Fixed window⟧</b></td><td>⟦Um contador que zera de tempos em tempos‖A counter that resets every so often⟧</td><td>⟦Na virada, passa o dobro‖At the boundary, twice as much gets through⟧</td></tr>
+<tr><td><b>⟦Janela deslizante‖Sliding window⟧</b></td><td>⟦Olha sempre os últimos 10 segundos‖Always looks at the last 10 seconds⟧</td><td>⟦Guarda o horário de cada chamada, ou aproxima com dois contadores‖Stores the time of each call, or approximates with two counters⟧</td></tr>
+<tr><td><b>Token bucket</b></td><td>⟦Um balde de fichas que enche num ritmo fixo‖A bucket of tokens that refills at a fixed pace⟧</td><td>⟦Tem dois números para ajustar: tamanho e ritmo‖Has two numbers to tune: size and pace⟧</td></tr>
+<tr><td><b>Leaky bucket</b></td><td>⟦Uma fila que esvazia num ritmo fixo‖A queue that drains at a fixed pace⟧</td><td>⟦A saída é regular, mas a chamada pode esperar‖Output is even, but a call may have to wait⟧</td></tr></tbody></table>
+<p style="margin-top:20px">⟦Na dúvida, comece pelo <strong>token bucket</strong>. Ele aceita uma rajada curta, comum quando uma tela abre, e ainda segura o ritmo ao longo do tempo. E guarda só dois números por cliente.‖When in doubt, start with the <strong>token bucket</strong>. It accepts a short burst, common when a screen opens, and still holds the pace over time. And it stores only two numbers per client.⟧</p>
+</section>
+
+<section class="band" id="quem">
+<div class="head"><h2>⟦Limite por quem, e de quanto‖A limit per whom, and how much⟧</h2></div>
+<div class="two">
+<div><h3>⟦Escolha a identidade certa‖Choose the right identity⟧</h3>
+<table class="stack"><thead><tr><th>⟦Contar por‖Count by⟧</th><th>⟦Serve para‖Good for⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Chave de API ou app‖API key or app⟧</b></td><td>⟦Parceiros e integrações‖Partners and integrations⟧</td></tr>
+<tr><td><b>⟦Usuário‖User⟧</b></td><td><span>⟦Quem já fez login. Vem do <a href="@oauth#jwt">token</a>‖People who are signed in. It comes from the <a href="@oauth#jwt">token</a>⟧</span></td></tr>
+<tr><td><b>⟦Endereço IP‖IP address⟧</b></td><td>⟦Quem ainda não se identificou. Cuidado: um escritório inteiro pode sair pelo mesmo IP‖People who haven't identified themselves yet. Careful: a whole office may share one IP⟧</td></tr>
+<tr><td><b>⟦Conta visada‖Targeted account⟧</b></td><td>⟦Login: conte as falhas por conta, além do IP‖Sign-in: count failures per account, as well as per IP⟧</td></tr></tbody></table></div>
+<div><h3>⟦Escolha o número‖Choose the number⟧</h3><ul class="plain"><li>⟦<strong>Meça antes:</strong> veja quanto os clientes normais usam e dê folga.‖<strong>Measure first:</strong> see how much normal clients use and leave some slack.⟧</li><li>⟦<strong>Comece só observando:</strong> registre quem seria recusado, sem recusar. Você descobre os enganos antes dos clientes.‖<strong>Start by just watching:</strong> log who would be refused, without refusing. You find the mistakes before your customers do.⟧</li><li>⟦<strong>Cobre pelo peso:</strong> gerar um relatório pode custar 20 fichas, e uma consulta simples, 1.‖<strong>Charge by weight:</strong> generating a report can cost 20 tokens, and a simple lookup, 1.⟧</li><li>⟦<strong>Tenha mais de um limite:</strong> 10 por segundo contra rajadas e 5 mil por dia contra abuso lento.‖<strong>Have more than one limit:</strong> 10 per second against bursts and 5 thousand per day against slow abuse.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="resposta">
+<div class="head"><h2>⟦Recusar bem: a resposta 429‖Refusing well: the 429 response⟧</h2><p>⟦O código <code>429 Too Many Requests</code> diz “não é erro meu, nem do seu pedido: é o ritmo”. O cabeçalho <code>Retry-After</code> diz quanto esperar.‖The <code>429 Too Many Requests</code> code says “it isn't my fault or a bad request: it's the pace”. The <code>Retry-After</code> header says how long to wait.⟧</p></div>
+<div class="two">
+<div><pre>HTTP/1.1 429 Too Many Requests
+Retry-After: 30
+RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";a=0;w=30</pre>
+<ul class="plain"><li>⟦<code>Retry-After: 30</code>: tente de novo em 30 segundos.‖<code>Retry-After: 30</code>: try again in 30 seconds.⟧</li><li>⟦<code>q=100;w=60</code>: a regra é 100 a cada 60 segundos.‖<code>q=100;w=60</code>: the rule is 100 every 60 seconds.⟧</li><li>⟦<code>a=0;w=30</code>: restam 0 pelos próximos 30 segundos.‖<code>a=0;w=30</code>: 0 left for the next 30 seconds.⟧</li></ul>
+<p class="note" style="margin-top:14px">⟦<code>Retry-After</code> é norma. Os dois cabeçalhos <code>RateLimit</code> ainda são um <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/">rascunho do IETF</a>: este exemplo segue a revisão 12, de novembro de 2026, e a anterior usava <code>r</code> e <code>t</code>. Muitas APIs ainda enviam os antigos <code>X-RateLimit-*</code>.‖<code>Retry-After</code> is a standard. The two <code>RateLimit</code> headers are still an <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/">IETF draft</a>: this example follows revision 12, from November 2026, and the previous one used <code>r</code> and <code>t</code>. Many APIs still send the older <code>X-RateLimit-*</code>.⟧</p></div>
+<div><h3>⟦Se você recebe um 429‖If you receive a 429⟧</h3><ul class="plain"><li>⟦Respeite o <code>Retry-After</code>. Insistir antes só gasta mais limite.‖Respect <code>Retry-After</code>. Trying earlier only spends more of your limit.⟧</li><li>⟦Sem esse cabeçalho, use <a href="@resiliencia#retry">espera que dobra, com sorteio</a>.‖Without that header, use a <a href="@resiliencia#retry">doubling wait, with randomness</a>.⟧</li><li>⟦Reduza na origem: guarde respostas em <a href="@banco#cache">cache</a> e junte chamadas.‖Reduce at the source: <a href="@banco#cache">cache</a> responses and combine calls.⟧</li><li>⟦Trabalho grande? Ponha numa <a href="@mensageria">fila</a> e envie no ritmo permitido.‖Big job? Put it in a <a href="@mensageria">queue</a> and send at the allowed pace.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="servidores">
+<div class="head"><h2>⟦Com vários servidores, quem conta?‖With several servers, who counts?⟧</h2><p>⟦As chamadas de um cliente se espalham entre as cópias da API. Se cada uma conta sozinha, nenhuma enxerga o total.‖A client's calls are spread across the copies of the API. If each one counts alone, none of them sees the total.⟧</p></div>
+<div class="lab"><h3>⟦Teste: limite de 100 por minuto, em 3 servidores‖Try it: a limit of 100 per minute, on 3 servers⟧</h3>
+<div class="ctl"><button data-s="0" aria-pressed="true">⟦Cada um conta o seu‖Each counts its own⟧</button><button data-s="1" aria-pressed="false">⟦Dividir por 3‖Split by 3⟧</button><button data-s="2" aria-pressed="false">⟦Contador em comum‖Shared counter⟧</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="⟦Desenho da opção escolhida‖Drawing of the chosen option⟧"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
+<div class="duo sub">
+<div><h3>⟦Contar precisa ser um passo só‖Counting has to be a single step⟧</h3><p>⟦Ler o contador, somar e gravar são três passos, e duas chamadas podem ler o mesmo número. É a mesma armadilha das <a href="@idempotencia#juntas">chamadas simultâneas</a>. No Redis, use <code>INCR</code> ou um script Lua, que rodam sem interrupção.‖Reading the counter, adding and writing are three steps, and two calls can read the same number. It is the same trap as with <a href="@idempotencia#juntas">simultaneous calls</a>. In Redis, use <code>INCR</code> or a Lua script, which run without interruption.⟧</p></div>
+<div><h3>⟦E se o Redis cair?‖What if Redis goes down?⟧</h3><p>⟦Decida antes. Na maioria das rotas, deixe passar: melhor ficar sem limite por alguns minutos do que fora do ar. No login e em operações caras, prefira recusar ou usar um limite local.‖Decide beforehand. On most routes, let calls through: a few minutes without a limit beat being down. For sign-in and expensive operations, prefer refusing or falling back to a local limit.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com Spring‖In practice, in Java with Spring⟧</h2></div>
+<div class="two">
+<div><h3>⟦1. Dentro da aplicação, com Bucket4j‖1. Inside the application, with Bucket4j⟧</h3><p>⟦Um balde por cliente: até 20 de uma vez, e 10 por segundo depois. O cache descarta quem parou de chamar.‖One bucket per client: up to 20 at once, then 10 per second. The cache drops clients that stopped calling.⟧</p>
+<pre>LoadingCache&lt;String, Bucket&gt; ⟦baldes‖buckets⟧ =
+  Caffeine.newBuilder()
+    .expireAfterAccess(Duration.ofHours(1))
+    .build(⟦cliente‖client⟧ -> Bucket.builder()
+      .addLimit(l -> l
+        .capacity(20)
+        .refillGreedy(
+          10, Duration.ofSeconds(1)))
+      .build());</pre>
+<h3 style="margin-top:28px">⟦2. O filtro‖2. The filter⟧</h3>
+<pre>@Override
+protected void doFilterInternal(
+    HttpServletRequest req,
+    HttpServletResponse res,
+    FilterChain chain)
+    throws ServletException, IOException {
+
+  var ⟦uso‖usage⟧ = ⟦baldes.get(cliente(req))‖buckets.get(client(req))⟧
+    .tryConsumeAndReturnRemaining(1);
+
+  if (⟦uso‖usage⟧.isConsumed()) {
+    chain.doFilter(req, res);
+    return;
+  }
+  var ⟦espera‖wait⟧ = Duration.ofNanos(
+    ⟦uso‖usage⟧.getNanosToWaitForRefill());
+  res.setStatus(429);
+  res.setHeader("Retry-After",
+    String.valueOf(⟦espera‖wait⟧.toSeconds() + 1));
+}</pre></div>
+<div><h3>⟦3. No gateway, para todos os serviços‖3. At the gateway, for every service⟧</h3><p>⟦O Spring Cloud Gateway traz o <a href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html">token bucket pronto</a>, com o contador no Redis.‖Spring Cloud Gateway ships with a <a href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html">ready-made token bucket</a>, with the counter in Redis.⟧</p>
+<pre>filters:
+  - name: RequestRateLimiter
+    args:
+      key-resolver: "#{@⟦porUsuario‖perUser⟧}"
+      # ⟦fichas por segundo‖tokens per second⟧
+      redis-rate-limiter.replenishRate: 10
+      # ⟦tamanho do balde‖bucket size⟧
+      redis-rate-limiter.burstCapacity: 20</pre>
+<p>⟦E o bean que diz de quem é a chamada:‖And the bean that says who is calling:⟧</p>
+<pre>@Bean
+KeyResolver ⟦porUsuario‖perUser⟧() {
+  return exchange -> exchange
+    .getPrincipal()
+    .map(Principal::getName);
+}</pre>
+<h3 style="margin-top:28px">⟦Detalhes que importam‖Details that matter⟧</h3><ul class="plain"><li>⟦O filtro 1 conta em cada servidor. Com várias cópias, o Bucket4j também guarda os baldes no Redis.‖Filter 1 counts on each server. With several copies, Bucket4j can also keep the buckets in Redis.⟧</li><li>⟦Atrás de um proxy, o IP que chega é o dele. Leia <code>X-Forwarded-For</code> só se o seu proxy o escreve, porque qualquer um pode forjar esse cabeçalho.‖Behind a proxy, the IP you see is the proxy's. Read <code>X-Forwarded-For</code> only if your own proxy writes it, because anyone can forge that header.⟧</li></ul><p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports e as classes em volta.‖The examples are shortened: imports and the surrounding classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>⟦Onde colocar o limite‖Where to put the limit⟧</h2><p>⟦Quanto mais cedo a chamada é recusada, menos ela custa.‖The earlier a call is refused, the less it costs.⟧</p></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦A API é pública ou usada por parceiros.‖The API is public or used by partners.⟧</li><li>⟦Há login, código por SMS ou busca de cadastros: são alvos de tentativa em massa.‖There is a sign-in, a text message code or an account search: all are targets of mass attempts.⟧</li><li>⟦Cada chamada custa caro, como IA ou relatórios.‖Each call is expensive, such as AI or reports.⟧</li></ul></div>
+<div><h3>⟦Não espere que ele‖Don't expect it to⟧</h3><ul class="plain"><li>⟦Pare um ataque distribuído: com milhares de IPs, cada um fica abaixo do limite. Isso é trabalho para a CDN ou o provedor.‖Stop a distributed attack: with thousands of IPs, each stays under the limit. That is a job for the CDN or provider.⟧</li><li>⟦Compense um serviço lento: aí o caminho é <a href="@banco">escalar</a>.‖Make up for a slow service: there, the way is to <a href="@banco">scale</a>.⟧</li><li>⟦Substitua o <a href="@resiliencia#circuito">circuit breaker</a>: o limite protege quem recebe, e o circuito, quem chama.‖Replace the <a href="@resiliencia#circuito">circuit breaker</a>: the limit protects the receiver, and the circuit, the caller.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada lugar‖Technologies for each place⟧</h2></div>
+<div class="two tech">
+<div><h3>⟦Na entrada‖At the door⟧</h3>
+<h4>⟦Proxies e gateways‖Proxies and gateways⟧</h4><ul><li>NGINX, Envoy, HAProxy, Traefik</li><li>Kong, Spring Cloud Gateway</li></ul>
+<h4>⟦Gerenciados‖Managed⟧</h4><ul><li>Cloudflare, AWS WAF, Amazon API Gateway, Azure API Management</li></ul></div>
+<div><h3>⟦No código‖In the code⟧</h3>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Bucket4j, Resilience4j RateLimiter</li><li><strong>Node:</strong> express-rate-limit, rate-limiter-flexible, NestJS Throttler</li><li>⟦<strong>.NET:</strong> já vem no ASP.NET Core‖<strong>.NET:</strong> built into ASP.NET Core⟧</li><li><strong>Python:</strong> SlowAPI, limits</li><li><strong>Go:</strong> x/time/rate</li></ul>
+<h4>⟦Contador em comum‖Shared counter⟧</h4><ul><li>Redis, Valkey</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Medir o uso de cada cliente‖Measure each client's usage⟧</li><li>⟦Proteger login e rotas caras‖Protect sign-in and costly routes⟧</li><li>⟦Observar sem recusar‖Watch without refusing⟧</li><li>⟦Responder 429 com Retry-After‖Answer 429 with Retry-After⟧</li><li>⟦Limite por cliente no gateway‖A per-client limit at the gateway⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+</section>

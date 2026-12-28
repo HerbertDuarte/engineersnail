@@ -171,7 +171,7 @@ pre{overflow-x:auto}
 <div aria-live="polite"><p class="big" id="pk"></p><p id="pkt"></p></div></div>
 <div class="two sub">
 <div><h3>Worth retrying</h3><ul class="plain"><li>Connection refused or interrupted.</li><li><code>503</code> (unavailable) and <code>429</code> (too many requests), honoring the <code>Retry-After</code> header.</li><li>A timeout, as long as repeating is safe.</li></ul></div>
-<div><h3>No point insisting</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: the request is wrong and will stay wrong.</li><li>Business rules, such as a declined card.</li><li>Operations that must not be repeated. Send a <strong>unique id</strong> for the operation, so the other side can recognize a repeat.</li></ul></div>
+<div><h3>No point insisting</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: the request is wrong and will stay wrong.</li><li>Business rules, such as a declined card.</li><li>Operations that must not be repeated. Send a <a href="/en/idempotency#chave">unique id</a> for the operation, so the other side can recognize a repeat.</li></ul></div>
 </div>
 <div class="sub"><h3>The surprising effect: retries multiply</h3><p>If three services in a chain make 4 attempts each, a single purchase can become 64 calls to the last one. Choose <strong>one single place</strong> in the chain to retry.</p>
 <ol class="steps"><li><b>4</b>attempts from Shop to Orders</li><li><b>4 × 4 = 16</b>from Orders to Payments</li><li class="bad"><b>4 × 4 × 4 = 64</b>from Payments to the external bank</li></ol></div>
@@ -187,7 +187,7 @@ pre{overflow-x:auto}
 
 <section class="band" id="outras">
 <div class="head"><h2>Other defenses that add up</h2></div>
-<ol class="steps"><li><b>Bulkhead</b>Separates resources by destination, like the compartments of a ship. Payments uses at most 5 threads, and the rest stay free.</li><li><b>Rate limiting</b>Limits how many calls each client can make. It protects you from those who call too much.</li><li><b>Load shedding</b>Under too much load, refuses some calls early so the rest are served well.</li></ol>
+<ol class="steps"><li><b>Bulkhead</b>Separates resources by destination, like the compartments of a ship. Payments uses at most 5 threads, and the rest stay free.</li><li><b><a href="/en/rate-limiting" style="color:inherit">Rate limiting</a></b>Limits how many calls each client can make. It protects you from those who call too much.</li><li><b>Load shedding</b>Under too much load, refuses some calls early so the rest are served well.</li></ol>
 <div class="sub"><h3>The order matters</h3><p>Retry usually sits outside the circuit breaker, and the timeout inside everything. That way, each attempt has its own time limit, counts as a success or failure for the circuit and, if it opens, the next ones stop right away.</p><svg id="f3" viewBox="0 0 380 190" style="max-width:460px" role="img" aria-label="Layers from outside in: retry, circuit breaker, timeout and the call."></svg></div>
 </section>
 

@@ -177,7 +177,7 @@ pre{overflow-x:auto}
 <div class="lab"><h3>Teste: o consumidor caiu durante a cobrança</h3>
 <div class="ctl"><button data-a="0" aria-pressed="false">Confirma antes</button><button data-a="1" aria-pressed="true">Confirma depois</button><button data-a="2" aria-pressed="false">Depois, conferindo o id</button></div>
 <div class="two" style="margin-top:8px"><ol class="ev" id="ack" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="ackr"></p><p id="ackt"></p></div></div></div>
-<p>Na prática, use <strong>pelo menos uma vez</strong> com um consumidor <em>idempotente</em>: tratar a mesma mensagem duas vezes dá o mesmo resultado que tratar uma. Vale também usar uma <a href="/cqrs#sincronizar">outbox</a> do lado de quem envia.</p>
+<p>Na prática, use <strong>pelo menos uma vez</strong> com um consumidor <a href="/idempotencia">idempotente</a>: tratar a mesma mensagem duas vezes dá o mesmo resultado que tratar uma. Vale também usar uma <a href="/cqrs#sincronizar">outbox</a> do lado de quem envia.</p>
 <div class="two sub">
 <div class="fig"><h3>O problema: a mensagem que sempre falha</h3><p>Um pedido chega com dados inválidos. O consumidor falha, tenta de novo e falha outra vez. Enquanto isso, as mensagens de trás esperam.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="Uma mensagem com defeito bloqueia as outras na fila."></svg></div>
 <div class="fig"><h3>A solução: dead letter queue</h3><p>Depois de algumas tentativas, a mensagem vai para uma fila separada, e as outras seguem. Alguém investiga depois, por isso crie um alerta para ela.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="A mensagem com defeito é desviada para uma fila separada."></svg></div>

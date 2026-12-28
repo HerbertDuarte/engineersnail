@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rate limiting | engineersnail</title>
+<meta name="description" content="Rate limiting explicado com desenhos animados: token bucket, janela fixa e deslizante, resposta 429, limite com vários servidores e exemplos em Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/rate-limiting">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/rate-limiting">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/rate-limiting" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.al{display:grid;gap:22px;margin:20px 0}.al h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.al h4 span{font-weight:500;color:var(--soft);font-size:15px}.al h4 .x{color:var(--hot);font-weight:600}
+.tv{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;align-items:end;height:92px;border-bottom:2px solid var(--soft);margin-top:8px}.tv span{display:grid;gap:2px}.tv .mid{border-left:2px dashed var(--soft);height:100%;align-content:end}.tv i{display:block;height:7px;border-radius:2px;background:var(--blue)}.tv .no{background:var(--hot)}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;align-items:center;gap:8px;margin-right:20px}.key i{width:14px;height:14px;border-radius:3px;background:var(--blue)}.key .no{background:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Rate limiting: quanto cada um pode pedir</h1>
+<p>Um cliente com defeito, ou com pressa, pode fazer milhares de chamadas por segundo e deixar todos os outros sem atendimento. Um limite por cliente garante a vez de cada um.</p>
+<p>Cada chamada gasta uma ficha do balde. Faça uma rajada e veja quando a API começa a recusar.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#algoritmos">Como contar</a><a href="#quem">Por quem contar</a><a href="#resposta">A resposta 429</a><a href="#servidores">Vários servidores</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Um limite de velocidade? Nunca passei de um.</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 210" role="img" aria-label="O cliente chama a API. Cada chamada aceita gasta uma ficha de um balde que enche aos poucos."></svg><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="one">1 chamada</button><button id="burst">Rajada de 15</button><button id="flood" aria-pressed="false">Cliente insistente</button></div>
+<div class="ctl"><button id="again">Recomeçar</button><button id="pause" aria-pressed="false">Pausar</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Sem limite, quem grita mais leva tudo</h2><p>Nem sempre é um ataque. Muitas vezes é um laço sem fim no código de um parceiro, ou uma planilha que consulta a API a cada segundo.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: um ocupa o lugar de todos</h3><p>O cliente A dispara sem parar. A API gasta tudo com ele, e B e C recebem erros sem ter feito nada.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="O cliente A enche a API de chamadas, e B e C ficam sem resposta."></svg></div>
+<div class="fig"><h3>A solução: uma medida para cada um</h3><p>Cada cliente tem o seu limite. O excesso de A é recusado logo na entrada, o que custa muito pouco. B e C nem percebem.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="O limite recusa o excesso do cliente A, e os três são atendidos."></svg></div>
+</div>
+<div class="sub"><h3>Quatro nomes parecidos</h3>
+<ol class="steps"><li><b>Rate limiting</b>Limita o ritmo de cada cliente. Exemplo: 10 por segundo.</li><li><b>Cota</b>Limita o total em um período longo, em geral por causa do plano pago. Exemplo: 50 mil por mês.</li><li><b>Throttling</b>Em vez de recusar, atrasa: a chamada espera a vez. Muita gente usa o termo como sinônimo de rate limiting.</li><li><b>Load shedding</b>Olha para a saúde do servidor, não para o cliente. Sobrecarregado, ele recusa parte de tudo.</li></ol></div>
+</section>
+
+<section class="band zone" id="algoritmos">
+<div class="head"><h2>“10 a cada 10 segundos” tem mais de um sentido</h2><p>O que muda é como você conta. A diferença só aparece quando as chamadas vêm juntas.</p></div>
+<div class="lab"><h3>Teste: 20 chamadas, três formas de contar</h3>
+<div class="ctl"><button data-a="0" aria-pressed="false">Ritmo constante</button><button data-a="1" aria-pressed="true">Rajada na virada</button><button data-a="2" aria-pressed="false">Tudo de uma vez</button></div>
+<div class="al" id="al"></div>
+<p class="key"><span><i></i>aceita</span><span><i class="no"></i>recusada</span></p>
+<p id="at" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<table class="stack"><thead><tr><th>Forma</th><th>Como funciona</th><th>O que pesa</th></tr></thead><tbody>
+<tr><td><b>Janela fixa</b></td><td>Um contador que zera de tempos em tempos</td><td>Na virada, passa o dobro</td></tr>
+<tr><td><b>Janela deslizante</b></td><td>Olha sempre os últimos 10 segundos</td><td>Guarda o horário de cada chamada, ou aproxima com dois contadores</td></tr>
+<tr><td><b>Token bucket</b></td><td>Um balde de fichas que enche num ritmo fixo</td><td>Tem dois números para ajustar: tamanho e ritmo</td></tr>
+<tr><td><b>Leaky bucket</b></td><td>Uma fila que esvazia num ritmo fixo</td><td>A saída é regular, mas a chamada pode esperar</td></tr></tbody></table>
+<p style="margin-top:20px">Na dúvida, comece pelo <strong>token bucket</strong>. Ele aceita uma rajada curta, comum quando uma tela abre, e ainda segura o ritmo ao longo do tempo. E guarda só dois números por cliente.</p>
+</section>
+
+<section class="band" id="quem">
+<div class="head"><h2>Limite por quem, e de quanto</h2></div>
+<div class="two">
+<div><h3>Escolha a identidade certa</h3>
+<table class="stack"><thead><tr><th>Contar por</th><th>Serve para</th></tr></thead><tbody>
+<tr><td><b>Chave de API ou app</b></td><td>Parceiros e integrações</td></tr>
+<tr><td><b>Usuário</b></td><td><span>Quem já fez login. Vem do <a href="/oauth#jwt">token</a></span></td></tr>
+<tr><td><b>Endereço IP</b></td><td>Quem ainda não se identificou. Cuidado: um escritório inteiro pode sair pelo mesmo IP</td></tr>
+<tr><td><b>Conta visada</b></td><td>Login: conte as falhas por conta, além do IP</td></tr></tbody></table></div>
+<div><h3>Escolha o número</h3><ul class="plain"><li><strong>Meça antes:</strong> veja quanto os clientes normais usam e dê folga.</li><li><strong>Comece só observando:</strong> registre quem seria recusado, sem recusar. Você descobre os enganos antes dos clientes.</li><li><strong>Cobre pelo peso:</strong> gerar um relatório pode custar 20 fichas, e uma consulta simples, 1.</li><li><strong>Tenha mais de um limite:</strong> 10 por segundo contra rajadas e 5 mil por dia contra abuso lento.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="resposta">
+<div class="head"><h2>Recusar bem: a resposta 429</h2><p>O código <code>429 Too Many Requests</code> diz “não é erro meu, nem do seu pedido: é o ritmo”. O cabeçalho <code>Retry-After</code> diz quanto esperar.</p></div>
+<div class="two">
+<div><pre>HTTP/1.1 429 Too Many Requests
+Retry-After: 30
+RateLimit-Policy: "default";q=100;w=60
+RateLimit: "default";a=0;w=30</pre>
+<ul class="plain"><li><code>Retry-After: 30</code>: tente de novo em 30 segundos.</li><li><code>q=100;w=60</code>: a regra é 100 a cada 60 segundos.</li><li><code>a=0;w=30</code>: restam 0 pelos próximos 30 segundos.</li></ul>
+<p class="note" style="margin-top:14px"><code>Retry-After</code> é norma. Os dois cabeçalhos <code>RateLimit</code> ainda são um <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/">rascunho do IETF</a>: este exemplo segue a revisão 12, de novembro de 2026, e a anterior usava <code>r</code> e <code>t</code>. Muitas APIs ainda enviam os antigos <code>X-RateLimit-*</code>.</p></div>
+<div><h3>Se você recebe um 429</h3><ul class="plain"><li>Respeite o <code>Retry-After</code>. Insistir antes só gasta mais limite.</li><li>Sem esse cabeçalho, use <a href="/resiliencia#retry">espera que dobra, com sorteio</a>.</li><li>Reduza na origem: guarde respostas em <a href="/banco#cache">cache</a> e junte chamadas.</li><li>Trabalho grande? Ponha numa <a href="/mensageria">fila</a> e envie no ritmo permitido.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="servidores">
+<div class="head"><h2>Com vários servidores, quem conta?</h2><p>As chamadas de um cliente se espalham entre as cópias da API. Se cada uma conta sozinha, nenhuma enxerga o total.</p></div>
+<div class="lab"><h3>Teste: limite de 100 por minuto, em 3 servidores</h3>
+<div class="ctl"><button data-s="0" aria-pressed="true">Cada um conta o seu</button><button data-s="1" aria-pressed="false">Dividir por 3</button><button data-s="2" aria-pressed="false">Contador em comum</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="Desenho da opção escolhida"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
+<div class="duo sub">
+<div><h3>Contar precisa ser um passo só</h3><p>Ler o contador, somar e gravar são três passos, e duas chamadas podem ler o mesmo número. É a mesma armadilha das <a href="/idempotencia#juntas">chamadas simultâneas</a>. No Redis, use <code>INCR</code> ou um script Lua, que rodam sem interrupção.</p></div>
+<div><h3>E se o Redis cair?</h3><p>Decida antes. Na maioria das rotas, deixe passar: melhor ficar sem limite por alguns minutos do que fora do ar. No login e em operações caras, prefira recusar ou usar um limite local.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>Na prática, em Java com Spring</h2></div>
+<div class="two">
+<div><h3>1. Dentro da aplicação, com Bucket4j</h3><p>Um balde por cliente: até 20 de uma vez, e 10 por segundo depois. O cache descarta quem parou de chamar.</p>
+<pre>LoadingCache&lt;String, Bucket&gt; baldes =
+  Caffeine.newBuilder()
+    .expireAfterAccess(Duration.ofHours(1))
+    .build(cliente -> Bucket.builder()
+      .addLimit(l -> l
+        .capacity(20)
+        .refillGreedy(
+          10, Duration.ofSeconds(1)))
+      .build());</pre>
+<h3 style="margin-top:28px">2. O filtro</h3>
+<pre>@Override
+protected void doFilterInternal(
+    HttpServletRequest req,
+    HttpServletResponse res,
+    FilterChain chain)
+    throws ServletException, IOException {
+
+  var uso = baldes.get(cliente(req))
+    .tryConsumeAndReturnRemaining(1);
+
+  if (uso.isConsumed()) {
+    chain.doFilter(req, res);
+    return;
+  }
+  var espera = Duration.ofNanos(
+    uso.getNanosToWaitForRefill());
+  res.setStatus(429);
+  res.setHeader("Retry-After",
+    String.valueOf(espera.toSeconds() + 1));
+}</pre></div>
+<div><h3>3. No gateway, para todos os serviços</h3><p>O Spring Cloud Gateway traz o <a href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html">token bucket pronto</a>, com o contador no Redis.</p>
+<pre>filters:
+  - name: RequestRateLimiter
+    args:
+      key-resolver: "#{@porUsuario}"
+      # fichas por segundo
+      redis-rate-limiter.replenishRate: 10
+      # tamanho do balde
+      redis-rate-limiter.burstCapacity: 20</pre>
+<p>E o bean que diz de quem é a chamada:</p>
+<pre>@Bean
+KeyResolver porUsuario() {
+  return exchange -> exchange
+    .getPrincipal()
+    .map(Principal::getName);
+}</pre>
+<h3 style="margin-top:28px">Detalhes que importam</h3><ul class="plain"><li>O filtro 1 conta em cada servidor. Com várias cópias, o Bucket4j também guarda os baldes no Redis.</li><li>Atrás de um proxy, o IP que chega é o dele. Leia <code>X-Forwarded-For</code> só se o seu proxy o escreve, porque qualquer um pode forjar esse cabeçalho.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes em volta.</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>Onde colocar o limite</h2><p>Quanto mais cedo a chamada é recusada, menos ela custa.</p></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>A API é pública ou usada por parceiros.</li><li>Há login, código por SMS ou busca de cadastros: são alvos de tentativa em massa.</li><li>Cada chamada custa caro, como IA ou relatórios.</li></ul></div>
+<div><h3>Não espere que ele</h3><ul class="plain"><li>Pare um ataque distribuído: com milhares de IPs, cada um fica abaixo do limite. Isso é trabalho para a CDN ou o provedor.</li><li>Compense um serviço lento: aí o caminho é <a href="/banco">escalar</a>.</li><li>Substitua o <a href="/resiliencia#circuito">circuit breaker</a>: o limite protege quem recebe, e o circuito, quem chama.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada lugar</h2></div>
+<div class="two tech">
+<div><h3>Na entrada</h3>
+<h4>Proxies e gateways</h4><ul><li>NGINX, Envoy, HAProxy, Traefik</li><li>Kong, Spring Cloud Gateway</li></ul>
+<h4>Gerenciados</h4><ul><li>Cloudflare, AWS WAF, Amazon API Gateway, Azure API Management</li></ul></div>
+<div><h3>No código</h3>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Bucket4j, Resilience4j RateLimiter</li><li><strong>Node:</strong> express-rate-limit, rate-limiter-flexible, NestJS Throttler</li><li><strong>.NET:</strong> já vem no ASP.NET Core</li><li><strong>Python:</strong> SlowAPI, limits</li><li><strong>Go:</strong> x/time/rate</li></ul>
+<h4>Contador em comum</h4><ul><li>Redis, Valkey</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Medir o uso de cada cliente</li><li>Proteger login e rotas caras</li><li>Observar sem recusar</li><li>Responder 429 com Retry-After</li><li>Limite por cliente no gateway</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/oauth"><span>Próximo tema</span><b>OAuth e JWT: dar acesso sem entregar a senha</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const CAP=10;let tk=CAP,ok=0,no=0,flood=false,last='';
+$('sim').innerHTML='<path class="e" d="M92 114H146M234 114H288"/><path class="e dash" d="M150 130V186H50V140"/><path d="M138 56L150 170H230L242 56" style="fill:none;stroke:#191917;stroke-width:3;stroke-linejoin:round"/><g id="tks"></g>'+node([8,88,84,'Cliente','Ana'])+node([288,94,84,'API',''])+'<text class="s" x="190" y="18" text-anchor="middle">+2 fichas por segundo</text><text class="s" x="100" y="204" text-anchor="middle">recusada: 429</text><text class="s" id="tkn" x="190" y="192"></text><g id="fx"></g>';
+const showT=()=>{$('tks').innerHTML=Array.from({length:tk},(_,i)=>`<circle cx="${i%2?209:171}" cy="${155-Math.floor(i/2)*21}" r="8.5" style="fill:#245f7c"/>`).join('');$('tkn').textContent=tk+' de 10 fichas';
+$('tri').innerHTML=[[ok,'aceitas'],[no,'recusadas']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')};
+const say=t=>{if(t!==last)$('st').textContent=last=t};
+const call=(f=()=>{})=>{const run=RUN;travel('fx','M92 114H146',450,()=>{if(run!==RUN)return;if(tk>0){tk--;ok++;travel('fx','M234 114H288',450,()=>{},'r');f(true)}else{no++;travel('fx','M150 130V186H50V140',900,()=>{},'w');f(false)}showT()},'r')};
+$('one').onclick=()=>call(a=>say(a?'Havia ficha: a chamada passou.':'Balde vazio: recusada na hora. A próxima ficha chega em meio segundo.'));
+$('burst').onclick=()=>{const run=RUN;let a=0,n=0;for(let i=0;i<15;i++)setTimeout(()=>run===RUN&&call(x=>{a+=x;if(++n===15)say(`Da rajada de 15, ${a} passaram e ${15-a} foram recusadas. O balde absorve um pico até o tamanho dele.`)}),i*70)};
+$('flood').onclick=()=>{flood=!flood;$('flood').setAttribute('aria-pressed',flood);say(flood?'São 5 chamadas por segundo, mas o balde só repõe 2. Ele esvazia, e o excesso é recusado.':'O balde volta a encher, duas fichas por segundo.')};
+$('again').onclick=()=>{RUN++;tk=CAP;ok=no=0;flood=false;$('flood').setAttribute('aria-pressed',false);showT();say('Balde cheio: 10 fichas. Cada chamada gasta uma.')};$('again').onclick();
+setInterval(()=>{if(!paused&&tk<CAP){tk++;showT()}},500);setInterval(()=>{if(!paused&&flood)call()},200);
+
+const C3=(h)=>[[8,8,96,'Cliente A','',h],[8,90,96,'Cliente B',''],[8,172,96,'Cliente C','']];
+draw('f1',{nodes:[...C3('hot'),[270,90,102,'API','esgotada','hot']],flows:[['M104 28L270 106','w',7,1.7],['M104 110H270','r',0,1],['M104 192L270 126','r',0,1]],queue:[[187,110],[187,159]].map(([x,y])=>`<path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x+7} ${y-7}L${x-7} ${y+7}" stroke="var(--hot)" stroke-width="3.5"/>`).join('')});
+draw('f2',{nodes:[...C3('hot'),[150,8,60,'Limite','','on'],[150,90,60,'Limite','','on'],[150,172,60,'Limite','','on'],[290,84,82,'API','','on']],flows:[['M104 28H150','w',2,.8],['M210 28L290 96','r',1,1.6],['M104 110H290','r',1,2.4],['M104 192H150','r',1,1.4],['M210 192L290 114','r',1,1.9],['M180 48V72H56V52','w',2,1.3]]});
+
+const LIM=10,WIN=10;
+const TF=[Array.from({length:20},(_,i)=>i+.5),[...Array.from({length:10},(_,i)=>8+i*.2),...Array.from({length:10},(_,i)=>10+i*.2)],Array.from({length:20},(_,i)=>3+i*.1)];
+const fixed=T=>{const c={};return T.map(t=>{const w=Math.floor(t/WIN);c[w]=c[w]||0;return c[w]<LIM&&!!++c[w]})};
+const slide=T=>{const L=[];return T.map(t=>L.filter(x=>x>t-WIN+1e-9).length<LIM&&!!L.push(t))};
+const token=T=>{let n=LIM,p=0;return T.map(t=>{n=Math.min(LIM,n+(t-p)*LIM/WIN);p=t;return n>=1-1e-9&&(n--,true)})};
+const worst=(T,R)=>Math.max(...T.map((t,i)=>T.filter((x,j)=>R[j]&&x>t-WIN+1e-9&&x<=t).length));
+const AT=['Num ritmo constante, as três formas concordam. Quem se comporta não percebe o limite.','Dez chamadas no fim de uma janela e dez no começo da outra. A janela fixa aceita as 20 em 4 segundos. As outras duas seguram.','Uma rajada só: todas cortam perto de 10. O token bucket aceita uma a mais, porque o balde encheu um pouco enquanto a rajada chegava.'];
+const alg=i=>{const T=TF[i];$('al').innerHTML=[['Janela fixa',fixed],['Janela deslizante',slide],['Token bucket',token]].map(([n,f])=>{const R=f(T),w=worst(T,R),a=R.filter(Boolean).length;
+return `<div><h4>${n}<span class="${w>15?'x':''}">${a} aceitas, até ${w} em 10 s</span></h4><div class="tv" role="img" aria-label="${a} aceitas e ${20-a} recusadas">${Array.from({length:20},(_,s)=>`<span class="${s===10?'mid':''}">${T.map((t,j)=>Math.floor(t+1e-9)===s?`<i class="${R[j]?'':'no'}"></i>`:'').reverse().join('')}</span>`).join('')}</div><div class="ax"><span>0 s</span><span>10 s</span><span>20 s</span></div></div>`}).join('');$('at').textContent=AT[i]};
+press('[data-a]',b=>alg(+b.dataset.a));alg(1);
+
+const S=(n,h)=>[0,1,2].map(i=>[6+i*126,104,116,'Servidor '+(i+1),n[i],Array.isArray(h)?h[i]:h]),cl=[120,6,140,'Cliente',''],sp=k=>[['M160 46L64 104','r',k[0],1.5],['M190 46V104','r',k[1],1.3],['M220 46L316 104','r',k[2],1.7]];
+const SV=[[{nodes:[cl,...S(['conta até 100','conta até 100','conta até 100'],'hot')],flows:sp([2,2,2])},'Passam até 300','Cada servidor acha que o cliente está dentro do limite. O limite real cresce quando você põe mais servidores.'],
+[{nodes:[cl,...S(['33 de 33','10 de 33','5 de 33'],['hot','',''])],flows:sp([4,1,1])},'Recusa cedo demais','Só é justo se as chamadas se dividirem por igual. Aqui o servidor 1 já recusa, embora o cliente tenha feito 48 de 100.'],
+[{nodes:[cl,...S(['pergunta','pergunta','pergunta'],''),[110,206,160,'Redis','conta até 100','on']],flows:[...sp([1,1,1]),['M64 156L130 206','r',1,1.2],['M190 156V206','r',1,1],['M316 156L250 206','r',1,1.4]]},'Passam 100','Os três consultam o mesmo número. Custa uma ida ao Redis por chamada, em geral perto de 1 ms na mesma rede.']];
+const sv=i=>{const [o,t,p]=SV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p};press('[data-s]',b=>sv(+b.dataset.s));sv(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

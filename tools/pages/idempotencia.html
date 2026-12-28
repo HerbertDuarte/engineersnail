@@ -1,0 +1,156 @@
+<!--title ⟦Idempotência‖Idempotency⟧-->
+<!--desc ⟦Idempotência explicada com desenhos animados: chave de idempotência, chamadas simultâneas, respostas guardadas e exemplos em Java com PostgreSQL.‖Idempotency explained with animated drawings: idempotency keys, simultaneous calls, stored responses and Java examples with PostgreSQL.⟧-->
+<style>
+.led{margin:12px 0 0;border-top:2px solid #191917;font-size:15px}.led div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d9d1bf;min-height:39px}.led .x{color:#b5401b;font-weight:600}.led .tt{font-weight:600;border:0}
+.op{background:var(--bg);border-radius:8px;padding:18px 20px;margin-top:14px;max-width:620px}.op code{font-size:16px;font-weight:600}.op .big{margin-top:10px}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:9.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Idempotência: repetir sem cobrar duas vezes‖Idempotency: repeating without charging twice⟧</h1>
+<p>⟦Você paga, a internet cai e a tela dá erro. Foi cobrado ou não? O app não sabe e tenta de novo. Uma operação <strong>idempotente</strong> pode se repetir quantas vezes for preciso: o efeito é o de uma vez só.‖You pay, the connection drops and the screen shows an error. Were you charged or not? The app doesn't know, so it tries again. An <strong>idempotent</strong> operation can be repeated as often as needed: the effect is that of doing it once.⟧</p>
+<p>⟦Pague e perca a resposta no caminho. Depois ligue a chave e pague de novo.‖Pay and lose the response on the way. Then turn the key on and pay again.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#operacoes">⟦O que já é idempotente‖What is already idempotent⟧</a><a href="#chave">⟦A chave‖The key⟧</a><a href="#juntas">⟦Chamadas juntas‖Simultaneous calls⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Pode bater no casco dez vezes. Eu só entro uma.‖Knock on my shell ten times. I only go in once.⟧</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 74" role="img" aria-label="⟦O app envia um pagamento à API, e a resposta pode se perder no caminho.‖The app sends a payment to the API, and the response may be lost on the way.⟧"></svg><div class="led" id="led"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="pay">⟦Pagar R$ 50‖Pay $50⟧</button><button id="again">⟦Recomeçar‖Start over⟧</button></div>
+<div class="ctl"><button id="lose" aria-pressed="true">⟦Perder a resposta‖Lose the response⟧</button><button id="key" aria-pressed="false">⟦Enviar chave‖Send a key⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Quem não recebe resposta não sabe o que aconteceu‖Without a response, you can't know what happened⟧</h2><p>⟦Todo sistema em rede tem esse limite. A saída não é evitar a repetição. É torná-la inofensiva.‖Every networked system has this limit. The way out isn't avoiding repeats. It is making them harmless.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: três falhas com a mesma cara‖The problem: three failures that look the same⟧</h3><p>⟦O pedido se perdeu, o serviço caiu no meio, ou só a resposta sumiu. Para o app, os três são um <a href="@resiliencia#timeout">timeout</a>. Só no primeiro caso é certo que nada foi cobrado.‖The request was lost, the service crashed halfway, or only the response vanished. To the app, all three are a <a href="@resiliencia#timeout">timeout</a>. Only in the first case is it certain nothing was charged.⟧</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="⟦Três chamadas entre app e API: uma se perde na ida, outra para na API e a última se perde na volta.‖Three calls between app and API: one is lost on the way there, one stops at the API and one is lost on the way back.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: dar nome à intenção‖The solution: name the intent⟧</h3><p>⟦O app gera um código para <em>este</em> pagamento e o envia em todas as tentativas. A API anota os códigos que já tratou. Se um reaparece, ela devolve a mesma resposta, sem cobrar.‖The app creates a code for <em>this</em> payment and sends it with every attempt. The API writes down the codes it has handled. When one shows up again, it returns the same response, without charging.⟧</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="⟦Três tentativas com a mesma chave chegam à API, e só uma cobrança é criada.‖Three attempts with the same key reach the API, and only one charge is created.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="operacoes">
+<div class="head"><h2>⟦Algumas operações já nascem idempotentes‖Some operations are idempotent from the start⟧</h2><p>⟦O botão do elevador é assim: apertar cinco vezes chama um elevador só. A diferença está entre <strong>definir um estado</strong> e <strong>somar a ele</strong>.‖An elevator button works like this: pressing it five times still calls one elevator. The difference is between <strong>setting a state</strong> and <strong>adding to it</strong>.⟧</p></div>
+<div class="lab"><h3>⟦Teste: execute mais de uma vez‖Try it: run it more than once⟧</h3>
+<div class="ctl"><button data-o="0" aria-pressed="true">⟦Marcar como pago‖Mark as paid⟧</button><button data-o="1" aria-pressed="false">⟦Descontar do saldo‖Deduct from balance⟧</button><button data-o="2" aria-pressed="false">⟦Apagar um item‖Delete an item⟧</button><button data-o="3" aria-pressed="false">⟦Criar um pedido‖Create an order⟧</button></div>
+<div class="op"><code id="oc"></code><p class="big" id="os"></p><p id="ot" aria-live="polite" style="min-height:3.2em"></p><button id="run">⟦Executar‖Run⟧</button></div></div>
+<div class="two sub">
+<div><h3>⟦No HTTP, o verbo já promete‖In HTTP, the verb already promises⟧</h3><p>⟦A <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">norma do HTTP</a> diz quais métodos podem ser repetidos. Cabe a você cumprir a promessa no código.‖The <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">HTTP standard</a> says which methods can be repeated. Keeping that promise in the code is up to you.⟧</p>
+<table class="stack"><thead><tr><th>⟦Método‖Method⟧</th><th>⟦Repetir é seguro?‖Safe to repeat?⟧</th></tr></thead><tbody>
+<tr><td><b>GET</b></td><td>⟦Sim, só lê‖Yes, it only reads⟧</td></tr>
+<tr><td><b>PUT</b></td><td>⟦Sim, substitui pelo mesmo conteúdo‖Yes, it replaces with the same content⟧</td></tr>
+<tr><td><b>DELETE</b></td><td>⟦Sim. A segunda resposta pode ser 404, mas o estado é igual‖Yes. The second response may be 404, but the state is the same⟧</td></tr>
+<tr><td><b>POST</b></td><td>⟦Não, em geral cria algo novo‖No, it usually creates something new⟧</td></tr>
+<tr><td><b>PATCH</b></td><td>⟦Depende: “preço = 10” sim, “preço + 1” não‖It depends: “price = 10” yes, “price + 1” no⟧</td></tr></tbody></table></div>
+<div><h3>⟦Antes da chave, tente o mais simples‖Before a key, try the simplest thing⟧</h3><ul class="plain"><li>⟦<strong>Defina em vez de somar:</strong> grave o valor final.‖<strong>Set instead of adding:</strong> store the final value.⟧</li><li>⟦<strong>Deixe o banco recusar:</strong> uma nota fiscal por pedido, garantida por <code>UNIQUE (pedido_id)</code>.‖<strong>Let the database refuse:</strong> one invoice per order, enforced by <code>UNIQUE (order_id)</code>.⟧</li><li>⟦<strong>Mude só a partir do estado certo:</strong> <code>UPDATE … SET status = 'PAGO' WHERE id = 42 AND status = 'PENDENTE'</code>. Na segunda vez, nenhuma linha muda.‖<strong>Change only from the right state:</strong> <code>UPDATE … SET status = 'PAID' WHERE id = 42 AND status = 'PENDING'</code>. The second time, no row changes.⟧</li><li>⟦<strong>Deixe o cliente escolher o id:</strong> <code>PUT /pedidos/{uuid}</code> cria na primeira vez e não duplica nas seguintes.‖<strong>Let the client choose the id:</strong> <code>PUT /orders/{uuid}</code> creates the first time and doesn't duplicate afterwards.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="chave">
+<div class="head"><h2>⟦A chave de idempotência‖The idempotency key⟧</h2><p>⟦Quando a operação cria algo ou mexe com dinheiro, o cliente manda uma chave no cabeçalho <code>Idempotency-Key</code>. A API guarda a chave junto com a resposta.‖When an operation creates something or moves money, the client sends a key in the <code>Idempotency-Key</code> header. The API stores the key together with the response.⟧</p></div>
+<div class="lab"><h3>⟦Teste: quatro chegadas com a mesma chave‖Try it: four arrivals with the same key⟧</h3>
+<div class="ctl"><button data-k="0" aria-pressed="true">⟦Primeira vez‖First time⟧</button><button data-k="1" aria-pressed="false">⟦Repetição‖Repeat⟧</button><button data-k="2" aria-pressed="false">⟦A primeira ainda roda‖First one still running⟧</button><button data-k="3" aria-pressed="false">⟦Mesma chave, outro valor‖Same key, other amount⟧</button></div>
+<div class="rq"><div><h4>⟦Chega à API‖Reaches the API⟧</h4><pre id="kq"></pre></div><div><h4>⟦A API responde‖The API answers⟧</h4><pre id="kr"></pre></div></div>
+<div aria-live="polite"><p class="big" id="kb"></p><p id="kt" style="min-height:3.2em"></p></div></div>
+<p>⟦O cabeçalho é muito usado, mas ainda não é uma norma. O <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">rascunho do IETF</a> foi retomado em outubro de 2026 e define os códigos 400 (faltou a chave), 409 e 422 deste teste. Cada API pode fazer diferente: leia a documentação dela.‖The header is widely used but isn't a standard yet. The <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">IETF draft</a> was revived in October 2026 and defines the 400 (missing key), 409 and 422 codes in this test. Each API may differ: read its documentation.⟧</p>
+<ol class="steps sub"><li><b>⟦Uma chave por intenção‖One key per intent⟧</b>⟦Gere quando a pessoa toca em Pagar, não a cada tentativa. Se a chave muda, a proteção some.‖Generate it when the person taps Pay, not on each attempt. If the key changes, the protection is gone.⟧</li><li><b>⟦Separada por cliente‖Separate per customer⟧</b>⟦Guarde junto quem enviou. Assim, ninguém recebe a resposta de outra pessoa.‖Store who sent it too. That way, nobody gets someone else's response.⟧</li><li><b>⟦Com o conteúdo conferido‖With the content checked⟧</b>⟦Guarde um hash do corpo. Chave igual com valor diferente é defeito no cliente.‖Store a hash of the body. The same key with a different amount is a bug in the client.⟧</li><li><b>⟦Com prazo‖With an expiry⟧</b>⟦24 horas é um prazo comum. Precisa ser maior que o tempo em que alguém ainda tentaria de novo.‖24 hours is common. It must be longer than anyone would keep retrying.⟧</li></ol>
+</section>
+
+<section class="band zone" id="juntas">
+<div class="head"><h2>⟦O detalhe que quebra: duas chamadas juntas‖The detail that breaks it: two calls at once⟧</h2><p>⟦Um clique duplo, ou uma tentativa nova enquanto a antiga ainda roda. As duas perguntam “já vi esta chave?” no mesmo instante.‖A double click, or a new attempt while the old one is still running. Both ask “have I seen this key?” at the same instant.⟧</p></div>
+<div class="lab"><h3>⟦Teste: a ordem das coisas‖Try it: the order of things⟧</h3>
+<div class="ctl"><button data-r="0" aria-pressed="true">⟦Consultar e depois gravar‖Check, then write⟧</button><button data-r="1" aria-pressed="false">⟦Gravar primeiro‖Write first⟧</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="rc"></div><div aria-live="polite"><p class="big" id="rr"></p><p id="rt"></p></div></div></div>
+<div class="duo sub">
+<div><h3>⟦Tudo na mesma transação‖Everything in the same transaction⟧</h3><p>⟦A chave e a cobrança precisam ser gravadas juntas. Se forem separadas e o serviço cair no meio, sobra uma chave sem cobrança ou uma cobrança sem chave. Veja <a href="@transacoes">transações</a>.‖The key and the charge must be stored together. If they are separate and the service crashes in between, you are left with a key and no charge, or a charge and no key. See <a href="@transacoes">transactions</a>.⟧</p></div>
+<div><h3>⟦E se a cobrança for em outro serviço?‖What if the charge is in another service?⟧</h3><p>⟦A sua transação não alcança o banco externo. Passe adiante <strong>a mesma chave</strong>, ou uma derivada dela, para que ele também reconheça a repetição. Vale para cada passo de uma <a href="@sagas">saga</a>.‖Your transaction doesn't reach the external bank. Pass on <strong>the same key</strong>, or one derived from it, so it can recognize the repeat too. This applies to each step of a <a href="@sagas">saga</a>.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com PostgreSQL‖In practice, in Java with PostgreSQL⟧</h2><p>⟦A chave primária faz o trabalho pesado. Não é preciso trava à parte.‖The primary key does the heavy lifting. No separate lock is needed.⟧</p></div>
+<div class="two">
+<div><h3>⟦1. A tabela‖1. The table⟧</h3>
+<pre>CREATE TABLE ⟦chave_idempotente (
+  cliente_id uuid,
+  chave      text,
+  hash_corpo text NOT NULL,
+  resposta   jsonb,
+  criada_em  timestamptz
+             DEFAULT now(),
+  PRIMARY KEY (cliente_id, chave)‖idempotency_key (
+  customer_id uuid,
+  key         text,
+  body_hash   text NOT NULL,
+  response    jsonb,
+  created_at  timestamptz
+              DEFAULT now(),
+  PRIMARY KEY (customer_id, key)⟧
+);</pre>
+<h3 style="margin-top:28px">⟦2. Reservar a chave‖2. Reserve the key⟧</h3><p>⟦Se a linha já existe, nada é inserido e o resultado é 0. Se outra chamada está gravando a mesma chave, o PostgreSQL espera ela terminar.‖If the row already exists, nothing is inserted and the result is 0. If another call is writing the same key, PostgreSQL waits for it to finish.⟧</p>
+<pre>boolean ⟦reservar(UUID cliente,
+    String chave, String hash)‖reserve(UUID customer,
+    String key, String hash)⟧ {
+  return jdbc.sql("""
+      INSERT INTO ⟦chave_idempotente‖idempotency_key⟧
+        (⟦cliente_id, chave, hash_corpo‖customer_id, key, body_hash⟧)
+      VALUES (?, ?, ?)
+      ON CONFLICT DO NOTHING""")
+    .params(⟦cliente, chave‖customer, key⟧, hash)
+    .update() == 1;
+}</pre></div>
+<div><h3>⟦3. Cobrar uma vez só‖3. Charge only once⟧</h3><p>⟦Se a cobrança falhar, a transação desfaz também a chave, e a próxima tentativa começa do zero.‖If the charge fails, the transaction undoes the key as well, and the next attempt starts fresh.⟧</p>
+<pre>@Transactional
+⟦Recibo pagar(UUID cliente,
+    String chave, Pagamento pag)‖Receipt pay(UUID customer,
+    String key, Payment payment)⟧ {
+  var hash = ⟦pag‖payment⟧.hash();
+
+  boolean ⟦nova = chaves.reservar(
+    cliente, chave, hash);
+  if (!nova)‖isNew = keys.reserve(
+    customer, key, hash);
+  if (!isNew)⟧
+    // ⟦lança 422 se o hash for outro‖throws 422 if the hash differs⟧
+    return ⟦chaves.resposta(‖keys.response(⟧
+      ⟦cliente, chave‖customer, key⟧, hash);
+
+  var ⟦recibo‖receipt⟧ =
+    ⟦cobrancas.registrar(cliente, pag)‖charges.register(customer, payment)⟧;
+  ⟦chaves.concluir(cliente, chave, recibo)‖keys.complete(customer, key, receipt)⟧;
+  return ⟦recibo‖receipt⟧;
+}</pre>
+<h3 style="margin-top:28px">⟦4. Quem chama‖4. The caller⟧</h3><p>⟦A chave nasce fora do <a href="@resiliencia#retry">retry</a>. Dentro dele, cada tentativa teria uma chave nova.‖The key is created outside the <a href="@resiliencia#retry">retry</a>. Inside it, each attempt would get a new key.⟧</p>
+<pre>var ⟦chave‖key⟧ = UUID.randomUUID().toString();
+
+return retry.execute(() -> ⟦cliente‖client⟧.post()
+  .uri("/⟦pagamentos‖payments⟧")
+  .header("Idempotency-Key", ⟦chave‖key⟧)
+  .body(⟦pagamento‖payment⟧)
+  .retrieve()
+  .body(⟦Recibo‖Receipt⟧.class));</pre>
+<p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.‖The examples are shortened: imports, constructors and the data access classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>⟦Onde a repetição machuca‖Where a repeat hurts⟧</h2><p>⟦Não é preciso proteger tudo com chave. Pergunte: se isto rodar duas vezes, alguém percebe?‖You don't need a key everywhere. Ask: if this runs twice, will anyone notice?⟧</p></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦Há dinheiro: pagamento, estorno, transferência.‖Money is involved: payment, refund, transfer.⟧</li><li>⟦Algo é criado ou enviado: pedido, e-mail, SMS.‖Something is created or sent: order, email, text message.⟧</li><li>⟦Você consome <a href="@mensageria#garantias">mensagens</a> ou recebe webhooks: os dois podem chegar repetidos.‖You consume <a href="@mensageria#garantias">messages</a> or receive webhooks: both can arrive more than once.⟧</li></ul></div>
+<div><h3>⟦Evite quando‖Avoid it when⟧</h3><ul class="plain"><li>⟦A operação só lê dados.‖The operation only reads data.⟧</li><li>⟦Um <code>UNIQUE</code> ou um <code>PUT</code> já resolve.‖A <code>UNIQUE</code> or a <code>PUT</code> already solves it.⟧</li><li>⟦Repetir é desejado: dois cafés iguais são dois pedidos, com duas chaves.‖Repeating is intended: two identical coffees are two orders, with two keys.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada parte‖Technologies for each part⟧</h2><p>⟦Aqui o banco que você já tem costuma bastar.‖Here, the database you already have is usually enough.⟧</p></div>
+<div class="two tech">
+<div><h3>⟦Onde guardar a chave‖Where to store the key⟧</h3>
+<h4>⟦No banco, junto com os dados‖In the database, next to the data⟧</h4><ul><li>⟦<strong>PostgreSQL:</strong> <code>INSERT … ON CONFLICT</code>‖<strong>PostgreSQL:</strong> <code>INSERT … ON CONFLICT</code>⟧</li><li>⟦<strong>MySQL:</strong> <code>INSERT IGNORE</code> ou <code>ON DUPLICATE KEY</code>‖<strong>MySQL:</strong> <code>INSERT IGNORE</code> or <code>ON DUPLICATE KEY</code>⟧</li><li>⟦<strong>DynamoDB:</strong> gravação com <code>attribute_not_exists</code>‖<strong>DynamoDB:</strong> writes with <code>attribute_not_exists</code>⟧</li></ul>
+<h4>⟦Em memória, com prazo‖In memory, with an expiry⟧</h4><ul><li>⟦<strong>Redis:</strong> <code>SET chave valor NX EX 86400</code>. Rápido, mas fora da transação do banco‖<strong>Redis:</strong> <code>SET key value NX EX 86400</code>. Fast, but outside the database transaction⟧</li></ul></div>
+<div><h3>⟦Quem já traz pronto‖What comes ready-made⟧</h3>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring Integration (Idempotent Receiver), Apache Camel (Idempotent Consumer)</li><li><strong>AWS Lambda:</strong> Powertools (Java, Python, TypeScript, .NET)</li><li>⟦<strong>Processos longos:</strong> Temporal, com um id por execução‖<strong>Long processes:</strong> Temporal, with one id per execution⟧</li></ul>
+<h4>⟦APIs que aceitam uma chave‖APIs that accept a key⟧</h4><ul><li>Stripe, Adyen, PayPal, Mercado Pago</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Listar o que não pode repetir‖List what must not repeat⟧</li><li>⟦UNIQUE onde der‖UNIQUE wherever possible⟧</li><li>⟦Chave no pagamento‖A key on payments⟧</li><li>⟦Chave e dado na mesma transação‖Key and data in one transaction⟧</li><li>⟦Testar com duas chamadas juntas‖Test with two calls at once⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</section>

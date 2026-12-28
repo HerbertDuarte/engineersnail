@@ -171,7 +171,7 @@ pre{overflow-x:auto}
 <div aria-live="polite"><p class="big" id="pk"></p><p id="pkt"></p></div></div>
 <div class="two sub">
 <div><h3>Vale tentar de novo</h3><ul class="plain"><li>Conexão recusada ou interrompida.</li><li><code>503</code> (indisponível) e <code>429</code> (muitas chamadas), respeitando o cabeçalho <code>Retry-After</code>.</li><li>Timeout, desde que repetir seja seguro.</li></ul></div>
-<div><h3>Não adianta insistir</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: o pedido está errado e vai continuar errado.</li><li>Regra de negócio, como cartão recusado.</li><li>Operações que não podem se repetir. Envie um <strong>id único</strong> da operação, para o outro lado reconhecer a repetição.</li></ul></div>
+<div><h3>Não adianta insistir</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: o pedido está errado e vai continuar errado.</li><li>Regra de negócio, como cartão recusado.</li><li>Operações que não podem se repetir. Envie um <a href="/idempotencia#chave">id único</a> da operação, para o outro lado reconhecer a repetição.</li></ul></div>
 </div>
 <div class="sub"><h3>O efeito que surpreende: tentativas se multiplicam</h3><p>Se três serviços em cadeia fazem 4 tentativas cada, uma única compra pode virar 64 chamadas ao último deles. Escolha <strong>um só lugar</strong> da cadeia para tentar de novo.</p>
 <ol class="steps"><li><b>4</b>tentativas da Loja a Pedidos</li><li><b>4 × 4 = 16</b>de Pedidos a Pagamentos</li><li class="bad"><b>4 × 4 × 4 = 64</b>de Pagamentos ao banco externo</li></ol></div>
@@ -187,7 +187,7 @@ pre{overflow-x:auto}
 
 <section class="band" id="outras">
 <div class="head"><h2>Outras defesas que se somam</h2></div>
-<ol class="steps"><li><b>Bulkhead</b>Separa os recursos por destino, como os compartimentos de um navio. Pagamentos usa no máximo 5 threads, e as outras seguem livres.</li><li><b>Rate limiting</b>Limita quantas chamadas cada cliente pode fazer. Protege você de quem chama demais.</li><li><b>Load shedding</b>Sob carga demais, recusa logo uma parte das chamadas para atender bem o resto.</li></ol>
+<ol class="steps"><li><b>Bulkhead</b>Separa os recursos por destino, como os compartimentos de um navio. Pagamentos usa no máximo 5 threads, e as outras seguem livres.</li><li><b><a href="/rate-limiting" style="color:inherit">Rate limiting</a></b>Limita quantas chamadas cada cliente pode fazer. Protege você de quem chama demais.</li><li><b>Load shedding</b>Sob carga demais, recusa logo uma parte das chamadas para atender bem o resto.</li></ol>
 <div class="sub"><h3>A ordem importa</h3><p>O retry costuma ficar por fora do circuit breaker, e o timeout por dentro de tudo. Assim, cada tentativa tem o seu limite de tempo, conta como sucesso ou falha no circuito e, se ele abrir, as próximas param na hora.</p><svg id="f3" viewBox="0 0 380 190" style="max-width:460px" role="img" aria-label="Camadas de fora para dentro: retry, circuit breaker, timeout e a chamada."></svg></div>
 </section>
 

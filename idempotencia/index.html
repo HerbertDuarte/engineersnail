@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idempotência | engineersnail</title>
+<meta name="description" content="Idempotência explicada com desenhos animados: chave de idempotência, chamadas simultâneas, respostas guardadas e exemplos em Java com PostgreSQL.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/idempotencia">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/idempotency">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/idempotency" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.led{margin:12px 0 0;border-top:2px solid #191917;font-size:15px}.led div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d9d1bf;min-height:39px}.led .x{color:#b5401b;font-weight:600}.led .tt{font-weight:600;border:0}
+.op{background:var(--bg);border-radius:8px;padding:18px 20px;margin-top:14px;max-width:620px}.op code{font-size:16px;font-weight:600}.op .big{margin-top:10px}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:9.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Idempotência: repetir sem cobrar duas vezes</h1>
+<p>Você paga, a internet cai e a tela dá erro. Foi cobrado ou não? O app não sabe e tenta de novo. Uma operação <strong>idempotente</strong> pode se repetir quantas vezes for preciso: o efeito é o de uma vez só.</p>
+<p>Pague e perca a resposta no caminho. Depois ligue a chave e pague de novo.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#operacoes">O que já é idempotente</a><a href="#chave">A chave</a><a href="#juntas">Chamadas juntas</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Pode bater no casco dez vezes. Eu só entro uma.</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 74" role="img" aria-label="O app envia um pagamento à API, e a resposta pode se perder no caminho."></svg><div class="led" id="led"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="pay">Pagar R$ 50</button><button id="again">Recomeçar</button></div>
+<div class="ctl"><button id="lose" aria-pressed="true">Perder a resposta</button><button id="key" aria-pressed="false">Enviar chave</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Quem não recebe resposta não sabe o que aconteceu</h2><p>Todo sistema em rede tem esse limite. A saída não é evitar a repetição. É torná-la inofensiva.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: três falhas com a mesma cara</h3><p>O pedido se perdeu, o serviço caiu no meio, ou só a resposta sumiu. Para o app, os três são um <a href="/resiliencia#timeout">timeout</a>. Só no primeiro caso é certo que nada foi cobrado.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Três chamadas entre app e API: uma se perde na ida, outra para na API e a última se perde na volta."></svg></div>
+<div class="fig"><h3>A solução: dar nome à intenção</h3><p>O app gera um código para <em>este</em> pagamento e o envia em todas as tentativas. A API anota os códigos que já tratou. Se um reaparece, ela devolve a mesma resposta, sem cobrar.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Três tentativas com a mesma chave chegam à API, e só uma cobrança é criada."></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="operacoes">
+<div class="head"><h2>Algumas operações já nascem idempotentes</h2><p>O botão do elevador é assim: apertar cinco vezes chama um elevador só. A diferença está entre <strong>definir um estado</strong> e <strong>somar a ele</strong>.</p></div>
+<div class="lab"><h3>Teste: execute mais de uma vez</h3>
+<div class="ctl"><button data-o="0" aria-pressed="true">Marcar como pago</button><button data-o="1" aria-pressed="false">Descontar do saldo</button><button data-o="2" aria-pressed="false">Apagar um item</button><button data-o="3" aria-pressed="false">Criar um pedido</button></div>
+<div class="op"><code id="oc"></code><p class="big" id="os"></p><p id="ot" aria-live="polite" style="min-height:3.2em"></p><button id="run">Executar</button></div></div>
+<div class="two sub">
+<div><h3>No HTTP, o verbo já promete</h3><p>A <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">norma do HTTP</a> diz quais métodos podem ser repetidos. Cabe a você cumprir a promessa no código.</p>
+<table class="stack"><thead><tr><th>Método</th><th>Repetir é seguro?</th></tr></thead><tbody>
+<tr><td><b>GET</b></td><td>Sim, só lê</td></tr>
+<tr><td><b>PUT</b></td><td>Sim, substitui pelo mesmo conteúdo</td></tr>
+<tr><td><b>DELETE</b></td><td>Sim. A segunda resposta pode ser 404, mas o estado é igual</td></tr>
+<tr><td><b>POST</b></td><td>Não, em geral cria algo novo</td></tr>
+<tr><td><b>PATCH</b></td><td>Depende: “preço = 10” sim, “preço + 1” não</td></tr></tbody></table></div>
+<div><h3>Antes da chave, tente o mais simples</h3><ul class="plain"><li><strong>Defina em vez de somar:</strong> grave o valor final.</li><li><strong>Deixe o banco recusar:</strong> uma nota fiscal por pedido, garantida por <code>UNIQUE (pedido_id)</code>.</li><li><strong>Mude só a partir do estado certo:</strong> <code>UPDATE … SET status = 'PAGO' WHERE id = 42 AND status = 'PENDENTE'</code>. Na segunda vez, nenhuma linha muda.</li><li><strong>Deixe o cliente escolher o id:</strong> <code>PUT /pedidos/{uuid}</code> cria na primeira vez e não duplica nas seguintes.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="chave">
+<div class="head"><h2>A chave de idempotência</h2><p>Quando a operação cria algo ou mexe com dinheiro, o cliente manda uma chave no cabeçalho <code>Idempotency-Key</code>. A API guarda a chave junto com a resposta.</p></div>
+<div class="lab"><h3>Teste: quatro chegadas com a mesma chave</h3>
+<div class="ctl"><button data-k="0" aria-pressed="true">Primeira vez</button><button data-k="1" aria-pressed="false">Repetição</button><button data-k="2" aria-pressed="false">A primeira ainda roda</button><button data-k="3" aria-pressed="false">Mesma chave, outro valor</button></div>
+<div class="rq"><div><h4>Chega à API</h4><pre id="kq"></pre></div><div><h4>A API responde</h4><pre id="kr"></pre></div></div>
+<div aria-live="polite"><p class="big" id="kb"></p><p id="kt" style="min-height:3.2em"></p></div></div>
+<p>O cabeçalho é muito usado, mas ainda não é uma norma. O <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/">rascunho do IETF</a> foi retomado em outubro de 2026 e define os códigos 400 (faltou a chave), 409 e 422 deste teste. Cada API pode fazer diferente: leia a documentação dela.</p>
+<ol class="steps sub"><li><b>Uma chave por intenção</b>Gere quando a pessoa toca em Pagar, não a cada tentativa. Se a chave muda, a proteção some.</li><li><b>Separada por cliente</b>Guarde junto quem enviou. Assim, ninguém recebe a resposta de outra pessoa.</li><li><b>Com o conteúdo conferido</b>Guarde um hash do corpo. Chave igual com valor diferente é defeito no cliente.</li><li><b>Com prazo</b>24 horas é um prazo comum. Precisa ser maior que o tempo em que alguém ainda tentaria de novo.</li></ol>
+</section>
+
+<section class="band zone" id="juntas">
+<div class="head"><h2>O detalhe que quebra: duas chamadas juntas</h2><p>Um clique duplo, ou uma tentativa nova enquanto a antiga ainda roda. As duas perguntam “já vi esta chave?” no mesmo instante.</p></div>
+<div class="lab"><h3>Teste: a ordem das coisas</h3>
+<div class="ctl"><button data-r="0" aria-pressed="true">Consultar e depois gravar</button><button data-r="1" aria-pressed="false">Gravar primeiro</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="rc"></div><div aria-live="polite"><p class="big" id="rr"></p><p id="rt"></p></div></div></div>
+<div class="duo sub">
+<div><h3>Tudo na mesma transação</h3><p>A chave e a cobrança precisam ser gravadas juntas. Se forem separadas e o serviço cair no meio, sobra uma chave sem cobrança ou uma cobrança sem chave. Veja <a href="/transacoes">transações</a>.</p></div>
+<div><h3>E se a cobrança for em outro serviço?</h3><p>A sua transação não alcança o banco externo. Passe adiante <strong>a mesma chave</strong>, ou uma derivada dela, para que ele também reconheça a repetição. Vale para cada passo de uma <a href="/sagas">saga</a>.</p></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java com PostgreSQL</h2><p>A chave primária faz o trabalho pesado. Não é preciso trava à parte.</p></div>
+<div class="two">
+<div><h3>1. A tabela</h3>
+<pre>CREATE TABLE chave_idempotente (
+  cliente_id uuid,
+  chave      text,
+  hash_corpo text NOT NULL,
+  resposta   jsonb,
+  criada_em  timestamptz
+             DEFAULT now(),
+  PRIMARY KEY (cliente_id, chave)
+);</pre>
+<h3 style="margin-top:28px">2. Reservar a chave</h3><p>Se a linha já existe, nada é inserido e o resultado é 0. Se outra chamada está gravando a mesma chave, o PostgreSQL espera ela terminar.</p>
+<pre>boolean reservar(UUID cliente,
+    String chave, String hash) {
+  return jdbc.sql("""
+      INSERT INTO chave_idempotente
+        (cliente_id, chave, hash_corpo)
+      VALUES (?, ?, ?)
+      ON CONFLICT DO NOTHING""")
+    .params(cliente, chave, hash)
+    .update() == 1;
+}</pre></div>
+<div><h3>3. Cobrar uma vez só</h3><p>Se a cobrança falhar, a transação desfaz também a chave, e a próxima tentativa começa do zero.</p>
+<pre>@Transactional
+Recibo pagar(UUID cliente,
+    String chave, Pagamento pag) {
+  var hash = pag.hash();
+
+  boolean nova = chaves.reservar(
+    cliente, chave, hash);
+  if (!nova)
+    // lança 422 se o hash for outro
+    return chaves.resposta(
+      cliente, chave, hash);
+
+  var recibo =
+    cobrancas.registrar(cliente, pag);
+  chaves.concluir(cliente, chave, recibo);
+  return recibo;
+}</pre>
+<h3 style="margin-top:28px">4. Quem chama</h3><p>A chave nasce fora do <a href="/resiliencia#retry">retry</a>. Dentro dele, cada tentativa teria uma chave nova.</p>
+<pre>var chave = UUID.randomUUID().toString();
+
+return retry.execute(() -> cliente.post()
+  .uri("/pagamentos")
+  .header("Idempotency-Key", chave)
+  .body(pagamento)
+  .retrieve()
+  .body(Recibo.class));</pre>
+<p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>Onde a repetição machuca</h2><p>Não é preciso proteger tudo com chave. Pergunte: se isto rodar duas vezes, alguém percebe?</p></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>Há dinheiro: pagamento, estorno, transferência.</li><li>Algo é criado ou enviado: pedido, e-mail, SMS.</li><li>Você consome <a href="/mensageria#garantias">mensagens</a> ou recebe webhooks: os dois podem chegar repetidos.</li></ul></div>
+<div><h3>Evite quando</h3><ul class="plain"><li>A operação só lê dados.</li><li>Um <code>UNIQUE</code> ou um <code>PUT</code> já resolve.</li><li>Repetir é desejado: dois cafés iguais são dois pedidos, com duas chaves.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada parte</h2><p>Aqui o banco que você já tem costuma bastar.</p></div>
+<div class="two tech">
+<div><h3>Onde guardar a chave</h3>
+<h4>No banco, junto com os dados</h4><ul><li><strong>PostgreSQL:</strong> <code>INSERT … ON CONFLICT</code></li><li><strong>MySQL:</strong> <code>INSERT IGNORE</code> ou <code>ON DUPLICATE KEY</code></li><li><strong>DynamoDB:</strong> gravação com <code>attribute_not_exists</code></li></ul>
+<h4>Em memória, com prazo</h4><ul><li><strong>Redis:</strong> <code>SET chave valor NX EX 86400</code>. Rápido, mas fora da transação do banco</li></ul></div>
+<div><h3>Quem já traz pronto</h3>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Integration (Idempotent Receiver), Apache Camel (Idempotent Consumer)</li><li><strong>AWS Lambda:</strong> Powertools (Java, Python, TypeScript, .NET)</li><li><strong>Processos longos:</strong> Temporal, com um id por execução</li></ul>
+<h4>APIs que aceitam uma chave</h4><ul><li>Stripe, Adyen, PayPal, Mercado Pago</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Listar o que não pode repetir</li><li>UNIQUE onde der</li><li>Chave no pagamento</li><li>Chave e dado na mesma transação</li><li>Testar com duas chamadas juntas</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">Pausar</button></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/rate-limiting"><span>Próximo tema</span><b>Rate limiting: quanto cada um pode pedir</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const M='R$ ',ST={key:false,lose:true};let ch=[],busy=false;
+const say=t=>$('st').textContent=t;
+const base=(x='')=>{$('sim').innerHTML='<path class="e" d="M116 24H264M264 50H116"/><g id="fx"></g>'+node([8,14,108,'App',''])+node([264,14,108,'API',''])+x};
+const led=()=>{const r=[0,1,2].map(i=>ch.length>3&&i===0?`<div><span>Anteriores (${ch.length-2})</span><span>${M}${(ch.length-2)*50}</span></div>`:(c=>c?`<div class="${c.d?'x':''}"><span>${c.t}</span><span>${M}50</span></div>`:i===0?'<div><span style="color:#5b5850">Nenhuma cobrança ainda</span></div>':'<div></div>')(ch[ch.length>3?ch.length-3+i:i])).join('');
+$('led').innerHTML=r+`<div class="tt"><span>Total no cartão</span><span>${M}${ch.length*50}</span></div>`};
+let pn=0;
+const pay=()=>{if(busy)return;busy=true;RUN++;const run=RUN,key=ST.key?Math.random().toString(16).slice(2,6):'',lose=ST.lose;let done=false;pn++;const n=pn;
+const at=(f,ms)=>setTimeout(()=>run===RUN&&f(),ms);
+const go=k=>{base();say(k===1?(key?`Enviando com a chave ${key}…`:'Enviando o pagamento…'):(key?`Sem resposta. O app tenta de novo, com a mesma chave ${key}.`:'Sem resposta. O app tenta de novo.'));
+travel('fx','M116 24H264',1100,()=>{const rep=key&&done;if(!rep){ch.push({t:`Pagamento ${n}${k>1?' (repetido)':''}`,d:k>1});led()}
+say(rep?'A API reconhece a chave: não cobra e devolve a resposta guardada.':'A API cobrou e está respondendo.');done=true;
+at(()=>{if(lose&&k===1)travel('fx','M264 50H190',650,()=>{base('<path d="M183 43L197 57M197 43L183 57" style="stroke:var(--hot);stroke-width:4"/>');say('A resposta se perdeu. O app não tem como saber se cobrou.');at(()=>go(2),2200)},'r');
+else travel('fx','M264 50H116',1100,()=>{busy=false;say(k===1?'Tudo certo: uma tentativa, uma cobrança.':rep?'Duas tentativas, uma cobrança. A pessoa nem percebeu a falha.':'Duas tentativas, duas cobranças. A pessoa pagou em dobro.')},'r')},900)})};go(1)};
+const zero=()=>{RUN++;busy=false;ch=[];pn=0;base();led();say('Toque em Pagar. A primeira resposta vai se perder na rede.')};
+$('pay').onclick=pay;$('again').onclick=zero;
+const tg=(id,k)=>$(id).onclick=()=>{ST[k]=!ST[k];$(id).setAttribute('aria-pressed',ST[k]);if(!busy)say(k==='key'?(ST.key?'Agora cada pagamento leva uma chave, igual em todas as tentativas.':'Sem chave, a API trata cada tentativa como um pagamento novo.'):(ST.lose?'A primeira resposta vai se perder na rede.':'A rede está boa: a resposta vai chegar.'))};
+tg('key','key');tg('lose','lose');zero();
+
+const X=(x,y)=>`<path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x+7} ${y-7}L${x-7} ${y+7}" stroke="var(--hot)" stroke-width="3.5"/>`;
+draw('f1',{nodes:[0,1,2].flatMap(i=>[[8,8+i*72,86,'App',''],[286,8+i*72,86,'API','',i===1?'hot':'']]),flows:[['M94 28H176','w',1,1.6],['M94 100H286','w',1,2],['M286 172H204','r',1,1.6]],queue:X(190,28)+X(190,172)+'<path class="e" d="M94 162H286"/>',labels:[[190,56,'perdeu na ida','middle'],[190,128,'caiu no meio','middle'],[190,206,'perdeu na volta','middle']]});
+draw('f2',{nodes:[[8,8,96,'1ª vez','7f3a'],[8,80,96,'2ª vez','7f3a'],[8,152,96,'3ª vez','7f3a'],[158,80,84,'API','','on'],[288,80,84,'1 cobrança','','on']],flows:[['M104 34L158 92','r',1,1.5],['M104 106L158 100','r',1,1.2],['M104 178L158 108','r',1,1.7],['M242 100H288','r',0,1]]});
+
+const OP=[['UPDATE pedido SET status = \'PAGO\'',n=>n?'Pago':'Pendente',1],['UPDATE conta SET saldo = saldo - 50',n=>'Saldo: R$ '+(500-50*n),0],['DELETE FROM item WHERE id = 3',n=>n?'Itens: 1, 2':'Itens: 1, 2, 3',1],['INSERT INTO pedido …',n=>n+(n===1?' pedido':' pedidos'),0]];
+let oi=0,on=0;
+const op=()=>{const [c,f,ok]=OP[oi];$('oc').textContent=c;$('os').textContent=f(on);$('ot').textContent=on===0?'Ainda não executada.':on===1?'Executada 1 vez. Agora execute de novo.':ok?`Executada ${on} vezes, e o resultado é o mesmo: é idempotente.`:`Executada ${on} vezes, e cada uma mudou o resultado: não é idempotente.`};
+$('run').onclick=()=>{if(oi!==1||on<10)on++;op()};press('[data-o]',b=>{oi=+b.dataset.o;on=0;op()});op();
+
+const req=v=>`POST /pagamentos\nIdempotency-Key: "7f3a-91c2"\n\n{ "valor": ${v} }`;
+const KC=[[50,'201 Created\n\n{ "recibo": "R-1001",\n  "valor": 50 }','Cobra e guarda','A chave é nova. A API cobra, grava a chave com a resposta e responde.'],
+[50,'201 Created\n\n{ "recibo": "R-1001",\n  "valor": 50 }','Repete a resposta','Mesma chave, mesmo conteúdo: volta o recibo R-1001, sem nova cobrança. O cliente nem precisa saber que foi repetição.'],
+[50,'409 Conflict\n\n{ "title": "A request is\n  outstanding for this\n  Idempotency-Key" }','Ainda não terminou','Não há resposta para devolver. O cliente espera um pouco e tenta com a mesma chave. Outra opção é a API segurar a chamada até a primeira acabar.'],
+[80,'422 Unprocessable Content\n\n{ "title": "Idempotency-Key\n  is already used" }','Recusa','A chave já pertence a um pagamento de 50. Devolver aquele recibo seria enganoso, e cobrar 80 seria arriscado.']];
+const kc=i=>{const [v,r,b,t]=KC[i];$('kq').textContent=req(v);$('kr').textContent=r;$('kb').textContent=b;$('kt').textContent=t};press('[data-k]',b=>kc(+b.dataset.k));kc(0);
+
+const RC=[[[[0,'Já vi a chave? Não'],[1,'Já vi a chave? Não'],[0,'Cobra e grava a chave'],[1,'Cobra também','bad']],'Duas cobranças','Entre a pergunta e a gravação sobra um instante, e a outra chamada passa por ele. No teste manual isso quase nunca aparece. Em produção, aparece.'],
+[[[0,'Grava a chave'],[1,'Tenta gravar: espera','wait'],[0,'Cobra e conclui'],[1,'Já existe: devolve o recibo']],'Uma cobrança','Gravar já é a pergunta. O banco aceita uma linha por chave, e só uma chamada vence.']];
+const rc=i=>{const [s,r,t]=RC[i];$('rc').innerHTML='<b>Chamada A</b><b>Chamada B</b>'+s.map(([w,x,c=''])=>{const d=`<div class="${c}">${x}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');$('rr').textContent=r;$('rt').textContent=t};press('[data-r]',b=>rc(+b.dataset.r));rc(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

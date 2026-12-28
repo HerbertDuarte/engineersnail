@@ -175,7 +175,7 @@ pre{overflow-x:auto}
 <div class="two" style="margin-top:12px"><div class="tl" id="iso"></div><div aria-live="polite"><p class="big" id="isr"></p><p id="ist"></p></div></div></div>
 <div class="two sub">
 <div><h3>How to live with it</h3><ul class="plain"><li><strong>Use clear states:</strong> “pending”, “confirmed”, “cancelled”. Readers know what may still change.</li><li><strong>Reserve before subtracting:</strong> a reservation has a deadline and returns on its own if the purchase doesn't finish.</li><li><strong>Check again:</strong> before an important step, reread the data it relies on.</li></ul></div>
-<div><h3>And what if the compensation fails?</h3><ul class="plain"><li><strong>Retry until it works.</strong> That is why a compensation must be <em>idempotent</em>: refunding twice can't return double.</li><li><strong>Save the progress.</strong> If the application crashes, it has to know which step it was on.</li><li><strong>Have a human plan.</strong> After many attempts, alert someone.</li></ul></div>
+<div><h3>And what if the compensation fails?</h3><ul class="plain"><li><strong>Retry until it works.</strong> That is why a compensation must be <a href="/en/idempotency">idempotent</a>: refunding twice can't return double.</li><li><strong>Save the progress.</strong> If the application crashes, it has to know which step it was on.</li><li><strong>Have a human plan.</strong> After many attempts, alert someone.</li></ul></div>
 </div>
 </section>
 
