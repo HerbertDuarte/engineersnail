@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retry, timeout e circuit breaker | engineersnail</title>
+<meta name="description" content="Resiliência explicada com desenhos animados: timeout, retry com backoff e jitter, circuit breaker, bulkhead e exemplos em Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/resiliencia">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/resilience">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/resilience" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.th{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:6px 0 12px}.th i{height:30px;border-radius:4px;background:#e4dccb;position:relative;overflow:hidden}.th i u{position:absolute;inset:0 auto 0 0;background:var(--blue)}.th i.h u{background:var(--hot)}
+.sm{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin:0}.sm b{font-weight:600}
+.cb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px}.cb span{border:1px solid #a39c8a;border-radius:6px;padding:8px 4px;text-align:center;font-size:14px;font-weight:600;color:#5b5850}.cb .on{background:#191917;color:#faf9f5;border-color:#191917}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.hist{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:2px solid var(--soft);margin:20px 0 6px}.hist i{flex:1;background:var(--blue);border-radius:3px 3px 0 0;min-height:0;transition:height .35s}.hist .h{background:var(--hot)}
+.ax{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Retry, timeout e circuit breaker: conter a falha antes que se espalhe</h1>
+<p>Todo serviço que você chama vai falhar um dia. O perigo não é o erro rápido. É a chamada que nunca responde e vai prendendo a sua aplicação, até ninguém mais conseguir usar nada.</p>
+<p>Derrube o serviço de pagamentos e veja a loja cair junto. Depois ligue as proteções.</p>
+<nav aria-label="Seções"><a href="#cascata">Falha em cascata</a><a href="#timeout">Timeout</a><a href="#retry">Retry</a><a href="#circuito">Circuit breaker</a><a href="#outras">Outras defesas</a><a href="#codigo">Em Java</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Quando dá errado, eu me fecho no casco e tento de novo depois.</p></div>
+</div>
+<div>
+<div class="sim"><p class="sm"><b>Loja: 10 threads</b><span id="use"></span></p><div class="th" id="th" aria-hidden="true"></div>
+<p class="sm"><b>Circuito</b><span id="cbt"></span></p><div class="cb" id="cb" aria-hidden="true"><span>Fechado</span><span>Aberto</span><span>Meio-aberto</span></div>
+<div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="down" aria-pressed="false">Derrubar pagamentos</button><button id="to" aria-pressed="false">Timeout de 1,5 s</button><button id="br" aria-pressed="false">Circuit breaker</button></div>
+<div class="ctl"><button id="again">Recomeçar</button><button id="pause" aria-pressed="false">Pausar</button></div>
+</div>
+</div></header>
+
+<section class="band" id="cascata">
+<div class="head"><h2>Um serviço lento derruba quem depende dele</h2><p>Cada chamada em andamento ocupa uma thread, uma conexão e memória. Se as chamadas não terminam, esses recursos acabam, até para as telas que nem usam o serviço com defeito.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: a falha sobe</h3><p>Pagamentos trava. Pedidos fica esperando e trava. A Loja espera Pedidos e trava. Um defeito virou três.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Loja, pedidos e pagamentos em sequência, todos travados."></svg></div>
+<div class="fig"><h3>A solução: uma barreira no meio</h3><p>Pedidos desiste cedo e responde com um plano B: “recebemos o pedido, vamos cobrar em instantes”. A Loja continua de pé.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="O circuit breaker isola pagamentos, e loja e pedidos continuam funcionando."></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="timeout">
+<div class="head"><h2>Timeout: nunca espere para sempre</h2><p>É a primeira proteção, porque as outras dependem dela. Muitas bibliotecas vêm sem limite, ou com um limite longo demais: confira o padrão da sua.</p></div>
+<div class="duo">
+<div><h3>Dois limites diferentes</h3><ul class="plain"><li><strong>Conexão:</strong> quanto esperar para conseguir falar com o servidor. Costuma ser curto, abaixo de 1 segundo na mesma rede.</li><li><strong>Resposta:</strong> quanto esperar depois de conectar. Depende do que a operação faz.</li></ul></div>
+<div><h3>Como escolher o valor</h3><ul class="plain"><li>Meça. Se 99% das respostas chegam em 400 ms (o <em>p99</em>), um limite de 1 segundo é um bom começo.</li><li>Some a cadeia. Quem chama precisa esperar um pouco mais do que quem é chamado.</li><li>Pense em quem espera. Uma tela não deveria levar 30 segundos para dizer que falhou.</li></ul></div>
+</div>
+<p><strong>Atenção:</strong> um timeout não diz se a operação aconteceu. A cobrança pode ter sido feita e só a resposta se perdeu. Por isso o próximo passo exige cuidado.</p>
+</section>
+
+<section class="band" id="retry">
+<div class="head"><h2>Retry: tente de novo, mas não todos juntos</h2><p>Muitas falhas somem sozinhas em instantes. Tentar de novo resolve essas. O risco é todos os clientes insistirem ao mesmo tempo e derrubarem o serviço que estava voltando.</p></div>
+<div class="lab"><h3>Teste: 100 clientes falharam no mesmo instante</h3><p>Cada um tenta mais 3 vezes. Veja quando essas chamadas chegam ao serviço.</p>
+<div class="ctl"><button data-r="0" aria-pressed="true">Espera fixa</button><button data-r="1" aria-pressed="false">Espera que dobra</button><button data-r="2" aria-pressed="false">Dobra, com sorteio</button></div>
+<div class="hist" id="hist" role="img" aria-label="Chamadas recebidas pelo serviço ao longo de 7 segundos"></div><div class="ax"><span>0 s</span><span>tempo</span><span>7 s</span></div>
+<div aria-live="polite"><p class="big" id="pk"></p><p id="pkt"></p></div></div>
+<div class="two sub">
+<div><h3>Vale tentar de novo</h3><ul class="plain"><li>Conexão recusada ou interrompida.</li><li><code>503</code> (indisponível) e <code>429</code> (muitas chamadas), respeitando o cabeçalho <code>Retry-After</code>.</li><li>Timeout, desde que repetir seja seguro.</li></ul></div>
+<div><h3>Não adianta insistir</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: o pedido está errado e vai continuar errado.</li><li>Regra de negócio, como cartão recusado.</li><li>Operações que não podem se repetir. Envie um <strong>id único</strong> da operação, para o outro lado reconhecer a repetição.</li></ul></div>
+</div>
+<div class="sub"><h3>O efeito que surpreende: tentativas se multiplicam</h3><p>Se três serviços em cadeia fazem 4 tentativas cada, uma única compra pode virar 64 chamadas ao último deles. Escolha <strong>um só lugar</strong> da cadeia para tentar de novo.</p>
+<ol class="steps"><li><b>4</b>tentativas da Loja a Pedidos</li><li><b>4 × 4 = 16</b>de Pedidos a Pagamentos</li><li class="bad"><b>4 × 4 × 4 = 64</b>de Pagamentos ao banco externo</li></ol></div>
+</section>
+
+<section class="band zone" id="circuito">
+<div class="head"><h2>Circuit breaker: pare de bater em porta fechada</h2><p>Funciona como o disjuntor de casa. Depois de falhas demais, ele abre e recusa as chamadas na hora, sem nem tentar. Você ganha uma resposta rápida, e o outro serviço ganha fôlego para voltar.</p></div>
+<div class="lab"><div class="ctl"><button data-c="0" aria-pressed="true">Fechado</button><button data-c="1" aria-pressed="false">Aberto</button><button data-c="2" aria-pressed="false">Meio-aberto</button></div>
+<div class="lv"><svg id="lv" viewBox="0 70 380 160" role="img" aria-label="Desenho do estado escolhido"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><dl><dt>Muda quando</dt><dd id="lg"></dd></dl></div></div></div>
+<div class="sub"><h3>E o que responder com o circuito aberto?</h3><p>Esse plano B se chama <em>fallback</em>. Ele precisa ser honesto: não finja que deu certo.</p>
+<ul class="plain"><li><strong>Deixar para depois:</strong> guardar o pedido numa <a href="/mensageria">fila</a> e cobrar quando o serviço voltar.</li><li><strong>Mostrar o último valor conhecido:</strong> um frete em <a href="/banco#cache">cache</a>, com aviso de que é estimado.</li><li><strong>Esconder o que falhou:</strong> a página abre sem as recomendações.</li></ul></div>
+</section>
+
+<section class="band" id="outras">
+<div class="head"><h2>Outras defesas que se somam</h2></div>
+<ol class="steps"><li><b>Bulkhead</b>Separa os recursos por destino, como os compartimentos de um navio. Pagamentos usa no máximo 5 threads, e as outras seguem livres.</li><li><b>Rate limiting</b>Limita quantas chamadas cada cliente pode fazer. Protege você de quem chama demais.</li><li><b>Load shedding</b>Sob carga demais, recusa logo uma parte das chamadas para atender bem o resto.</li></ol>
+<div class="sub"><h3>A ordem importa</h3><p>O retry costuma ficar por fora do circuit breaker, e o timeout por dentro de tudo. Assim, cada tentativa tem o seu limite de tempo, conta como sucesso ou falha no circuito e, se ele abrir, as próximas param na hora.</p><svg id="f3" viewBox="0 0 380 190" style="max-width:460px" role="img" aria-label="Camadas de fora para dentro: retry, circuit breaker, timeout e a chamada."></svg></div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>Na prática, em Java com Spring</h2></div>
+<div class="two">
+<div><h3>1. Timeout no cliente HTTP</h3>
+<pre>var http = HttpClient.newBuilder()
+  .connectTimeout(Duration.ofMillis(500))
+  .build();
+
+var fabrica =
+  new JdkClientHttpRequestFactory(http);
+fabrica.setReadTimeout(Duration.ofSeconds(2));
+
+var cliente = RestClient.builder()
+  .requestFactory(fabrica)
+  .baseUrl("http://pagamentos")
+  .build();</pre></div>
+<div><h3>2. Retry</h3><p>Desde o Spring Framework 7, <a href="https://docs.spring.io/spring-framework/reference/core/resilience.html">vem pronto no próprio Spring</a>. Ative com <code>@EnableResilientMethods</code>.</p>
+<pre>@Retryable(
+  includes = ServicoIndisponivel.class,
+  maxRetries = 3,
+  delay = 200,     // em ms
+  multiplier = 2,  // 200, 400, 800
+  jitter = 100)    // sorteio
+Frete calcular(Endereco destino) {
+  return cliente.calcular(destino);
+}</pre></div>
+</div>
+<div class="two sub">
+<div><h3>3. Circuit breaker</h3><p>Este continua fora do núcleo do Spring. A escolha mais comum é o Resilience4j.</p>
+<pre>@CircuitBreaker(
+  name = "pagamentos",
+  fallbackMethod = "cobrarDepois")
+Recibo cobrar(Pedido pedido) {
+  return cliente.cobrar(pedido);
+}
+
+Recibo cobrarDepois(Pedido pedido,
+                    Throwable erro) {
+  fila.enviar(pedido);
+  return Recibo.pendente(pedido);
+}</pre></div>
+<div><h3>A configuração</h3><p>Abre quando metade das últimas 20 chamadas falha e espera 30 segundos para testar de novo.</p>
+<pre>resilience4j:
+  circuitbreaker:
+    instances:
+      pagamentos:
+        slidingWindowSize: 20
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3</pre>
+<p class="note">Os exemplos são resumidos. Os valores são um ponto de partida: ajuste com as medidas do seu sistema.</p></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada lugar</h2><p>Dá para proteger no código ou na rede. No código, você consegue dar um plano B. Na rede, vale para todos os serviços de uma vez.</p></div>
+<div class="two tech">
+<div><h3>No código</h3>
+<h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Resilience4j, Spring Framework 7 (retry e limite de concorrência), Failsafe</li><li><strong>.NET:</strong> Polly</li><li><strong>Node:</strong> cockatiel, opossum</li><li><strong>Python:</strong> Tenacity, pybreaker</li><li><strong>Go:</strong> gobreaker, failsafe-go</li></ul></div>
+<div><h3>Na rede</h3>
+<h4>Proxies e service mesh</h4><ul><li>Envoy, Istio, Linkerd</li></ul>
+<h4>Gateways, com rate limiting</h4><ul><li>Kong, NGINX, Amazon API Gateway</li></ul>
+<h4>Testar a falha de propósito</h4><ul><li>Toxiproxy, Chaos Mesh, AWS Fault Injection Service</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Timeout em toda chamada externa</li><li>Id único nas operações</li><li>Retry com espera e sorteio</li><li>Circuit breaker nas dependências críticas</li><li>Derrubar de propósito e observar</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/observabilidade"><span>Próximo tema</span><b>Observabilidade, traces e OpenTelemetry</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const HANG=20000,OKT=700,LIM=1500,OPEN=4000;
+const N={};const init=()=>Object.assign(N,{t:0,next:0,th:[],ok:0,bad:0,fast:0,cb:0,fails:0,since:0,probe:false});init();
+const O={down:false,to:false,br:false};
+const fail=()=>{N.bad++;N.fails++;if(O.br&&(N.cb===2||N.fails>=3)){N.cb=1;N.since=N.t;N.probe=false}};
+const arrive=()=>{if(O.br&&N.cb===1&&N.t-N.since>=OPEN){N.cb=2;N.probe=false}
+if(O.br&&(N.cb===1||N.cb===2&&N.probe)){N.fast++;return}
+const i=[...Array(10).keys()].find(i=>!N.th[i]);if(i===undefined){N.bad++;return}
+if(N.cb===2)N.probe=true;N.th[i]={t:0,d:O.down}};
+const tickN=()=>{N.t+=100;if(N.t>=N.next){N.next=N.t+400;arrive()}
+N.th.forEach((x,i)=>{if(!x)return;x.t+=100;
+if(!x.d&&x.t>=OKT){N.th[i]=null;N.ok++;N.fails=0;if(N.cb===2){N.cb=0;N.probe=false}}
+else if(x.d&&(O.to&&x.t>=LIM||x.t>=HANG)){N.th[i]=null;fail()}})};
+const showN=()=>{const u=N.th.filter(Boolean).length;$('use').textContent=u+' de 10 ocupadas';
+$('th').innerHTML=Array.from({length:10},(_,i)=>{const x=N.th[i];return `<i class="${x&&x.d?'h':''}"><u style="width:${x?Math.min(100,x.d?(O.to?x.t/LIM*100:100):x.t/OKT*100):0}%"></u></i>`}).join('');
+[...$('cb').children].forEach((e,i)=>e.className=O.br&&N.cb===i?'on':'');$('cbt').textContent=O.br?'':'desligado';
+$('tri').innerHTML=[[N.ok,'cobradas'],[N.bad,'falharam'],[N.fast,'plano B imediato']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');
+const m=u>=10?'A loja travou: não sobra thread para ninguém, nem para quem só quer ver produtos.':O.down?(O.br&&N.cb===1?'Circuito aberto: a loja responde na hora com o plano B e está livre.':O.br&&N.cb===2?'Uma chamada de teste para ver se pagamentos voltou.':O.to?'O timeout solta as threads. A loja segue de pé, mas cada tentativa ainda custa 1,5 s.':'Pagamentos não responde. As threads vão ficando presas…'):N.cb?'Pagamentos voltou. O circuito vai descobrir no próximo teste.':u&&N.th.some(x=>x&&x.d)?'Pagamentos voltou, mas ainda há threads presas em chamadas antigas.':'Tudo normal: cada cobrança leva menos de 1 segundo.';
+if($('st').textContent!==m)$('st').textContent=m};
+const tog=(id,k,cb)=>$(id).onclick=()=>{O[k]=!O[k];$(id).setAttribute('aria-pressed',O[k]);cb&&cb();showN()};
+tog('down','down',()=>$('down').textContent=O.down?'Religar pagamentos':'Derrubar pagamentos');
+tog('to','to');tog('br','br',()=>{N.cb=0;N.fails=0;N.probe=false});
+$('again').onclick=()=>{init();showN()};
+setInterval(()=>{if(!paused){tickN();showN()}},100);showN();
+
+draw('f1',{nodes:[[110,6,160,'Loja','travada','hot'],[110,104,160,'Pedidos','travado','hot'],[110,202,160,'Pagamentos','não responde','hot']],flows:[['M190 58V104','w',2,2.4],['M190 156V202','w',2,2.4]]});
+draw('f2',{nodes:[[110,6,160,'Loja','de pé','on'],[110,104,160,'Pedidos','responde com plano B','on'],[110,202,160,'Pagamentos','não responde','hot']],flows:[['M175 58V104','w',1,1.4],['M205 104V58','r',1,1.4]],queue:'<path d="M190 156V168M190 190V202" stroke="var(--soft)" stroke-width="2"/><path d="M190 190L210 170" stroke="var(--hot)" stroke-width="3"/>',labels:[[222,183,'circuito aberto']]});
+$('f3').innerHTML=[[4,4,372,182,'Retry'],[34,38,312,138,'Circuit breaker'],[64,72,252,94,'Timeout'],[94,106,192,48,'Chamada']].map(([x,y,w,h,t],i)=>`<g class="n ${i===3?'on':''}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><text class="t" x="190" y="${y+(i===3?29:22)}" text-anchor="middle">${t}</text></g>`).join('');
+
+const a=[20,96,140,'Pedidos'],b=c=>[230,96,140,'Pagamentos','',c];
+const LV=[
+[{nodes:[a,b('on')],flows:[['M160 108H230','w',2,1.4],['M230 126H160','r',2,1.4]],labels:[[195,176,'as chamadas passam','middle']]},'Tudo passa, e as falhas são contadas','É o estado normal. O circuito só observa quantas das últimas chamadas falharam.','A taxa de falha passa do limite: vira aberto.'],
+[{nodes:[a,b('hot')],flows:[['M80 136V196H120V136','w',1,1.6]],queue:'<path d="M160 116H182M208 116H230" stroke="var(--soft)" stroke-width="2"/><path d="M182 116L202 98" stroke="var(--hot)" stroke-width="3"/>',labels:[[100,218,'plano B na hora','middle']]},'Nada passa','As chamadas são recusadas sem tocar na rede. O outro serviço ganha tempo para voltar.','Passa o tempo de espera: vira meio-aberto.'],
+[{nodes:[a,b('')],flows:[['M160 116H230','w',1,2.2]],labels:[[195,176,'só algumas, de teste','middle']]},'Um teste antes de confiar','Poucas chamadas passam para ver se o serviço voltou. As outras ainda recebem o plano B.','Se o teste der certo, fecha. Se falhar, abre de novo.']];
+const state=i=>{const [o,t,p,g]=LV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p;$('lg').textContent=g};
+press('[data-c]',e=>state(+e.dataset.c));state(0);
+
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(11);
+const J=Array.from({length:300},rnd);
+const hist=m=>{const B=Array(35).fill(0);for(let c=0;c<100;c++){let t=0;for(let k=0;k<3;k++){t+=m===0?1:m===1?2**k:2**k*J[c*3+k];B[Math.min(34,Math.floor(t/7*35-1e-9))]++}}
+const mx=Math.max(...B);$('hist').innerHTML=B.map(v=>`<i class="${v>=100?'h':''}" style="height:${v}%"></i>`).join('');
+$('pk').textContent=`Pico de ${mx} chamadas juntas`;$('pkt').textContent=['A cada segundo, os 100 voltam juntos. O serviço nem respira.','O <em>backoff</em> dá mais tempo entre as ondas, mas elas continuam do mesmo tamanho.','O sorteio, chamado de jitter, espalha as chamadas. O serviço recebe um fluxo que consegue atender.'][m].replace(/<.?em>/g,'')};
+press('[data-r]',e=>hist(+e.dataset.r));hist(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>
