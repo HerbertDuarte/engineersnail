@@ -3,7 +3,10 @@
 <style>
 .parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
 .parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
-.parts i .hotk{background:var(--hot)}
+#key i span{background:var(--bg);color:var(--ink)}#key i .hotk{background:var(--blue);color:var(--bg)}
+#key div{background:var(--zone)}.lanes{margin:16px 0}.lane{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px}.lane>b{font-size:15px}
+.lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
+.lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
 </style>
 <header class="band hero"><div class="two">
 <div>
@@ -39,14 +42,24 @@
 </section>
 
 <section class="band" id="particoes">
-<div class="head"><h2>⟦No Kafka, partições dão ordem e velocidade‖In Kafka, partitions give you order and speed⟧</h2><p>⟦Um tópico é dividido em partições. Dentro de uma partição a ordem é garantida. Entre partições, não. Os consumidores de um grupo repartem as partições entre si.‖A topic is split into partitions. Order is guaranteed within a partition, but not across them. The consumers in a group share the partitions among themselves.⟧</p></div>
-<div class="two">
-<div class="lab"><h3>⟦Teste: quantos consumidores?‖Try it: how many consumers?⟧</h3><p>⟦Este tópico tem 4 partições. Mude o tamanho do grupo.‖This topic has 4 partitions. Change the size of the group.⟧</p>
-<div class="ctl" id="cg"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
-<div class="parts" id="asg" style="--bg:var(--zone)"></div><p id="asgt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="head"><h2>⟦Partições: as filas de um supermercado‖Partitions: the checkout lines of a supermarket⟧</h2><p>⟦No Kafka, um tópico é dividido em partições. Elas permitem atender várias mensagens ao mesmo tempo sem perder a ordem do que importa.‖In Kafka, a topic is split into partitions. They let you handle several messages at once without losing the order that matters.⟧</p></div>
+<ol class="steps"><li><b>⟦Tópico‖Topic⟧</b>⟦É a área dos caixas.‖The checkout area.⟧</li><li><b>⟦Partição‖Partition⟧</b>⟦É uma fila. Dentro dela, a ordem nunca muda.‖One line. Within it, the order never changes.⟧</li><li><b>⟦Consumidor‖Consumer⟧</b>⟦É um atendente.‖A cashier.⟧</li><li><b>⟦Grupo‖Group⟧</b>⟦É a equipe de atendentes, que divide as filas entre si.‖The team of cashiers, who share the lines among themselves.⟧</li></ol>
+<div class="two sub">
+<div class="lab"><h3>⟦Teste: quantos consumidores?‖Try it: how many consumers?⟧</h3><p>⟦Este tópico tem 4 partições, com 4 mensagens cada. Mude o tamanho do grupo e toque em Atender. Siga o pedido 42, em azul.‖This topic has 4 partitions, with 4 messages each. Change the size of the group and tap Serve. Follow order 42, in blue.⟧</p>
+<div class="ctl" id="cg" role="group" aria-label="⟦Consumidores no grupo‖Consumers in the group⟧"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
+<div class="lanes" id="asg"></div>
+<div class="ctl"><button id="serve">⟦Atender‖Serve⟧</button><button id="refill">⟦Encher de novo‖Refill⟧</button></div>
+<p id="asgt" aria-live="polite" style="font-weight:600;min-height:4.8em;margin-top:14px"></p></div>
+<div><h3>⟦As duas regras‖The two rules⟧</h3><ul class="plain"><li>⟦<strong>Cada partição tem um atendente só no grupo.</strong> Se dois cuidassem da mesma fila, o segundo da fila poderia terminar antes do primeiro, e a ordem se perderia.‖<strong>Each partition has only one cashier in the group.</strong> If two handled the same line, the second person in it could finish before the first, and the order would be lost.⟧</li><li>⟦<strong>Um atendente pode cuidar de várias partições.</strong> É o que acontece quando há menos consumidores que partições.‖<strong>One cashier can look after several partitions.</strong> That is what happens when there are fewer consumers than partitions.⟧</li></ul>
+<p style="margin-top:14px">⟦Por isso, o número de partições é o <strong>teto</strong> de consumidores trabalhando ao mesmo tempo em um grupo.‖That is why the number of partitions is the <strong>ceiling</strong> on consumers working at the same time in a group.⟧</p>
+<h3 style="margin-top:28px">⟦E outro serviço que quer as mesmas mensagens?‖What about another service that wants the same messages?⟧</h3><p>⟦Ele usa outro grupo. É outra equipe, que recebe todas as mensagens e lê no próprio ritmo. Estoque e e-mail não disputam mensagens entre si.‖It uses another group. That is another team, which receives every message and reads at its own pace. Inventory and email don't compete for messages.⟧</p></div>
+</div>
+<div class="two sub">
 <div class="lab"><h3>⟦Teste: a chave decide a partição‖Try it: the key decides the partition⟧</h3><p>⟦Mensagens com a mesma chave vão sempre para a mesma partição. Acompanhe o pedido 42: feito, pago e enviado.‖Messages with the same key always go to the same partition. Follow order 42: placed, paid and shipped.⟧</p>
 <div class="ctl"><button data-k="0" aria-pressed="false">⟦Sem chave‖No key⟧</button><button data-k="1" aria-pressed="true">⟦Chave = id do pedido‖Key = order id⟧</button></div>
-<div class="parts" id="key" style="--bg:var(--zone)"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="parts" id="key"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div><h3>⟦Como a chave funciona‖How the key works⟧</h3><p>⟦Quem envia define a chave. O Kafka calcula um número a partir dela, e esse número aponta a partição. Mesma chave, mesma fila.‖The sender sets the key. Kafka computes a number from it, and that number points to the partition. Same key, same line.⟧</p>
+<p>⟦<strong>Cuidado ao aumentar as partições:</strong> a conta muda. Os eventos novos do pedido 42 podem ir para outra fila, separados dos antigos. Por isso, é comum criar o tópico já com alguma folga.‖<strong>Careful when adding partitions:</strong> the result changes. New events for order 42 may go to another line, apart from the old ones. That is why topics are often created with some room to spare.⟧</p></div>
 </div>
 <p style="margin-top:28px">⟦Desde a versão 4.2, o Kafka também tem <em>share groups</em>, que <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">funcionam como uma fila comum</a>: vários consumidores leem a mesma partição, com confirmação por mensagem. Em troca, você abre mão da ordem.‖Since version 4.2, Kafka also has <em>share groups</em>, which <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">work like an ordinary queue</a>: several consumers read the same partition, with acknowledgement per message. In exchange, you give up ordering.⟧</p>
 </section>

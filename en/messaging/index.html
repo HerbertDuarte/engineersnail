@@ -124,7 +124,10 @@ pre{overflow-x:auto}
 <style>
 .parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
 .parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
-.parts i .hotk{background:var(--hot)}
+#key i span{background:var(--bg);color:var(--ink)}#key i .hotk{background:var(--blue);color:var(--bg)}
+#key div{background:var(--zone)}.lanes{margin:16px 0}.lane{display:grid;grid-template-columns:26px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:10px}.lane>b{font-size:15px}
+.lane .q{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-bottom:2px solid var(--soft);padding-bottom:7px}.lane .q span{border-radius:4px;background:var(--zone);text-align:center;font-size:12px;line-height:1.3;padding:5px 0}.lane .q b{display:block;font-size:15px}.lane .q .o{background:var(--blue);color:var(--bg)}.lane .q .d{visibility:hidden}
+.lane .c{border:2px solid var(--ink);border-radius:6px;text-align:center;font-weight:600;font-size:14px;padding:6px 0}.lanes .idle{font-size:14px;color:var(--hot);font-weight:600;min-height:1.6em;margin:0}
 </style>
 <header class="band hero"><div class="two">
 <div>
@@ -160,14 +163,24 @@ pre{overflow-x:auto}
 </section>
 
 <section class="band" id="particoes">
-<div class="head"><h2>In Kafka, partitions give you order and speed</h2><p>A topic is split into partitions. Order is guaranteed within a partition, but not across them. The consumers in a group share the partitions among themselves.</p></div>
-<div class="two">
-<div class="lab"><h3>Try it: how many consumers?</h3><p>This topic has 4 partitions. Change the size of the group.</p>
-<div class="ctl" id="cg"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
-<div class="parts" id="asg" style="--bg:var(--zone)"></div><p id="asgt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="head"><h2>Partitions: the checkout lines of a supermarket</h2><p>In Kafka, a topic is split into partitions. They let you handle several messages at once without losing the order that matters.</p></div>
+<ol class="steps"><li><b>Topic</b>The checkout area.</li><li><b>Partition</b>One line. Within it, the order never changes.</li><li><b>Consumer</b>A cashier.</li><li><b>Group</b>The team of cashiers, who share the lines among themselves.</li></ol>
+<div class="two sub">
+<div class="lab"><h3>Try it: how many consumers?</h3><p>This topic has 4 partitions, with 4 messages each. Change the size of the group and tap Serve. Follow order 42, in blue.</p>
+<div class="ctl" id="cg" role="group" aria-label="Consumers in the group"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
+<div class="lanes" id="asg"></div>
+<div class="ctl"><button id="serve">Serve</button><button id="refill">Refill</button></div>
+<p id="asgt" aria-live="polite" style="font-weight:600;min-height:4.8em;margin-top:14px"></p></div>
+<div><h3>The two rules</h3><ul class="plain"><li><strong>Each partition has only one cashier in the group.</strong> If two handled the same line, the second person in it could finish before the first, and the order would be lost.</li><li><strong>One cashier can look after several partitions.</strong> That is what happens when there are fewer consumers than partitions.</li></ul>
+<p style="margin-top:14px">That is why the number of partitions is the <strong>ceiling</strong> on consumers working at the same time in a group.</p>
+<h3 style="margin-top:28px">What about another service that wants the same messages?</h3><p>It uses another group. That is another team, which receives every message and reads at its own pace. Inventory and email don't compete for messages.</p></div>
+</div>
+<div class="two sub">
 <div class="lab"><h3>Try it: the key decides the partition</h3><p>Messages with the same key always go to the same partition. Follow order 42: placed, paid and shipped.</p>
 <div class="ctl"><button data-k="0" aria-pressed="false">No key</button><button data-k="1" aria-pressed="true">Key = order id</button></div>
-<div class="parts" id="key" style="--bg:var(--zone)"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div class="parts" id="key"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
+<div><h3>How the key works</h3><p>The sender sets the key. Kafka computes a number from it, and that number points to the partition. Same key, same line.</p>
+<p><strong>Careful when adding partitions:</strong> the result changes. New events for order 42 may go to another line, apart from the old ones. That is why topics are often created with some room to spare.</p></div>
 </div>
 <p style="margin-top:28px">Since version 4.2, Kafka also has <em>share groups</em>, which <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">work like an ordinary queue</a>: several consumers read the same partition, with acknowledgement per message. In exchange, you give up ordering.</p>
 </section>
@@ -295,10 +308,14 @@ const rows=(id,rs)=>$(id).innerHTML=rs.map(([t,v,c=''])=>`<div class="${c}"><b>$
 const kind=i=>{const [o,t,p,g]=LV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p;rows('got',g)};
 press('[data-q]',b=>kind(+b.dataset.q));kind(0);
 
-const group=n=>{rows('asg',Array.from({length:n},(_,c)=>{const v=[0,1,2,3].filter(p=>p%n===c).map(p=>'P'+p);return ['Consumer '+(c+1),v.length?v:['idle'],v.length?'':'idle']}));
-$('asgt').textContent={1:'One consumer handles everything. It works, but it is the slowest.',2:'Each one handles two partitions.',4:'The top speed for 4 partitions.',5:'The fifth sits idle: each partition has only one owner in the group. To go further, create more partitions.'}[n]};
-press('#cg [data-n]',b=>group(+b.dataset.n));group(2);
-const keyed=k=>{const e=['placed','paid','shipped'].map(x=>['42 '+x,'hotk']);rows('key',k?[['P0',['17 placed']],['P1',e],['P2',['8 paid']]]:[['P0',[e[2]]],['P1',['17 placed',e[0]]],['P2',['8 paid',e[1]]]]);
+const LD=[[[42,'placed'],[42,'paid'],[42,'shipped'],[50,'placed']],[[43,'placed'],[47,'placed'],[43,'paid'],[47,'paid']],[[44,'placed'],[44,'paid'],[48,'placed'],[44,'shipped']],[[45,'placed'],[49,'placed'],[45,'paid'],[49,'paid']]];
+let gn=2,gp=[0,0,0,0],gt=null,ge=0,gl=[];
+const lanes=()=>{$('asg').innerHTML=LD.map((q,p)=>`<div class="lane"><b>P${p}</b><div class="q">${q.map(([o,t],i)=>`<span class="${o===42?'o':''} ${i<gp[p]?'d':''}"><b>${o}</b>${t}</span>`).join('')}</div><span class="c">C${p%gn+1}</span></div>`).join('')+`<p class="idle">${gn>4?'C5 is idle: there is no partition left for it.':''}</p>`};
+const refill=()=>{clearInterval(gt);gt=null;gp=[0,0,0,0];lanes();$('asgt').textContent=gn===1?'C1 looks after all 4 partitions alone.':gn<4?`${gn} consumers share the 4 partitions.`:'One consumer for each partition.'};
+const serve=()=>{refill();ge=0;gl=Array(5).fill(-1);$('asgt').textContent='Serving…';gt=setInterval(()=>{if(paused)return;ge++;for(let c=0;c<gn;c++){const o=[0,1,2,3].filter(p=>p%gn===c&&gp[p]<4);if(!o.length)continue;const p=o.find(x=>x>gl[c])??o[0];gp[p]++;gl[c]=p}lanes();
+if(gp.every(x=>x===4)){clearInterval(gt);gt=null;$('asgt').textContent=`16 messages in ${ge} rounds. `+['','It works, but it is the slowest.','Half the time of a single one: each handled two partitions.','Same as 2 consumers: C1 had two partitions and held up the finish.','That is top speed for 4 partitions.','Same as 4 consumers: the fifth didn’t help. To go further, create more partitions.'][gn]}},650)};
+press('#cg [data-n]',b=>{gn=+b.dataset.n;refill()});$('refill').onclick=refill;$('serve').onclick=serve;refill();
+const keyed=k=>{const e=['placed','paid','shipped'].map(x=>['42 '+x,'hotk']);rows('key',k?[['P0',e],['P1',['17 placed']],['P2',['8 paid']]]:[['P0',[e[2]]],['P1',['17 placed',e[0]]],['P2',['8 paid',e[1]]]]);
 $('keyt').textContent=k?'Everything about order 42 stays in one partition, in the right order.':'Scattered: “shipped” may be read before “placed”.'};
 press('[data-k]',b=>keyed(+b.dataset.k));keyed(1);
 
