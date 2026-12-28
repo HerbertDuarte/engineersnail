@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/idempotencia" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/idempotencia" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .led{margin:12px 0 0;border-top:2px solid #191917;font-size:15px}.led div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d9d1bf;min-height:39px}.led .x{color:#b5401b;font-weight:600}.led .tt{font-weight:600;border:0}
 .op{background:var(--bg);border-radius:8px;padding:18px 20px;margin-top:14px;max-width:620px}.op code{font-size:16px;font-weight:600}.op .big{margin-top:10px}
@@ -169,31 +181,31 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Without a response, you can't know what happened</h2><p>Every networked system has this limit. The way out isn't avoiding repeats. It is making them harmless.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: three failures that look the same</h3><p>The request was lost, the service crashed halfway, or only the response vanished. To the app, all three are a <a href="/en/resilience#timeout">timeout</a>. Only in the first case is it certain nothing was charged.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Three calls between app and API: one is lost on the way there, one stops at the API and one is lost on the way back."></svg></div>
-<div class="fig"><h3>The solution: name the intent</h3><p>The app creates a code for <em>this</em> payment and sends it with every attempt. The API writes down the codes it has handled. When one shows up again, it returns the same response, without charging.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Three attempts with the same key reach the API, and only one charge is created."></svg></div>
+<div class="fig"><h3 id="o-problema-tres-falhas-com-a-mesma">The problem: three failures that look the same</h3><p>The request was lost, the service crashed halfway, or only the response vanished. To the app, all three are a <a href="/en/resilience#timeout">timeout</a>. Only in the first case is it certain nothing was charged.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Three calls between app and API: one is lost on the way there, one stops at the API and one is lost on the way back."></svg></div>
+<div class="fig"><h3 id="a-solucao-dar-nome-a-intencao">The solution: name the intent</h3><p>The app creates a code for <em>this</em> payment and sends it with every attempt. The API writes down the codes it has handled. When one shows up again, it returns the same response, without charging.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Three attempts with the same key reach the API, and only one charge is created."></svg></div>
 </div>
 </section>
 
 <section class="band zone" id="operacoes">
 <div class="head"><h2>Some operations are idempotent from the start</h2><p>An elevator button works like this: pressing it five times still calls one elevator. The difference is between <strong>setting a state</strong> and <strong>adding to it</strong>.</p></div>
-<div class="lab"><h3>Try it: run it more than once</h3>
+<div class="lab"><h3 id="teste-execute-mais-de-uma-vez">Try it: run it more than once</h3>
 <div class="ctl"><button data-o="0" aria-pressed="true">Mark as paid</button><button data-o="1" aria-pressed="false">Deduct from balance</button><button data-o="2" aria-pressed="false">Delete an item</button><button data-o="3" aria-pressed="false">Create an order</button></div>
 <div class="op"><code id="oc"></code><p class="big" id="os"></p><p id="ot" aria-live="polite" style="min-height:3.2em"></p><button id="run">Run</button></div></div>
 <div class="two sub">
-<div><h3>In HTTP, the verb already promises</h3><p>The <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">HTTP standard</a> says which methods can be repeated. Keeping that promise in the code is up to you.</p>
+<div><h3 id="no-http-o-verbo-ja-promete">In HTTP, the verb already promises</h3><p>The <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">HTTP standard</a> says which methods can be repeated. Keeping that promise in the code is up to you.</p>
 <table class="stack"><thead><tr><th>Method</th><th>Safe to repeat?</th></tr></thead><tbody>
 <tr><td><b>GET</b></td><td>Yes, it only reads</td></tr>
 <tr><td><b>PUT</b></td><td>Yes, it replaces with the same content</td></tr>
 <tr><td><b>DELETE</b></td><td>Yes. The second response may be 404, but the state is the same</td></tr>
 <tr><td><b>POST</b></td><td>No, it usually creates something new</td></tr>
 <tr><td><b>PATCH</b></td><td>It depends: “price = 10” yes, “price + 1” no</td></tr></tbody></table></div>
-<div><h3>Before a key, try the simplest thing</h3><ul class="plain"><li><strong>Set instead of adding:</strong> store the final value.</li><li><strong>Let the database refuse:</strong> one invoice per order, enforced by <code>UNIQUE (order_id)</code>.</li><li><strong>Change only from the right state:</strong> <code>UPDATE … SET status = 'PAID' WHERE id = 42 AND status = 'PENDING'</code>. The second time, no row changes.</li><li><strong>Let the client choose the id:</strong> <code>PUT /orders/{uuid}</code> creates the first time and doesn't duplicate afterwards.</li></ul></div>
+<div><h3 id="antes-da-chave-tente-o-mais-simples">Before a key, try the simplest thing</h3><ul class="plain"><li><strong>Set instead of adding:</strong> store the final value.</li><li><strong>Let the database refuse:</strong> one invoice per order, enforced by <code>UNIQUE (order_id)</code>.</li><li><strong>Change only from the right state:</strong> <code>UPDATE … SET status = 'PAID' WHERE id = 42 AND status = 'PENDING'</code>. The second time, no row changes.</li><li><strong>Let the client choose the id:</strong> <code>PUT /orders/{uuid}</code> creates the first time and doesn't duplicate afterwards.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="chave">
 <div class="head"><h2>The idempotency key</h2><p>When an operation creates something or moves money, the client sends a key in the <code>Idempotency-Key</code> header. The API stores the key together with the response.</p></div>
-<div class="lab"><h3>Try it: four arrivals with the same key</h3>
+<div class="lab"><h3 id="teste-quatro-chegadas-com-a-mesma-chave">Try it: four arrivals with the same key</h3>
 <div class="ctl"><button data-k="0" aria-pressed="true">First time</button><button data-k="1" aria-pressed="false">Repeat</button><button data-k="2" aria-pressed="false">First one still running</button><button data-k="3" aria-pressed="false">Same key, other amount</button></div>
 <div class="rq"><div><h4>Reaches the API</h4><pre id="kq"></pre></div><div><h4>The API answers</h4><pre id="kr"></pre></div></div>
 <div aria-live="polite"><p class="big" id="kb"></p><p id="kt" style="min-height:3.2em"></p></div></div>
@@ -203,19 +215,19 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="juntas">
 <div class="head"><h2>The detail that breaks it: two calls at once</h2><p>A double click, or a new attempt while the old one is still running. Both ask “have I seen this key?” at the same instant.</p></div>
-<div class="lab"><h3>Try it: the order of things</h3>
+<div class="lab"><h3 id="teste-a-ordem-das-coisas">Try it: the order of things</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">Check, then write</button><button data-r="1" aria-pressed="false">Write first</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="rc"></div><div aria-live="polite"><p class="big" id="rr"></p><p id="rt"></p></div></div></div>
 <div class="duo sub">
-<div><h3>Everything in the same transaction</h3><p>The key and the charge must be stored together. If they are separate and the service crashes in between, you are left with a key and no charge, or a charge and no key. See <a href="/en/transactions">transactions</a>.</p></div>
-<div><h3>What if the charge is in another service?</h3><p>Your transaction doesn't reach the external bank. Pass on <strong>the same key</strong>, or one derived from it, so it can recognize the repeat too. This applies to each step of a <a href="/en/sagas">saga</a>.</p></div>
+<div><h3 id="tudo-na-mesma-transacao">Everything in the same transaction</h3><p>The key and the charge must be stored together. If they are separate and the service crashes in between, you are left with a key and no charge, or a charge and no key. See <a href="/en/transactions">transactions</a>.</p></div>
+<div><h3 id="e-se-a-cobranca-for-em-outro">What if the charge is in another service?</h3><p>Your transaction doesn't reach the external bank. Pass on <strong>the same key</strong>, or one derived from it, so it can recognize the repeat too. This applies to each step of a <a href="/en/sagas">saga</a>.</p></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>In practice, in Java with PostgreSQL</h2><p>The primary key does the heavy lifting. No separate lock is needed.</p></div>
 <div class="two">
-<div><h3>1. The table</h3>
+<div><h3 id="1-a-tabela">1. The table</h3>
 <pre>CREATE TABLE idempotency_key (
   customer_id uuid,
   key         text,
@@ -225,7 +237,7 @@ pre{overflow-x:auto}
               DEFAULT now(),
   PRIMARY KEY (customer_id, key)
 );</pre>
-<h3 style="margin-top:28px">2. Reserve the key</h3><p>If the row already exists, nothing is inserted and the result is 0. If another call is writing the same key, PostgreSQL waits for it to finish.</p>
+<h3 id="2-reservar-a-chave" style="margin-top:28px">2. Reserve the key</h3><p>If the row already exists, nothing is inserted and the result is 0. If another call is writing the same key, PostgreSQL waits for it to finish.</p>
 <pre>boolean reserve(UUID customer,
     String key, String hash) {
   return jdbc.sql("""
@@ -236,7 +248,7 @@ pre{overflow-x:auto}
     .params(customer, key, hash)
     .update() == 1;
 }</pre></div>
-<div><h3>3. Charge only once</h3><p>If the charge fails, the transaction undoes the key as well, and the next attempt starts fresh.</p>
+<div><h3 id="3-cobrar-uma-vez-so">3. Charge only once</h3><p>If the charge fails, the transaction undoes the key as well, and the next attempt starts fresh.</p>
 <pre>@Transactional
 Receipt pay(UUID customer,
     String key, Payment payment) {
@@ -254,7 +266,7 @@ Receipt pay(UUID customer,
   keys.complete(customer, key, receipt);
   return receipt;
 }</pre>
-<h3 style="margin-top:28px">4. The caller</h3><p>The key is created outside the <a href="/en/resilience#retry">retry</a>. Inside it, each attempt would get a new key.</p>
+<h3 id="4-quem-chama" style="margin-top:28px">4. The caller</h3><p>The key is created outside the <a href="/en/resilience#retry">retry</a>. Inside it, each attempt would get a new key.</p>
 <pre>var key = UUID.randomUUID().toString();
 
 return retry.execute(() -> client.post()
@@ -270,22 +282,22 @@ return retry.execute(() -> client.post()
 <section class="band zone" id="quando">
 <div class="head"><h2>Where a repeat hurts</h2><p>You don't need a key everywhere. Ask: if this runs twice, will anyone notice?</p></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>Money is involved: payment, refund, transfer.</li><li>Something is created or sent: order, email, text message.</li><li>You consume <a href="/en/messaging#garantias">messages</a> or receive webhooks: both can arrive more than once.</li></ul></div>
-<div><h3>Avoid it when</h3><ul class="plain"><li>The operation only reads data.</li><li>A <code>UNIQUE</code> or a <code>PUT</code> already solves it.</li><li>Repeating is intended: two identical coffees are two orders, with two keys.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">It is worth it when</h3><ul class="plain"><li>Money is involved: payment, refund, transfer.</li><li>Something is created or sent: order, email, text message.</li><li>You consume <a href="/en/messaging#garantias">messages</a> or receive webhooks: both can arrive more than once.</li></ul></div>
+<div><h3 id="evite-quando">Avoid it when</h3><ul class="plain"><li>The operation only reads data.</li><li>A <code>UNIQUE</code> or a <code>PUT</code> already solves it.</li><li>Repeating is intended: two identical coffees are two orders, with two keys.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each part</h2><p>Here, the database you already have is usually enough.</p></div>
 <div class="two tech">
-<div><h3>Where to store the key</h3>
+<div><h3 id="onde-guardar-a-chave">Where to store the key</h3>
 <h4>In the database, next to the data</h4><ul><li><strong>PostgreSQL:</strong> <code>INSERT … ON CONFLICT</code></li><li><strong>MySQL:</strong> <code>INSERT IGNORE</code> or <code>ON DUPLICATE KEY</code></li><li><strong>DynamoDB:</strong> writes with <code>attribute_not_exists</code></li></ul>
 <h4>In memory, with an expiry</h4><ul><li><strong>Redis:</strong> <code>SET key value NX EX 86400</code>. Fast, but outside the database transaction</li></ul></div>
-<div><h3>What comes ready-made</h3>
+<div><h3 id="quem-ja-traz-pronto">What comes ready-made</h3>
 <h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring Integration (Idempotent Receiver), Apache Camel (Idempotent Consumer)</li><li><strong>AWS Lambda:</strong> Powertools (Java, Python, TypeScript, .NET)</li><li><strong>Long processes:</strong> Temporal, with one id per execution</li></ul>
 <h4>APIs that accept a key</h4><ul><li>Stripe, Adyen, PayPal, Mercado Pago</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>List what must not repeat</li><li>UNIQUE wherever possible</li><li>A key on payments</li><li>Key and data in one transaction</li><li>Test with two calls at once</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>List what must not repeat</li><li>UNIQUE wherever possible</li><li>A key on payments</li><li>Key and data in one transaction</li><li>Test with two calls at once</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

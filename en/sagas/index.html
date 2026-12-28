@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/sagas" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/sagas" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .sg{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
 .sg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:2px solid #cfc7b4;border-radius:6px;padding:9px 14px;background:#fffefa;font-size:15px;line-height:1.35}
@@ -170,8 +182,8 @@ pre{overflow-x:auto}
 <section class="band" id="problema">
 <div class="head"><h2>One transaction doesn't stretch across databases</h2><p>Within a single database, a <a href="/en/transactions">transaction</a> undoes everything if something fails. When each service has its own database, nobody has that power over the whole.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: locking everyone together</h3><p><em>Two-phase commit</em> tries: a coordinator asks everyone to get ready and only then confirms. Meanwhile, everyone holds locks. If the coordinator goes down, they are left waiting.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="A coordinator that is down leaves three databases locked."></svg></div>
-<div class="fig"><h3>The solution: small steps, with a way back</h3><p>Each service commits its own part right away, with a local transaction. If a step fails, the earlier ones are undone by new operations.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Three steps in sequence, with a way back."></svg></div>
+<div class="fig"><h3 id="o-problema-travar-todo-mundo-junto">The problem: locking everyone together</h3><p><em>Two-phase commit</em> tries: a coordinator asks everyone to get ready and only then confirms. Meanwhile, everyone holds locks. If the coordinator goes down, they are left waiting.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="A coordinator that is down leaves three databases locked."></svg></div>
+<div class="fig"><h3 id="a-solucao-passos-pequenos-com-volta">The solution: small steps, with a way back</h3><p>Each service commits its own part right away, with a local transaction. If a step fails, the earlier ones are undone by new operations.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Three steps in sequence, with a way back."></svg></div>
 </div>
 </section>
 
@@ -182,7 +194,7 @@ pre{overflow-x:auto}
 <tr><td><b>Reserve the stock</b></td><td>Release the reservation</td><td>One entry in and one out on record</td></tr>
 <tr><td><b>Charge the card</b></td><td>Refund the amount</td><td>Two lines on the customer's statement</td></tr>
 <tr><td><b>Send an email</b></td><td>Send another one, explaining</td><td>Two emails: you can't unsend one</td></tr></tbody></table>
-<div class="sub"><h3>The order of the steps is a decision</h3><p>Leave what is hard to undo for last. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">There are three kinds of step</a>:</p>
+<div class="sub"><h3 id="a-ordem-dos-passos-e-uma-decisao">The order of the steps is a decision</h3><p>Leave what is hard to undo for last. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">There are three kinds of step</a>:</p>
 <ol class="steps" style="--zone:var(--bg)"><li><b>Can be undone</b>They come first: create the order, reserve the stock.</li><li><b>Point of no return</b>After it, the saga only moves forward. Here, shipping the package.</li><li><b>Can be repeated</b>They come after and retry until they work: notify the customer, issue the invoice.</li></ol></div>
 </section>
 
@@ -195,19 +207,19 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="meio">
 <div class="head"><h2>The main caveat: the in-between is visible</h2><p>A saga has no isolation. Between one step and the next, other people see data that may still be undone.</p></div>
-<div class="lab"><h3>Try it: Bruno checks the stock in the middle of Ana's saga</h3>
+<div class="lab"><h3 id="teste-bruno-olha-o-estoque-no-meio">Try it: Bruno checks the stock in the middle of Ana's saga</h3>
 <div class="ctl"><button data-i="0" aria-pressed="true">Subtract directly</button><button data-i="1" aria-pressed="false">With a reservation</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="iso"></div><div aria-live="polite"><p class="big" id="isr"></p><p id="ist"></p></div></div></div>
 <div class="two sub">
-<div><h3>How to live with it</h3><ul class="plain"><li><strong>Use clear states:</strong> “pending”, “confirmed”, “cancelled”. Readers know what may still change.</li><li><strong>Reserve before subtracting:</strong> a reservation has a deadline and returns on its own if the purchase doesn't finish.</li><li><strong>Check again:</strong> before an important step, reread the data it relies on.</li></ul></div>
-<div><h3>And what if the compensation fails?</h3><ul class="plain"><li><strong>Retry until it works.</strong> That is why a compensation must be <a href="/en/idempotency">idempotent</a>: refunding twice can't return double.</li><li><strong>Save the progress.</strong> If the application crashes, it has to know which step it was on.</li><li><strong>Have a human plan.</strong> After many attempts, alert someone.</li></ul></div>
+<div><h3 id="como-conviver-com-isso">How to live with it</h3><ul class="plain"><li><strong>Use clear states:</strong> “pending”, “confirmed”, “cancelled”. Readers know what may still change.</li><li><strong>Reserve before subtracting:</strong> a reservation has a deadline and returns on its own if the purchase doesn't finish.</li><li><strong>Check again:</strong> before an important step, reread the data it relies on.</li></ul></div>
+<div><h3 id="e-se-a-compensacao-falhar">And what if the compensation fails?</h3><ul class="plain"><li><strong>Retry until it works.</strong> That is why a compensation must be <a href="/en/idempotency">idempotent</a>: refunding twice can't return double.</li><li><strong>Save the progress.</strong> If the application crashes, it has to know which step it was on.</li><li><strong>Have a human plan.</strong> After many attempts, alert someone.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>In practice, in Java</h2><p>An orchestrated saga can be written by hand or with a tool that saves the progress for you.</p></div>
 <div class="two">
-<div><h3>With Temporal</h3><p>The compensation is registered <strong>before</strong> the step, because the step may have happened even when the reply is lost. If something fails, they run in reverse order.</p>
+<div><h3 id="com-temporal">With Temporal</h3><p>The compensation is registered <strong>before</strong> the step, because the step may have happened even when the reply is lost. If something fails, they run in reverse order.</p>
 <pre>public void buy(Purchase p) {
   var saga = new Saga(
     new Saga.Options.Builder().build());
@@ -230,7 +242,7 @@ pre{overflow-x:auto}
     throw error;
   }
 }</pre></div>
-<div><h3>By hand, with messages</h3><p>The orchestrator reacts to each reply, saves the new state and sends the next command through the <a href="/en/cqrs#sincronizar">outbox</a>.</p>
+<div><h3 id="a-mao-com-mensagens">By hand, with messages</h3><p>The orchestrator reacts to each reply, saves the new state and sends the next command through the <a href="/en/cqrs#sincronizar">outbox</a>.</p>
 <pre>@Transactional
 void onReceive(Reply r) {
   var saga = sagas.findAndLock(
@@ -258,23 +270,23 @@ void onReceive(Reply r) {
 <section class="band zone" id="quando">
 <div class="head"><h2>Before a saga, ask whether the services need to be apart</h2><p>If two pieces of data always change together, maybe they should live in the same database. An ordinary transaction is far simpler.</p></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>The process crosses services owned by different teams or companies.</li><li>The steps take time: minutes, hours or days.</li><li>There is an acceptable way to undo each step.</li></ul></div>
-<div><h3>Avoid it when</h3><ul class="plain"><li>Everything fits in a single database.</li><li>Nobody may see an intermediate state, not even for a moment.</li><li>A step can't be undone and can't be moved to the end.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">It is worth it when</h3><ul class="plain"><li>The process crosses services owned by different teams or companies.</li><li>The steps take time: minutes, hours or days.</li><li>There is an acceptable way to undo each step.</li></ul></div>
+<div><h3 id="evite-quando">Avoid it when</h3><ul class="plain"><li>Everything fits in a single database.</li><li>Nobody may see an intermediate state, not even for a moment.</li><li>A step can't be undone and can't be moved to the end.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each style</h2></div>
 <div class="two tech">
-<div><h3>Orchestration</h3>
+<div><h3 id="orquestracao">Orchestration</h3>
 <h4>Durable execution, in code</h4><ul><li><a href="https://docs.temporal.io/design-patterns/saga-pattern">Temporal</a>, with SDKs for Java, Go, TypeScript, Python and .NET</li><li>Restate, DBOS</li></ul>
 <h4>Drawn workflows</h4><ul><li><strong>Camunda:</strong> processes in BPMN, which business people can read</li><li><strong>AWS Step Functions and Azure Durable Functions:</strong> managed in the cloud</li></ul></div>
-<div><h3>Choreography and frameworks</h3>
+<div><h3 id="coreografia-e-frameworks">Choreography and frameworks</h3>
 <h4>Messaging</h4><ul><li>Kafka, RabbitMQ, SQS and SNS: see the <a href="/en/messaging">messaging</a> page</li></ul>
 <h4>Frameworks with saga support</h4><ul><li><strong>Java:</strong> Axon Framework, Eventuate Tram, Apache Seata</li><li><strong>.NET:</strong> Wolverine, MassTransit, NServiceBus</li></ul>
 <h4>To see the path</h4><ul><li><a href="/en/observability#traces">Traces</a>, with the saga id on every step</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>List the steps and how to undo each one</li><li>Put what can't be undone at the end</li><li>Create the “pending” state</li><li>Make everything idempotent</li><li>Choose the style</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>List the steps and how to undo each one</li><li>Put what can't be undone at the end</li><li>Create the “pending” state</li><li>Make everything idempotent</li><li>Choose the style</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

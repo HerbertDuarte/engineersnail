@@ -69,8 +69,20 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;f
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/cqrs" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/cqrs" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 
 <style>
 .hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
@@ -162,12 +174,12 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Comandos mudam, consultas leem</h2><p>A sigla vem de <em>Command Query Responsibility Segregation</em>. A regra é simples: o código que altera dados e o código que lê dados usam modelos diferentes.</p></div>
 <div class="duo">
-<div><h3>Comando</h3><code class="cd cm">FazerPedido(produto, quantidade)</code><ul class="plain"><li>Diz uma intenção: algo que alguém quer fazer.</li><li>Passa pelas regras e pode ser recusado.</li><li>Muda dados e devolve pouco: um id, ou o motivo da recusa.</li></ul></div>
-<div><h3>Consulta</h3><code class="cd">MeusPedidos(cliente)</code><ul class="plain"><li>Faz uma pergunta e não muda nada.</li><li>Devolve os dados no formato que a tela usa.</li><li>Pode ser repetida e guardada em cache sem medo.</li></ul></div>
+<div><h3 id="comando">Comando</h3><code class="cd cm">FazerPedido(produto, quantidade)</code><ul class="plain"><li>Diz uma intenção: algo que alguém quer fazer.</li><li>Passa pelas regras e pode ser recusado.</li><li>Muda dados e devolve pouco: um id, ou o motivo da recusa.</li></ul></div>
+<div><h3 id="consulta">Consulta</h3><code class="cd">MeusPedidos(cliente)</code><ul class="plain"><li>Faz uma pergunta e não muda nada.</li><li>Devolve os dados no formato que a tela usa.</li><li>Pode ser repetida e guardada em cache sem medo.</li></ul></div>
 </div>
 <div class="two sub">
-<div class="fig"><h3>O problema: um modelo para tudo</h3><p>A mesma classe <code>Pedido</code> valida regras, monta telas e alimenta relatórios. Cada tela nova pede mais joins e campos, e mexer numa parte ameaça as outras.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Leituras e escritas passam pelo mesmo modelo antes de chegar ao banco."></svg></div>
-<div class="fig"><h3>A solução: dois modelos</h3><p>O de escrita protege as regras. O de leitura já guarda a resposta pronta, sem joins. Cada um muda e cresce sem atrapalhar o outro.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Escritas vão ao modelo de escrita, leituras vão ao modelo de leitura, e os dois são sincronizados."></svg></div>
+<div class="fig"><h3 id="o-problema-um-modelo-para-tudo">O problema: um modelo para tudo</h3><p>A mesma classe <code>Pedido</code> valida regras, monta telas e alimenta relatórios. Cada tela nova pede mais joins e campos, e mexer numa parte ameaça as outras.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Leituras e escritas passam pelo mesmo modelo antes de chegar ao banco."></svg></div>
+<div class="fig"><h3 id="a-solucao-dois-modelos">A solução: dois modelos</h3><p>O de escrita protege as regras. O de leitura já guarda a resposta pronta, sem joins. Cada um muda e cresce sem atrapalhar o outro.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Escritas vão ao modelo de escrita, leituras vão ao modelo de leitura, e os dois são sincronizados."></svg></div>
 </div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>
@@ -181,26 +193,26 @@ pre{overflow-x:auto}
 <section class="band" id="sincronizar">
 <div class="head"><h2>Com modelos separados, o desafio é sincronizar</h2><p>A escrita grava e avisa com um evento, como “pedido feito”. Um <strong>projetor</strong> recebe o evento e atualiza o modelo de leitura.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: gravar em dois lugares</h3><p>Salvar no banco e publicar a mensagem são duas operações. Se a aplicação cair entre elas, o pedido existe, mas a tela nunca o mostra.</p><svg id="f3" viewBox="0 0 380 340" role="img" aria-label="O pedido foi gravado no banco, mas a mensagem falhou no caminho."></svg></div>
-<div class="fig"><h3>A solução: a tabela outbox</h3><p>O evento é gravado numa tabela do mesmo banco, na mesma transação do pedido. Ou os dois são salvos, ou nenhum. Depois, um publicador envia o que está na tabela.</p><svg id="f4" viewBox="0 0 380 340" role="img" aria-label="Pedido e evento são gravados numa só transação, e um publicador envia o evento à mensageria."></svg></div>
+<div class="fig"><h3 id="o-problema-gravar-em-dois-lugares">O problema: gravar em dois lugares</h3><p>Salvar no banco e publicar a mensagem são duas operações. Se a aplicação cair entre elas, o pedido existe, mas a tela nunca o mostra.</p><svg id="f3" viewBox="0 0 380 340" role="img" aria-label="O pedido foi gravado no banco, mas a mensagem falhou no caminho."></svg></div>
+<div class="fig"><h3 id="a-solucao-a-tabela-outbox">A solução: a tabela outbox</h3><p>O evento é gravado numa tabela do mesmo banco, na mesma transação do pedido. Ou os dois são salvos, ou nenhum. Depois, um publicador envia o que está na tabela.</p><svg id="f4" viewBox="0 0 380 340" role="img" aria-label="Pedido e evento são gravados numa só transação, e um publicador envia o evento à mensageria."></svg></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Teste: a mensagem chegou duas vezes</h3><p>O publicador tenta de novo quando não recebe confirmação, então um evento pode chegar repetido. Veja o contador de pedidos do dia.</p>
+<div class="lab"><h3 id="teste-a-mensagem-chegou-duas-vezes">Teste: a mensagem chegou duas vezes</h3><p>O publicador tenta de novo quando não recebe confirmação, então um evento pode chegar repetido. Veja o contador de pedidos do dia.</p>
 <div class="ctl"><button data-p="0" aria-pressed="true">Sem proteção</button><button data-p="1" aria-pressed="false">Conferindo o id</button></div>
 <div class="ev" id="ev"></div><div aria-live="polite"><p class="big" id="cnt"></p><p id="cntt"></p></div></div>
-<div><h3>O cuidado principal: a tela atrasada</h3><p>A leitura fica correta depois de um instante. Isso se chama <em>consistência eventual</em>. Para o usuário não estranhar:</p><ul class="plain"><li><strong>Use a resposta do comando.</strong> Mostre “pedido recebido” com os dados que você acabou de enviar.</li><li><strong>Leia da escrita quando precisar.</strong> Logo após uma ação do próprio usuário, por exemplo.</li><li><strong>Decida sempre na escrita.</strong> A tela pode dizer que há estoque. Quem confirma é o comando.</li></ul>
-<h3 style="margin-top:28px">A vantagem escondida</h3><p>O modelo de leitura é descartável. Mudou a tela? Crie uma tabela nova, preencha com os dados da escrita e apague a antiga.</p></div>
+<div><h3 id="o-cuidado-principal-a-tela-atrasada">O cuidado principal: a tela atrasada</h3><p>A leitura fica correta depois de um instante. Isso se chama <em>consistência eventual</em>. Para o usuário não estranhar:</p><ul class="plain"><li><strong>Use a resposta do comando.</strong> Mostre “pedido recebido” com os dados que você acabou de enviar.</li><li><strong>Leia da escrita quando precisar.</strong> Logo após uma ação do próprio usuário, por exemplo.</li><li><strong>Decida sempre na escrita.</strong> A tela pode dizer que há estoque. Quem confirma é o comando.</li></ul>
+<h3 id="a-vantagem-escondida" style="margin-top:28px">A vantagem escondida</h3><p>O modelo de leitura é descartável. Mudou a tela? Crie uma tabela nova, preencha com os dados da escrita e apague a antiga.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="eventos">
 <div class="head"><h2>CQRS não é event sourcing</h2><p>Os dois aparecem juntos com frequência, mas são decisões separadas. Dá para usar CQRS com tabelas comuns.</p></div>
 <div class="duo">
-<div><h3>Guardar o estado</h3><p>O banco tem só o valor de agora. É o jeito comum, e basta para a maioria dos sistemas.</p><div class="ev"><div><span>Estoque do produto 42</span><b>7</b></div></div></div>
-<div><h3>Guardar os eventos</h3><p>No event sourcing, o banco tem tudo o que aconteceu, e o valor de agora é a soma.</p><div class="ev"><div><span>Estoque recebido</span><b>+10</b></div><div><span>Pedido feito</span><b>−2</b></div><div><span>Pedido feito</span><b>−1</b></div><div><span>Resultado</span><b>7</b></div></div></div>
+<div><h3 id="guardar-o-estado">Guardar o estado</h3><p>O banco tem só o valor de agora. É o jeito comum, e basta para a maioria dos sistemas.</p><div class="ev"><div><span>Estoque do produto 42</span><b>7</b></div></div></div>
+<div><h3 id="guardar-os-eventos">Guardar os eventos</h3><p>No event sourcing, o banco tem tudo o que aconteceu, e o valor de agora é a soma.</p><div class="ev"><div><span>Estoque recebido</span><b>+10</b></div><div><span>Pedido feito</span><b>−2</b></div><div><span>Pedido feito</span><b>−1</b></div><div><span>Resultado</span><b>7</b></div></div></div>
 </div>
 <p>O event sourcing dá histórico completo, útil em bancos e auditoria. Em troca, consultar fica difícil sem um modelo de leitura. Por isso ele costuma vir com CQRS, e não o contrário.</p>
-<div class="sub"><h3>Três ideias que se confundem</h3>
+<div class="sub"><h3 id="tres-ideias-que-se-confundem">Três ideias que se confundem</h3>
 <table class="stack"><thead><tr><th>Ideia</th><th>O que separa</th><th>Formato da leitura</th><th>Use para</th></tr></thead><tbody>
 <tr><td><b>CQRS</b></td><td>O modelo de escrita e o de leitura</td><td>Diferente, feito para a tela</td><td>Regras complexas com telas variadas</td></tr>
 <tr><td><b>Event sourcing</b></td><td>Nada: muda o que é guardado</td><td>Precisa ser montado a partir dos eventos</td><td>Histórico e auditoria</td></tr>
@@ -210,7 +222,7 @@ pre{overflow-x:auto}
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring</h2><p>Não é preciso framework de CQRS para começar. Classes separadas resolvem.</p></div>
 <div class="two">
-<div><h3>O comando</h3><p>Valida, grava e deixa o evento na outbox, tudo na mesma transação.</p>
+<div><h3 id="o-comando">O comando</h3><p>Valida, grava e deixa o evento na outbox, tudo na mesma transação.</p>
 <pre>record FazerPedido(
   UUID pedidoId, UUID clienteId,
   UUID produtoId, int quantidade) {}
@@ -230,7 +242,7 @@ class FazerPedidoHandler {
     return cmd.pedidoId();
   }
 }</pre></div>
-<div><h3>A consulta</h3><p>Vai direto à tabela de leitura, sem passar pelas entidades.</p>
+<div><h3 id="a-consulta">A consulta</h3><p>Vai direto à tabela de leitura, sem passar pelas entidades.</p>
 <pre>record PedidoResumo(
   UUID id, String produto,
   String situacao) {}
@@ -253,7 +265,7 @@ class MeusPedidosQuery {
 }</pre></div>
 </div>
 <div class="two sub">
-<div><h3>O projetor</h3><p>Só existe no nível 3 e nas tabelas de leitura atualizadas por evento.</p>
+<div><h3 id="o-projetor">O projetor</h3><p>Só existe no nível 3 e nas tabelas de leitura atualizadas por evento.</p>
 <pre>@Component
 class PedidosProjetor {
 
@@ -266,26 +278,26 @@ class PedidosProjetor {
     resumo.inserir(evento);
   }
 }</pre></div>
-<div><h3>Detalhes que importam</h3><ul class="plain"><li><strong>Id criado antes do envio:</strong> com o <code>pedidoId</code> vindo de quem chama, repetir o comando não cria dois pedidos, desde que o id seja único no banco.</li><li><strong>Mesma transação no projetor:</strong> o registro do id e a atualização da leitura precisam ser salvos juntos.</li><li><strong>Ordem:</strong> use o id do pedido como chave da mensagem no Kafka. Assim, os eventos do mesmo pedido chegam em sequência.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
+<div><h3 id="detalhes-que-importam">Detalhes que importam</h3><ul class="plain"><li><strong>Id criado antes do envio:</strong> com o <code>pedidoId</code> vindo de quem chama, repetir o comando não cria dois pedidos, desde que o id seja único no banco.</li><li><strong>Mesma transação no projetor:</strong> o registro do id e a atualização da leitura precisam ser salvos juntos.</li><li><strong>Ordem:</strong> use o id do pedido como chave da mensagem no Kafka. Assim, os eventos do mesmo pedido chegam em sequência.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="quando">
 <div class="head"><h2>A maioria dos sistemas não precisa do nível 3</h2><p>Martin Fowler, que ajudou a divulgar o padrão, <a href="https://www.martinfowler.com/bliki/CQRS.html">recomenda cautela</a>: ele serve bem a algumas partes de um sistema, raramente ao sistema inteiro.</p></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>As regras de escrita são complexas e as telas pedem formatos bem diferentes.</li><li>Há muito mais leitura do que escrita, e uma precisa crescer sem a outra.</li><li>Uma tela junta dados de vários serviços.</li><li>Várias pessoas alteram os mesmos dados ao mesmo tempo.</li></ul></div>
-<div><h3>Evite quando</h3><ul class="plain"><li>É um cadastro simples: criar, listar, editar e apagar.</li><li>A tela precisa estar sempre exata, sem nenhum atraso.</li><li>O problema é só uma query lenta. Tente antes <a href="/banco#indices">índices</a> e <a href="/banco#cache">cache</a>.</li><li>O time ainda não opera mensageria com segurança.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">Vale a pena quando</h3><ul class="plain"><li>As regras de escrita são complexas e as telas pedem formatos bem diferentes.</li><li>Há muito mais leitura do que escrita, e uma precisa crescer sem a outra.</li><li>Uma tela junta dados de vários serviços.</li><li>Várias pessoas alteram os mesmos dados ao mesmo tempo.</li></ul></div>
+<div><h3 id="evite-quando">Evite quando</h3><ul class="plain"><li>É um cadastro simples: criar, listar, editar e apagar.</li><li>A tela precisa estar sempre exata, sem nenhum atraso.</li><li>O problema é só uma query lenta. Tente antes <a href="/banco#indices">índices</a> e <a href="/banco#cache">cache</a>.</li><li>O time ainda não opera mensageria com segurança.</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Separar comandos e consultas no código</li><li>Uma tabela de leitura para a tela mais lenta</li><li>Outbox e projetor</li><li>Banco de leitura próprio</li></ol></div>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Separar comandos e consultas no código</li><li>Uma tabela de leitura para a tela mais lenta</li><li>Outbox e projetor</li><li>Banco de leitura próprio</li></ol></div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada parte</h2><p>No nível 1, nenhuma é obrigatória. Elas ajudam conforme você sobe.</p></div>
 <div class="two tech">
-<div><h3>Código e eventos</h3>
+<div><h3 id="codigo-e-eventos">Código e eventos</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> <a href="https://www.axoniq.io/framework">Axon Framework</a> (CQRS e event sourcing), Spring Modulith (eventos entre módulos)</li><li><strong>.NET:</strong> <a href="https://code-maze.com/dotnet-wolverine-library/">Wolverine, de licença MIT; MediatR, que passou a ter licença dupla em 2025</a></li><li><strong>Node:</strong> NestJS (<code>@nestjs/cqrs</code>)</li></ul>
 <h4>Banco de eventos</h4><ul><li>KurrentDB (antes chamado EventStoreDB), Axon Server, Marten (.NET sobre PostgreSQL)</li></ul></div>
-<div><h3>Sincronização e leitura</h3>
+<div><h3 id="sincronizacao-e-leitura">Sincronização e leitura</h3>
 <h4>Mensageria</h4><ul><li>Apache Kafka, RabbitMQ, Amazon SQS e SNS, Google Pub/Sub</li></ul>
 <h4>Outbox e captura de mudanças</h4><ul><li><strong><a href="https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html">Debezium</a></strong>: lê a tabela outbox pelo log do banco e publica no Kafka</li></ul>
 <h4>Modelos de leitura</h4><ul><li><strong>Mesmo banco:</strong> tabelas próprias ou <em>materialized views</em></li><li><strong>Busca e filtros:</strong> Elasticsearch, OpenSearch</li><li><strong>Acesso por chave:</strong> Redis, DynamoDB</li><li><strong>Relatórios:</strong> ClickHouse</li></ul></div>

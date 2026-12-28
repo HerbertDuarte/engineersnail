@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/rate-limiting" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/rate-limiting" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .tri{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
 .al{display:grid;gap:22px;margin:20px 0}.al h4{margin:0;font-size:17px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.al h4 span{font-weight:500;color:var(--soft);font-size:15px}.al h4 .x{color:var(--hot);font-weight:600}
@@ -171,16 +183,16 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Sem limite, quem grita mais leva tudo</h2><p>Nem sempre é um ataque. Muitas vezes é um laço sem fim no código de um parceiro, ou uma planilha que consulta a API a cada segundo.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: um ocupa o lugar de todos</h3><p>O cliente A dispara sem parar. A API gasta tudo com ele, e B e C recebem erros sem ter feito nada.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="O cliente A enche a API de chamadas, e B e C ficam sem resposta."></svg></div>
-<div class="fig"><h3>A solução: uma medida para cada um</h3><p>Cada cliente tem o seu limite. O excesso de A é recusado logo na entrada, o que custa muito pouco. B e C nem percebem.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="O limite recusa o excesso do cliente A, e os três são atendidos."></svg></div>
+<div class="fig"><h3 id="o-problema-um-ocupa-o-lugar-de">O problema: um ocupa o lugar de todos</h3><p>O cliente A dispara sem parar. A API gasta tudo com ele, e B e C recebem erros sem ter feito nada.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="O cliente A enche a API de chamadas, e B e C ficam sem resposta."></svg></div>
+<div class="fig"><h3 id="a-solucao-uma-medida-para-cada-um">A solução: uma medida para cada um</h3><p>Cada cliente tem o seu limite. O excesso de A é recusado logo na entrada, o que custa muito pouco. B e C nem percebem.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="O limite recusa o excesso do cliente A, e os três são atendidos."></svg></div>
 </div>
-<div class="sub"><h3>Quatro nomes parecidos</h3>
+<div class="sub"><h3 id="quatro-nomes-parecidos">Quatro nomes parecidos</h3>
 <ol class="steps"><li><b>Rate limiting</b>Limita o ritmo de cada cliente. Exemplo: 10 por segundo.</li><li><b>Cota</b>Limita o total em um período longo, em geral por causa do plano pago. Exemplo: 50 mil por mês.</li><li><b>Throttling</b>Em vez de recusar, atrasa: a chamada espera a vez. Muita gente usa o termo como sinônimo de rate limiting.</li><li><b>Load shedding</b>Olha para a saúde do servidor, não para o cliente. Sobrecarregado, ele recusa parte de tudo.</li></ol></div>
 </section>
 
 <section class="band zone" id="algoritmos">
 <div class="head"><h2>“10 a cada 10 segundos” tem mais de um sentido</h2><p>O que muda é como você conta. A diferença só aparece quando as chamadas vêm juntas.</p></div>
-<div class="lab"><h3>Teste: 20 chamadas, três formas de contar</h3>
+<div class="lab"><h3 id="teste-20-chamadas-tres-formas-de-contar">Teste: 20 chamadas, três formas de contar</h3>
 <div class="ctl"><button data-a="0" aria-pressed="false">Ritmo constante</button><button data-a="1" aria-pressed="true">Rajada na virada</button><button data-a="2" aria-pressed="false">Tudo de uma vez</button></div>
 <div class="al" id="al"></div>
 <p class="key"><span><i></i>aceita</span><span><i class="no"></i>recusada</span></p>
@@ -196,13 +208,13 @@ pre{overflow-x:auto}
 <section class="band" id="quem">
 <div class="head"><h2>Limite por quem, e de quanto</h2></div>
 <div class="two">
-<div><h3>Escolha a identidade certa</h3>
+<div><h3 id="escolha-a-identidade-certa">Escolha a identidade certa</h3>
 <table class="stack"><thead><tr><th>Contar por</th><th>Serve para</th></tr></thead><tbody>
 <tr><td><b>Chave de API ou app</b></td><td>Parceiros e integrações</td></tr>
 <tr><td><b>Usuário</b></td><td><span>Quem já fez login. Vem do <a href="/oauth#jwt">token</a></span></td></tr>
 <tr><td><b>Endereço IP</b></td><td>Quem ainda não se identificou. Cuidado: um escritório inteiro pode sair pelo mesmo IP</td></tr>
 <tr><td><b>Conta visada</b></td><td>Login: conte as falhas por conta, além do IP</td></tr></tbody></table></div>
-<div><h3>Escolha o número</h3><ul class="plain"><li><strong>Meça antes:</strong> veja quanto os clientes normais usam e dê folga.</li><li><strong>Comece só observando:</strong> registre quem seria recusado, sem recusar. Você descobre os enganos antes dos clientes.</li><li><strong>Cobre pelo peso:</strong> gerar um relatório pode custar 20 fichas, e uma consulta simples, 1.</li><li><strong>Tenha mais de um limite:</strong> 10 por segundo contra rajadas e 5 mil por dia contra abuso lento.</li></ul></div>
+<div><h3 id="escolha-o-numero">Escolha o número</h3><ul class="plain"><li><strong>Meça antes:</strong> veja quanto os clientes normais usam e dê folga.</li><li><strong>Comece só observando:</strong> registre quem seria recusado, sem recusar. Você descobre os enganos antes dos clientes.</li><li><strong>Cobre pelo peso:</strong> gerar um relatório pode custar 20 fichas, e uma consulta simples, 1.</li><li><strong>Tenha mais de um limite:</strong> 10 por segundo contra rajadas e 5 mil por dia contra abuso lento.</li></ul></div>
 </div>
 </section>
 
@@ -215,25 +227,25 @@ RateLimit-Policy: "default";q=100;w=60
 RateLimit: "default";a=0;w=30</pre>
 <ul class="plain"><li><code>Retry-After: 30</code>: tente de novo em 30 segundos.</li><li><code>q=100;w=60</code>: a regra é 100 a cada 60 segundos.</li><li><code>a=0;w=30</code>: restam 0 pelos próximos 30 segundos.</li></ul>
 <p class="note" style="margin-top:14px"><code>Retry-After</code> é norma. Os dois cabeçalhos <code>RateLimit</code> ainda são um <a href="https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/">rascunho do IETF</a>: este exemplo segue a revisão 12, de novembro de 2026, e a anterior usava <code>r</code> e <code>t</code>. Muitas APIs ainda enviam os antigos <code>X-RateLimit-*</code>.</p></div>
-<div><h3>Se você recebe um 429</h3><ul class="plain"><li>Respeite o <code>Retry-After</code>. Insistir antes só gasta mais limite.</li><li>Sem esse cabeçalho, use <a href="/resiliencia#retry">espera que dobra, com sorteio</a>.</li><li>Reduza na origem: guarde respostas em <a href="/banco#cache">cache</a> e junte chamadas.</li><li>Trabalho grande? Ponha numa <a href="/mensageria">fila</a> e envie no ritmo permitido.</li></ul></div>
+<div><h3 id="se-voce-recebe-um-429">Se você recebe um 429</h3><ul class="plain"><li>Respeite o <code>Retry-After</code>. Insistir antes só gasta mais limite.</li><li>Sem esse cabeçalho, use <a href="/resiliencia#retry">espera que dobra, com sorteio</a>.</li><li>Reduza na origem: guarde respostas em <a href="/banco#cache">cache</a> e junte chamadas.</li><li>Trabalho grande? Ponha numa <a href="/mensageria">fila</a> e envie no ritmo permitido.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="servidores">
 <div class="head"><h2>Com vários servidores, quem conta?</h2><p>As chamadas de um cliente se espalham entre as cópias da API. Se cada uma conta sozinha, nenhuma enxerga o total.</p></div>
-<div class="lab"><h3>Teste: limite de 100 por minuto, em 3 servidores</h3>
+<div class="lab"><h3 id="teste-limite-de-100-por-minuto-em">Teste: limite de 100 por minuto, em 3 servidores</h3>
 <div class="ctl"><button data-s="0" aria-pressed="true">Cada um conta o seu</button><button data-s="1" aria-pressed="false">Dividir por 3</button><button data-s="2" aria-pressed="false">Contador em comum</button></div>
 <div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="Desenho da opção escolhida"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
 <div class="duo sub">
-<div><h3>Contar precisa ser um passo só</h3><p>Ler o contador, somar e gravar são três passos, e duas chamadas podem ler o mesmo número. É a mesma armadilha das <a href="/idempotencia#juntas">chamadas simultâneas</a>. No Redis, use <code>INCR</code> ou um script Lua, que rodam sem interrupção.</p></div>
-<div><h3>E se o Redis cair?</h3><p>Decida antes. Na maioria das rotas, deixe passar: melhor ficar sem limite por alguns minutos do que fora do ar. No login e em operações caras, prefira recusar ou usar um limite local.</p></div>
+<div><h3 id="contar-precisa-ser-um-passo-so">Contar precisa ser um passo só</h3><p>Ler o contador, somar e gravar são três passos, e duas chamadas podem ler o mesmo número. É a mesma armadilha das <a href="/idempotencia#juntas">chamadas simultâneas</a>. No Redis, use <code>INCR</code> ou um script Lua, que rodam sem interrupção.</p></div>
+<div><h3 id="e-se-o-redis-cair">E se o Redis cair?</h3><p>Decida antes. Na maioria das rotas, deixe passar: melhor ficar sem limite por alguns minutos do que fora do ar. No login e em operações caras, prefira recusar ou usar um limite local.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring</h2></div>
 <div class="two">
-<div><h3>1. Dentro da aplicação, com Bucket4j</h3><p>Um balde por cliente: até 20 de uma vez, e 10 por segundo depois. O cache descarta quem parou de chamar.</p>
+<div><h3 id="1-dentro-da-aplicacao-com-bucket4j">1. Dentro da aplicação, com Bucket4j</h3><p>Um balde por cliente: até 20 de uma vez, e 10 por segundo depois. O cache descarta quem parou de chamar.</p>
 <pre>LoadingCache&lt;String, Bucket&gt; baldes =
   Caffeine.newBuilder()
     .expireAfterAccess(Duration.ofHours(1))
@@ -243,7 +255,7 @@ RateLimit: "default";a=0;w=30</pre>
         .refillGreedy(
           10, Duration.ofSeconds(1)))
       .build());</pre>
-<h3 style="margin-top:28px">2. O filtro</h3>
+<h3 id="2-o-filtro" style="margin-top:28px">2. O filtro</h3>
 <pre>@Override
 protected void doFilterInternal(
     HttpServletRequest req,
@@ -264,7 +276,7 @@ protected void doFilterInternal(
   res.setHeader("Retry-After",
     String.valueOf(espera.toSeconds() + 1));
 }</pre></div>
-<div><h3>3. No gateway, para todos os serviços</h3><p>O Spring Cloud Gateway traz o <a href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html">token bucket pronto</a>, com o contador no Redis.</p>
+<div><h3 id="3-no-gateway-para-todos-os-servicos">3. No gateway, para todos os serviços</h3><p>O Spring Cloud Gateway traz o <a href="https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html">token bucket pronto</a>, com o contador no Redis.</p>
 <pre>filters:
   - name: RequestRateLimiter
     args:
@@ -280,29 +292,29 @@ KeyResolver porUsuario() {
     .getPrincipal()
     .map(Principal::getName);
 }</pre>
-<h3 style="margin-top:28px">Detalhes que importam</h3><ul class="plain"><li>O filtro 1 conta em cada servidor. Com várias cópias, o Bucket4j também guarda os baldes no Redis.</li><li>Atrás de um proxy, o IP que chega é o dele. Leia <code>X-Forwarded-For</code> só se o seu proxy o escreve, porque qualquer um pode forjar esse cabeçalho.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes em volta.</p></div>
+<h3 id="detalhes-que-importam" style="margin-top:28px">Detalhes que importam</h3><ul class="plain"><li>O filtro 1 conta em cada servidor. Com várias cópias, o Bucket4j também guarda os baldes no Redis.</li><li>Atrás de um proxy, o IP que chega é o dele. Leia <code>X-Forwarded-For</code> só se o seu proxy o escreve, porque qualquer um pode forjar esse cabeçalho.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes em volta.</p></div>
 </div>
 </section>
 
 <section class="band" id="quando">
 <div class="head"><h2>Onde colocar o limite</h2><p>Quanto mais cedo a chamada é recusada, menos ela custa.</p></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>A API é pública ou usada por parceiros.</li><li>Há login, código por SMS ou busca de cadastros: são alvos de tentativa em massa.</li><li>Cada chamada custa caro, como IA ou relatórios.</li></ul></div>
-<div><h3>Não espere que ele</h3><ul class="plain"><li>Pare um ataque distribuído: com milhares de IPs, cada um fica abaixo do limite. Isso é trabalho para a CDN ou o provedor.</li><li>Compense um serviço lento: aí o caminho é <a href="/banco">escalar</a>.</li><li>Substitua o <a href="/resiliencia#circuito">circuit breaker</a>: o limite protege quem recebe, e o circuito, quem chama.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">Vale a pena quando</h3><ul class="plain"><li>A API é pública ou usada por parceiros.</li><li>Há login, código por SMS ou busca de cadastros: são alvos de tentativa em massa.</li><li>Cada chamada custa caro, como IA ou relatórios.</li></ul></div>
+<div><h3 id="nao-espere-que-ele">Não espere que ele</h3><ul class="plain"><li>Pare um ataque distribuído: com milhares de IPs, cada um fica abaixo do limite. Isso é trabalho para a CDN ou o provedor.</li><li>Compense um serviço lento: aí o caminho é <a href="/banco">escalar</a>.</li><li>Substitua o <a href="/resiliencia#circuito">circuit breaker</a>: o limite protege quem recebe, e o circuito, quem chama.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada lugar</h2></div>
 <div class="two tech">
-<div><h3>Na entrada</h3>
+<div><h3 id="na-entrada">Na entrada</h3>
 <h4>Proxies e gateways</h4><ul><li>NGINX, Envoy, HAProxy, Traefik</li><li>Kong, Spring Cloud Gateway</li></ul>
 <h4>Gerenciados</h4><ul><li>Cloudflare, AWS WAF, Amazon API Gateway, Azure API Management</li></ul></div>
-<div><h3>No código</h3>
+<div><h3 id="no-codigo">No código</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Bucket4j, Resilience4j RateLimiter</li><li><strong>Node:</strong> express-rate-limit, rate-limiter-flexible, NestJS Throttler</li><li><strong>.NET:</strong> já vem no ASP.NET Core</li><li><strong>Python:</strong> SlowAPI, limits</li><li><strong>Go:</strong> x/time/rate</li></ul>
 <h4>Contador em comum</h4><ul><li>Redis, Valkey</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Medir o uso de cada cliente</li><li>Proteger login e rotas caras</li><li>Observar sem recusar</li><li>Responder 429 com Retry-After</li><li>Limite por cliente no gateway</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Medir o uso de cada cliente</li><li>Proteger login e rotas caras</li><li>Observar sem recusar</li><li>Responder 429 com Retry-After</li><li>Limite por cliente no gateway</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

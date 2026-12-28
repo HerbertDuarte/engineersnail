@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/transactions" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/transactions" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .sim .stk{display:flex;justify-content:space-between;align-items:center;border:1px solid #191917;border-radius:6px;padding:8px 14px;background:#fffefa}.sim .stk b{font:600 34px/1.1 "Source Serif 4",Georgia,serif}
 .sim .tl div{background:#ece4d3}.sim .tl .no{background:none!important}
@@ -171,8 +183,8 @@ pre{overflow-x:auto}
 <section class="band" id="acid">
 <div class="head"><h2>Uma transação é tudo ou nada</h2><p>Ela junta vários comandos num pacote só. Ou todos valem, ou nenhum. As garantias têm nome: ACID.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: parou no meio</h3><p>Uma transferência tira 100 de Ana e coloca em Bruno. Se o sistema cair entre os dois passos, o dinheiro some.</p><svg id="f1" viewBox="0 0 380 200" role="img" aria-label="O débito foi feito, e o crédito se perdeu."></svg></div>
-<div class="fig"><h3>A solução: um pacote só</h3><p>Os dois passos ficam entre <code>BEGIN</code> e <code>COMMIT</code>. Se algo falhar antes do fim, o banco desfaz tudo com <code>ROLLBACK</code>.</p><svg id="f2" viewBox="0 0 380 200" role="img" aria-label="Débito e crédito dentro da mesma transação."></svg></div>
+<div class="fig"><h3 id="o-problema-parou-no-meio">O problema: parou no meio</h3><p>Uma transferência tira 100 de Ana e coloca em Bruno. Se o sistema cair entre os dois passos, o dinheiro some.</p><svg id="f1" viewBox="0 0 380 200" role="img" aria-label="O débito foi feito, e o crédito se perdeu."></svg></div>
+<div class="fig"><h3 id="a-solucao-um-pacote-so">A solução: um pacote só</h3><p>Os dois passos ficam entre <code>BEGIN</code> e <code>COMMIT</code>. Se algo falhar antes do fim, o banco desfaz tudo com <code>ROLLBACK</code>.</p><svg id="f2" viewBox="0 0 380 200" role="img" aria-label="Débito e crédito dentro da mesma transação."></svg></div>
 </div>
 <ol class="steps sub"><li><b>Atomicidade</b>Tudo ou nada.</li><li><b>Consistência</b>As regras do banco, como chaves e restrições, continuam valendo no fim.</li><li><b>Isolamento</b>Uma transação não atrapalha a outra. É a parte ajustável, e a que mais surpreende.</li><li><b>Durabilidade</b>Depois do <code>COMMIT</code>, o dado resiste a uma queda.</li></ol>
 </section>
@@ -191,8 +203,8 @@ pre{overflow-x:auto}
 <tr><td><b>Repeatable read</b></td><td class="nop">Impede</td><td class="nop">Impede</td><td class="yes">Possível</td><td class="yes">Possível</td></tr>
 <tr><td><b>Serializable</b></td><td class="nop">Impede</td><td class="nop">Impede</td><td class="nop">Impede</td><td class="nop">Impede</td></tr></tbody></table>
 <div class="duo">
-<div><h3>PostgreSQL</h3><ul class="plain"><li>O padrão é <strong>Read committed</strong>.</li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">Vai além do padrão SQL</a>: nunca permite leitura suja, e o Repeatable read também impede fantasmas.</li><li>Nos níveis altos, uma transação pode ser cancelada por conflito. O seu código precisa tentar de novo.</li></ul></div>
-<div><h3>MySQL (InnoDB)</h3><ul class="plain"><li>O padrão é <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-transaction-isolation-levels.html"><strong>Repeatable read</strong></a>.</li><li>A leitura comum vê uma foto tirada na primeira consulta da transação.</li><li>Um <code>UPDATE</code> enxerga o valor mais recente, não o da foto. Misturar os dois confunde.</li></ul></div>
+<div><h3 id="postgresql">PostgreSQL</h3><ul class="plain"><li>O padrão é <strong>Read committed</strong>.</li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">Vai além do padrão SQL</a>: nunca permite leitura suja, e o Repeatable read também impede fantasmas.</li><li>Nos níveis altos, uma transação pode ser cancelada por conflito. O seu código precisa tentar de novo.</li></ul></div>
+<div><h3 id="mysql-innodb">MySQL (InnoDB)</h3><ul class="plain"><li>O padrão é <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-transaction-isolation-levels.html"><strong>Repeatable read</strong></a>.</li><li>A leitura comum vê uma foto tirada na primeira consulta da transação.</li><li>Um <code>UPDATE</code> enxerga o valor mais recente, não o da foto. Misturar os dois confunde.</li></ul></div>
 </div>
 <p><strong>Repare:</strong> a venda em dobro da abertura acontece no nível padrão do PostgreSQL. Usar transação não basta: é preciso proteger a leitura que decide.</p>
 </section>
@@ -214,15 +226,15 @@ UPDATE produtos
 SET estoque = 0, versao = 8
 WHERE id = 42 AND versao = 7;</pre>
 <div class="two sub">
-<div class="fig"><h3>O problema: deadlock</h3><p>Ana travou o produto 1 e quer o 2. Bruno travou o 2 e quer o 1. Nenhum solta. O banco percebe e cancela um deles.</p><svg id="f3" viewBox="0 0 380 190" role="img" aria-label="Duas transações, cada uma esperando a trava da outra."></svg></div>
-<div class="fig"><h3>A solução: sempre na mesma ordem</h3><p>Se todos travam primeiro o menor id, quem chega depois espera na porta, sem segurar nada que o outro precise.</p><svg id="f4" viewBox="0 0 380 190" role="img" aria-label="As duas transações travam primeiro o produto 1."></svg></div>
+<div class="fig"><h3 id="o-problema-deadlock">O problema: deadlock</h3><p>Ana travou o produto 1 e quer o 2. Bruno travou o 2 e quer o 1. Nenhum solta. O banco percebe e cancela um deles.</p><svg id="f3" viewBox="0 0 380 190" role="img" aria-label="Duas transações, cada uma esperando a trava da outra."></svg></div>
+<div class="fig"><h3 id="a-solucao-sempre-na-mesma-ordem">A solução: sempre na mesma ordem</h3><p>Se todos travam primeiro o menor id, quem chega depois espera na porta, sem segurar nada que o outro precise.</p><svg id="f4" viewBox="0 0 380 190" role="img" aria-label="As duas transações travam primeiro o produto 1."></svg></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring e JPA</h2></div>
 <div class="two">
-<div><h3>Um comando só</h3>
+<div><h3 id="um-comando-so">Um comando só</h3>
 <pre>interface Produtos
     extends JpaRepository&lt;Produto, Long&gt; {
 
@@ -241,14 +253,14 @@ void comprar(Long produtoId) {
     throw new SemEstoque();
   pedidos.save(new Pedido(produtoId));
 }</pre></div>
-<div><h3>Trava otimista</h3><p>Com <code>@Version</code>, o JPA confere a versão sozinho e lança um erro se outra pessoa gravou antes.</p>
+<div><h3 id="trava-otimista">Trava otimista</h3><p>Com <code>@Version</code>, o JPA confere a versão sozinho e lança um erro se outra pessoa gravou antes.</p>
 <pre>@Entity
 class Produto {
   @Id Long id;
   int estoque;
   @Version long versao;
 }</pre>
-<h3 style="margin-top:28px">Trava pessimista</h3>
+<h3 id="trava-pessimista" style="margin-top:28px">Trava pessimista</h3>
 <pre>@Lock(LockModeType.PESSIMISTIC_WRITE)
 @Query("select p from Produto p where p.id = :id")
 Optional&lt;Produto&gt; buscarComTrava(
@@ -259,24 +271,24 @@ Optional&lt;Produto&gt; buscarComTrava(
 <section class="band zone" id="cuidados">
 <div class="head"><h2>Erros comuns com @Transactional</h2></div>
 <div class="duo">
-<div><h3>A transação que não existe</h3><ul class="plain"><li><strong>Chamar um método da própria classe.</strong> A anotação só funciona quando a chamada vem de fora, por causa do proxy do Spring.</li><li><strong>Exceção verificada.</strong> Por padrão, só <code>RuntimeException</code> e <code>Error</code> desfazem a transação. Para as outras, use <code>rollbackFor</code>.</li><li><strong>Engolir o erro.</strong> Se um <code>catch</code> esconde a falha, o Spring confirma o que já foi feito.</li></ul></div>
-<div><h3>A transação longa demais</h3><ul class="plain"><li><strong>Chamar outro serviço dentro dela.</strong> Enquanto espera a resposta, você segura travas e uma conexão do banco.</li><li><strong>Mandar e-mail antes do fim.</strong> Se houver rollback, o e-mail já foi. Use uma <a href="/cqrs#sincronizar">outbox</a>.</li><li><strong>Processar mil linhas de uma vez.</strong> Divida em lotes menores.</li></ul></div>
+<div><h3 id="a-transacao-que-nao-existe">A transação que não existe</h3><ul class="plain"><li><strong>Chamar um método da própria classe.</strong> A anotação só funciona quando a chamada vem de fora, por causa do proxy do Spring.</li><li><strong>Exceção verificada.</strong> Por padrão, só <code>RuntimeException</code> e <code>Error</code> desfazem a transação. Para as outras, use <code>rollbackFor</code>.</li><li><strong>Engolir o erro.</strong> Se um <code>catch</code> esconde a falha, o Spring confirma o que já foi feito.</li></ul></div>
+<div><h3 id="a-transacao-longa-demais">A transação longa demais</h3><ul class="plain"><li><strong>Chamar outro serviço dentro dela.</strong> Enquanto espera a resposta, você segura travas e uma conexão do banco.</li><li><strong>Mandar e-mail antes do fim.</strong> Se houver rollback, o e-mail já foi. Use uma <a href="/cqrs#sincronizar">outbox</a>.</li><li><strong>Processar mil linhas de uma vez.</strong> Divida em lotes menores.</li></ul></div>
 </div>
-<div class="sub"><h3>E quando são dois bancos?</h3><p>Uma transação vale dentro de um banco só. Quando a compra passa por vários serviços, cada um com o seu banco, é preciso outra estratégia, como a <a href="/sagas">saga</a>.</p></div>
+<div class="sub"><h3 id="e-quando-sao-dois-bancos">E quando são dois bancos?</h3><p>Uma transação vale dentro de um banco só. Quando a compra passa por vários serviços, cada um com o seu banco, é preciso outra estratégia, como a <a href="/sagas">saga</a>.</p></div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias e o que cada uma oferece</h2></div>
 <div class="two tech">
-<div><h3>Bancos</h3>
+<div><h3 id="bancos">Bancos</h3>
 <h4>Relacionais</h4><ul><li><strong>PostgreSQL, Oracle e SQL Server:</strong> começam em Read committed</li><li><strong>MySQL (InnoDB):</strong> começa em Repeatable read</li></ul>
 <h4>Distribuídos</h4><ul><li><strong>CockroachDB:</strong> começa em Serializable</li><li><strong>Google Spanner:</strong> transações entre regiões</li></ul>
 <h4>NoSQL</h4><ul><li><strong>MongoDB e DynamoDB:</strong> têm transações com vários itens, mais caras do que gravar um só</li></ul></div>
-<div><h3>No código</h3>
+<div><h3 id="no-codigo">No código</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring <code>@Transactional</code>, JPA/Hibernate, jOOQ</li><li><strong>.NET:</strong> Entity Framework Core</li><li><strong>Node:</strong> Prisma, TypeORM, Drizzle</li><li><strong>Python:</strong> SQLAlchemy, Django ORM (<code>select_for_update</code>)</li></ul>
 <h4>Para testar a disputa</h4><ul><li>Testcontainers, com o banco de verdade e várias threads</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Restrições no banco, como <code>CHECK (estoque >= 0)</code></li><li>Um UPDATE só, com condição</li><li>Trava otimista</li><li>Trava pessimista</li><li>Serializable, com nova tentativa</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Restrições no banco, como <code>CHECK (estoque >= 0)</code></li><li>Um UPDATE só, com condição</li><li>Trava otimista</li><li>Trava pessimista</li><li>Serializable, com nova tentativa</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

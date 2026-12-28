@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/messaging" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/messaging" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
 .parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
@@ -175,12 +187,12 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>A fila separa quem pede de quem faz</h2><p>Uma mensagem é um recado com dados, como “pedido 42 foi feito”. Um <em>broker</em>, como Kafka ou RabbitMQ, guarda esse recado até alguém tratar.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: todos esperam por todos</h3><p>Para concluir a compra, Pedidos chama três serviços e espera cada um. Se o de e-mail cair, a compra falha, embora o cliente nem precisasse do e-mail naquele instante.</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="O serviço de pedidos chama três serviços diretamente, e um deles está fora do ar."></svg></div>
-<div class="fig"><h3>A solução: avisar e continuar</h3><p>Pedidos publica uma mensagem e responde ao cliente. Cada serviço lê quando puder. O de e-mail voltou uma hora depois? As mensagens ainda estão lá.</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="O serviço de pedidos publica no broker, e os três serviços leem dele."></svg></div>
+<div class="fig"><h3 id="o-problema-todos-esperam-por-todos">O problema: todos esperam por todos</h3><p>Para concluir a compra, Pedidos chama três serviços e espera cada um. Se o de e-mail cair, a compra falha, embora o cliente nem precisasse do e-mail naquele instante.</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="O serviço de pedidos chama três serviços diretamente, e um deles está fora do ar."></svg></div>
+<div class="fig"><h3 id="a-solucao-avisar-e-continuar">A solução: avisar e continuar</h3><p>Pedidos publica uma mensagem e responde ao cliente. Cada serviço lê quando puder. O de e-mail voltou uma hora depois? As mensagens ainda estão lá.</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="O serviço de pedidos publica no broker, e os três serviços leem dele."></svg></div>
 </div>
 <div class="two sub">
-<div><h3>O que você ganha</h3><ul class="plain"><li><strong>Picos absorvidos:</strong> a fila cresce na promoção e esvazia depois, sem derrubar ninguém.</li><li><strong>Falhas isoladas:</strong> um serviço parado atrasa só o trabalho dele.</li><li><strong>Crescer fica fácil:</strong> um serviço novo passa a ler as mensagens, sem mudar quem envia.</li></ul></div>
-<div><h3>O que você paga</h3><ul class="plain"><li><strong>A resposta vem depois:</strong> a tela diz “recebemos seu pedido”, não “tudo pronto”.</li><li><strong>Mais difícil de seguir:</strong> um erro pode aparecer minutos depois, em outro serviço. <a href="/observabilidade#traces">Traces</a> ajudam muito.</li><li><strong>Mais uma peça para cuidar:</strong> o broker vira parte crítica do sistema.</li></ul></div>
+<div><h3 id="o-que-voce-ganha">O que você ganha</h3><ul class="plain"><li><strong>Picos absorvidos:</strong> a fila cresce na promoção e esvazia depois, sem derrubar ninguém.</li><li><strong>Falhas isoladas:</strong> um serviço parado atrasa só o trabalho dele.</li><li><strong>Crescer fica fácil:</strong> um serviço novo passa a ler as mensagens, sem mudar quem envia.</li></ul></div>
+<div><h3 id="o-que-voce-paga">O que você paga</h3><ul class="plain"><li><strong>A resposta vem depois:</strong> a tela diz “recebemos seu pedido”, não “tudo pronto”.</li><li><strong>Mais difícil de seguir:</strong> um erro pode aparecer minutos depois, em outro serviço. <a href="/observabilidade#traces">Traces</a> ajudam muito.</li><li><strong>Mais uma peça para cuidar:</strong> o broker vira parte crítica do sistema.</li></ul></div>
 </div>
 </section>
 
@@ -194,20 +206,20 @@ pre{overflow-x:auto}
 <div class="head"><h2>Partições: as filas de um supermercado</h2><p>No Kafka, um tópico é dividido em partições. Elas permitem atender várias mensagens ao mesmo tempo sem perder a ordem do que importa.</p></div>
 <ol class="steps"><li><b>Tópico</b>É a área dos caixas.</li><li><b>Partição</b>É uma fila. Dentro dela, a ordem nunca muda.</li><li><b>Consumidor</b>É um atendente.</li><li><b>Grupo</b>É a equipe de atendentes, que divide as filas entre si.</li></ol>
 <div class="two sub">
-<div class="lab"><h3>Teste: quantos consumidores?</h3><p>Este tópico tem 4 partições, com 4 mensagens cada. Mude o tamanho do grupo e toque em Atender. Siga o pedido 42, em azul.</p>
+<div class="lab"><h3 id="teste-quantos-consumidores">Teste: quantos consumidores?</h3><p>Este tópico tem 4 partições, com 4 mensagens cada. Mude o tamanho do grupo e toque em Atender. Siga o pedido 42, em azul.</p>
 <div class="ctl" id="cg" role="group" aria-label="Consumidores no grupo"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
 <div class="lanes" id="asg"></div>
 <div class="ctl"><button id="serve">Atender</button><button id="refill">Encher de novo</button></div>
 <p id="asgt" aria-live="polite" style="font-weight:600;min-height:4.8em;margin-top:14px"></p></div>
-<div><h3>As duas regras</h3><ul class="plain"><li><strong>Cada partição tem um atendente só no grupo.</strong> Se dois cuidassem da mesma fila, o segundo da fila poderia terminar antes do primeiro, e a ordem se perderia.</li><li><strong>Um atendente pode cuidar de várias partições.</strong> É o que acontece quando há menos consumidores que partições.</li></ul>
+<div><h3 id="as-duas-regras">As duas regras</h3><ul class="plain"><li><strong>Cada partição tem um atendente só no grupo.</strong> Se dois cuidassem da mesma fila, o segundo da fila poderia terminar antes do primeiro, e a ordem se perderia.</li><li><strong>Um atendente pode cuidar de várias partições.</strong> É o que acontece quando há menos consumidores que partições.</li></ul>
 <p style="margin-top:14px">Por isso, o número de partições é o <strong>teto</strong> de consumidores trabalhando ao mesmo tempo em um grupo.</p>
-<h3 style="margin-top:28px">E outro serviço que quer as mesmas mensagens?</h3><p>Ele usa outro grupo. É outra equipe, que recebe todas as mensagens e lê no próprio ritmo. Estoque e e-mail não disputam mensagens entre si.</p></div>
+<h3 id="e-outro-servico-que-quer-as-mesmas" style="margin-top:28px">E outro serviço que quer as mesmas mensagens?</h3><p>Ele usa outro grupo. É outra equipe, que recebe todas as mensagens e lê no próprio ritmo. Estoque e e-mail não disputam mensagens entre si.</p></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Teste: a chave decide a partição</h3><p>Mensagens com a mesma chave vão sempre para a mesma partição. Acompanhe o pedido 42: feito, pago e enviado.</p>
+<div class="lab"><h3 id="teste-a-chave-decide-a-particao">Teste: a chave decide a partição</h3><p>Mensagens com a mesma chave vão sempre para a mesma partição. Acompanhe o pedido 42: feito, pago e enviado.</p>
 <div class="ctl"><button data-k="0" aria-pressed="false">Sem chave</button><button data-k="1" aria-pressed="true">Chave = id do pedido</button></div>
 <div class="parts" id="key"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
-<div><h3>Como a chave funciona</h3><p>Quem envia define a chave. O Kafka calcula um número a partir dela, e esse número aponta a partição. Mesma chave, mesma fila.</p>
+<div><h3 id="como-a-chave-funciona">Como a chave funciona</h3><p>Quem envia define a chave. O Kafka calcula um número a partir dela, e esse número aponta a partição. Mesma chave, mesma fila.</p>
 <p><strong>Cuidado ao aumentar as partições:</strong> a conta muda. Os eventos novos do pedido 42 podem ir para outra fila, separados dos antigos. Por isso, é comum criar o tópico já com alguma folga.</p></div>
 </div>
 <p style="margin-top:28px">Desde a versão 4.2, o Kafka também tem <em>share groups</em>, que <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">funcionam como uma fila comum</a>: vários consumidores leem a mesma partição, com confirmação por mensagem. Em troca, você abre mão da ordem.</p>
@@ -215,20 +227,20 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="garantias">
 <div class="head"><h2>Uma mensagem pode se perder ou chegar duas vezes</h2><p>O consumidor avisa o broker quando terminou: é a <em>confirmação</em>. O momento desse aviso decide o que acontece se ele cair no meio.</p></div>
-<div class="lab"><h3>Teste: o consumidor caiu durante a cobrança</h3>
+<div class="lab"><h3 id="teste-o-consumidor-caiu-durante-a-cobranca">Teste: o consumidor caiu durante a cobrança</h3>
 <div class="ctl"><button data-a="0" aria-pressed="false">Confirma antes</button><button data-a="1" aria-pressed="true">Confirma depois</button><button data-a="2" aria-pressed="false">Depois, conferindo o id</button></div>
 <div class="two" style="margin-top:8px"><ol class="ev" id="ack" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="ackr"></p><p id="ackt"></p></div></div></div>
 <p>Na prática, use <strong>pelo menos uma vez</strong> com um consumidor <a href="/idempotencia">idempotente</a>: tratar a mesma mensagem duas vezes dá o mesmo resultado que tratar uma. Vale também usar uma <a href="/cqrs#sincronizar">outbox</a> do lado de quem envia.</p>
 <div class="two sub">
-<div class="fig"><h3>O problema: a mensagem que sempre falha</h3><p>Um pedido chega com dados inválidos. O consumidor falha, tenta de novo e falha outra vez. Enquanto isso, as mensagens de trás esperam.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="Uma mensagem com defeito bloqueia as outras na fila."></svg></div>
-<div class="fig"><h3>A solução: dead letter queue</h3><p>Depois de algumas tentativas, a mensagem vai para uma fila separada, e as outras seguem. Alguém investiga depois, por isso crie um alerta para ela.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="A mensagem com defeito é desviada para uma fila separada."></svg></div>
+<div class="fig"><h3 id="o-problema-a-mensagem-que-sempre-falha">O problema: a mensagem que sempre falha</h3><p>Um pedido chega com dados inválidos. O consumidor falha, tenta de novo e falha outra vez. Enquanto isso, as mensagens de trás esperam.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="Uma mensagem com defeito bloqueia as outras na fila."></svg></div>
+<div class="fig"><h3 id="a-solucao-dead-letter-queue">A solução: dead letter queue</h3><p>Depois de algumas tentativas, a mensagem vai para uma fila separada, e as outras seguem. Alguém investiga depois, por isso crie um alerta para ela.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="A mensagem com defeito é desviada para uma fila separada."></svg></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring Kafka</h2></div>
 <div class="two">
-<div><h3>Quem envia</h3><p>O segundo argumento é a chave. Com o id do pedido, os eventos dele ficam em ordem.</p>
+<div><h3 id="quem-envia">Quem envia</h3><p>O segundo argumento é a chave. Com o id do pedido, os eventos dele ficam em ordem.</p>
 <pre>@Service
 class PedidosPublicador {
 
@@ -239,7 +251,7 @@ class PedidosPublicador {
       evento);
   }
 }</pre></div>
-<div><h3>Quem recebe</h3><p>Cada <code>groupId</code> recebe uma cópia. Dentro do grupo, as partições são repartidas.</p>
+<div><h3 id="quem-recebe">Quem recebe</h3><p>Cada <code>groupId</code> recebe uma cópia. Dentro do grupo, as partições são repartidas.</p>
 <pre>@Component
 class ReservaDeEstoque {
 
@@ -255,7 +267,7 @@ class ReservaDeEstoque {
 }</pre></div>
 </div>
 <div class="two sub">
-<div><h3>Tentativas e dead letter</h3><p>Três novas tentativas, com um segundo entre elas. Depois, a mensagem vai para o tópico de falhas.</p>
+<div><h3 id="tentativas-e-dead-letter">Tentativas e dead letter</h3><p>Três novas tentativas, com um segundo entre elas. Depois, a mensagem vai para o tópico de falhas.</p>
 <pre>@Bean
 DefaultErrorHandler erros(
     KafkaTemplate&lt;?, ?&gt; kafka) {
@@ -263,27 +275,27 @@ DefaultErrorHandler erros(
     new DeadLetterPublishingRecoverer(kafka),
     new FixedBackOff(1000L, 3));
 }</pre></div>
-<div><h3>Detalhes que importam</h3><ul class="plain"><li><strong>Mensagem pequena:</strong> envie o id e os dados essenciais, não o objeto inteiro.</li><li><strong>Contrato que evolui:</strong> acrescente campos opcionais, mas não renomeie nem apague os que já existem.</li><li><strong>Vigie o atraso:</strong> o <em>lag</em> é quantas mensagens faltam tratar. Se ele só cresce, falta consumidor ou algo está lento.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
+<div><h3 id="detalhes-que-importam">Detalhes que importam</h3><ul class="plain"><li><strong>Mensagem pequena:</strong> envie o id e os dados essenciais, não o objeto inteiro.</li><li><strong>Contrato que evolui:</strong> acrescente campos opcionais, mas não renomeie nem apague os que já existem.</li><li><strong>Vigie o atraso:</strong> o <em>lag</em> é quantas mensagens faltam tratar. Se ele só cresce, falta consumidor ou algo está lento.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports, construtores e as classes de acesso a dados.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="quando">
 <div class="head"><h2>Nem toda conversa precisa de fila</h2><p>Se quem pergunta precisa da resposta agora, uma chamada direta é mais simples.</p></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>O trabalho pode ser feito depois: e-mail, nota fiscal, relatório.</li><li>Vários serviços reagem ao mesmo acontecimento.</li><li>A carga vem em picos que você não controla.</li></ul></div>
-<div><h3>Evite quando</h3><ul class="plain"><li>A tela depende da resposta para continuar, como um login.</li><li>Há um serviço só, e uma tarefa em segundo plano resolve.</li><li>O time não teria como operar e monitorar o broker.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">Vale a pena quando</h3><ul class="plain"><li>O trabalho pode ser feito depois: e-mail, nota fiscal, relatório.</li><li>Vários serviços reagem ao mesmo acontecimento.</li><li>A carga vem em picos que você não controla.</li></ul></div>
+<div><h3 id="evite-quando">Evite quando</h3><ul class="plain"><li>A tela depende da resposta para continuar, como um login.</li><li>Há um serviço só, e uma tarefa em segundo plano resolve.</li><li>O time não teria como operar e monitorar o broker.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="kafka-rabbit">
 <div class="head"><h2>Kafka ou RabbitMQ: a principal diferença</h2><p>O <strong>RabbitMQ entrega e apaga</strong>. O <strong>Kafka guarda, e cada um lê de onde parou</strong>. O primeiro é um carteiro: entregou, acabou. O segundo é um livro de registros: ler uma página não a arranca.</p></div>
-<div class="lab"><h3>Teste: as mesmas 6 mensagens nos dois</h3>
+<div class="lab"><h3 id="teste-as-mesmas-6-mensagens-nos-dois">Teste: as mesmas 6 mensagens nos dois</h3>
 <div class="ctl"><button id="kr1">E-mail lê a próxima</button><button id="kr2">Chega um serviço novo</button><button id="kr3">E-mail quer reler tudo</button><button id="kr0">Recomeçar</button></div>
 <div class="two krs"><div><h4>RabbitMQ</h4><div id="kra"></div><p id="krat" aria-live="polite"></p></div><div><h4>Kafka</h4><div id="krb"></div><p id="krbt" aria-live="polite"></p></div></div></div>
-<div class="sub"><h3>A pergunta que decide</h3><p>A mensagem é uma <strong>tarefa a fazer</strong> ou um <strong>fato que aconteceu</strong>? “Envie este e-mail” interessa a um só e, depois de feito, não serve mais: RabbitMQ. “O pedido 42 foi pago” interessa a vários, hoje e no futuro: Kafka.</p></div>
+<div class="sub"><h3 id="a-pergunta-que-decide">A pergunta que decide</h3><p>A mensagem é uma <strong>tarefa a fazer</strong> ou um <strong>fato que aconteceu</strong>? “Envie este e-mail” interessa a um só e, depois de feito, não serve mais: RabbitMQ. “O pedido 42 foi pago” interessa a vários, hoje e no futuro: Kafka.</p></div>
 <div class="duo">
-<div><h3>Use RabbitMQ quando</h3><ul class="plain"><li>São tarefas: enviar e-mail, gerar PDF, processar imagem.</li><li>Cada tarefa tem duração diferente, e quem ficar livre pega a próxima.</li><li>Você precisa de prioridade ou de regras para escolher a fila.</li><li>O volume é de até alguns milhares de mensagens por segundo.</li></ul></div>
-<div><h3>Use Kafka quando</h3><ul class="plain"><li>Vários serviços reagem ao mesmo evento, e outros virão depois.</li><li>Você quer reler: corrigir um defeito e reprocessar a semana passada.</li><li>A ordem importa em cada pedido ou conta, mesmo com muitos consumidores.</li><li>O volume é enorme e contínuo: cliques, sensores, logs.</li></ul></div>
+<div><h3 id="use-rabbitmq-quando">Use RabbitMQ quando</h3><ul class="plain"><li>São tarefas: enviar e-mail, gerar PDF, processar imagem.</li><li>Cada tarefa tem duração diferente, e quem ficar livre pega a próxima.</li><li>Você precisa de prioridade ou de regras para escolher a fila.</li><li>O volume é de até alguns milhares de mensagens por segundo.</li></ul></div>
+<div><h3 id="use-kafka-quando">Use Kafka quando</h3><ul class="plain"><li>Vários serviços reagem ao mesmo evento, e outros virão depois.</li><li>Você quer reler: corrigir um defeito e reprocessar a semana passada.</li><li>A ordem importa em cada pedido ou conta, mesmo com muitos consumidores.</li><li>O volume é enorme e contínuo: cliques, sensores, logs.</li></ul></div>
 </div>
 <table class="stack"><thead><tr><th>Pergunta</th><th>RabbitMQ</th><th>Kafka</th></tr></thead><tbody>
 <tr><td><b>Depois de lida</b></td><td>A mensagem é apagada</td><td>Fica guardada pelo prazo que você definir</td></tr>
@@ -296,7 +308,7 @@ DefaultErrorHandler erros(
 
 <section class="band zone" id="escolher">
 <div class="head"><h2>Kafka, RabbitMQ, Redis ou SQS?</h2><p>Os quatro são usados em produção. O que decide é o que você precisa fazer com a mensagem e quem vai cuidar do servidor.</p></div>
-<div class="lab"><h3>Teste: qual é a sua situação?</h3>
+<div class="lab"><h3 id="teste-qual-e-a-sua-situacao">Teste: qual é a sua situação?</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">Vários serviços, com releitura</button><button data-p="1" aria-pressed="false">Rotas e prioridades</button><button data-p="2" aria-pressed="false">Tarefas simples, já uso Redis</button><button data-p="3" aria-pressed="false">Estou na AWS, sem servidor para cuidar</button><button data-p="4" aria-pressed="false">Cobrança que não pode sumir</button><button data-p="5" aria-pressed="false">Só tenho a aplicação e o banco</button></div>
 <div class="adv" aria-live="polite"><p class="big" id="pb"></p><p id="pt"></p><p id="pc"></p></div></div>
 <table class="stack"><thead><tr><th>Pergunta</th><th>Kafka</th><th>RabbitMQ</th><th>Redis</th><th>SQS</th></tr></thead><tbody>
@@ -309,32 +321,32 @@ DefaultErrorHandler erros(
 
 <section class="band" id="redis">
 <div class="head"><h2>Redis como fila: sim, com cuidado</h2><p>É comum no mercado. Bibliotecas muito usadas, como Sidekiq, BullMQ e Celery, funcionam sobre ele. O problema quase nunca é o Redis: é usar a estrutura errada.</p></div>
-<div class="lab"><h3>Teste: o consumidor caiu no meio do trabalho</h3>
+<div class="lab"><h3 id="teste-o-consumidor-caiu-no-meio-do">Teste: o consumidor caiu no meio do trabalho</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">Lista simples</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
 <div class="two" style="margin-top:8px"><ol class="ev" id="rd" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="rb"></p><p id="rt"></p></div></div></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>Você já tem Redis, e as tarefas são simples: e-mail, miniatura de imagem, limpeza.</li><li>A fila costuma ficar curta.</li><li>Perder uma tarefa de vez em quando é aceitável, ou dá para refazê-la a partir do banco.</li></ul></div>
-<div><h3>Evite quando</h3><ul class="plain"><li><strong>A mensagem não pode sumir.</strong> Mesmo com o registro em disco (AOF) ligado, o padrão é gravar a cada segundo, e a cópia para a réplica não é esperada. Uma queda pode levar as últimas.</li><li><strong>A fila pode crescer muito.</strong> Ela fica na memória, que é cara e acaba.</li><li><strong>É o mesmo Redis do cache.</strong> Com a memória cheia, ele pode apagar chaves, e a fila pode ir junto. Separe os dois.</li></ul></div>
+<div><h3 id="vale-a-pena-quando-2">Vale a pena quando</h3><ul class="plain"><li>Você já tem Redis, e as tarefas são simples: e-mail, miniatura de imagem, limpeza.</li><li>A fila costuma ficar curta.</li><li>Perder uma tarefa de vez em quando é aceitável, ou dá para refazê-la a partir do banco.</li></ul></div>
+<div><h3 id="evite-quando-2">Evite quando</h3><ul class="plain"><li><strong>A mensagem não pode sumir.</strong> Mesmo com o registro em disco (AOF) ligado, o padrão é gravar a cada segundo, e a cópia para a réplica não é esperada. Uma queda pode levar as últimas.</li><li><strong>A fila pode crescer muito.</strong> Ela fica na memória, que é cara e acaba.</li><li><strong>É o mesmo Redis do cache.</strong> Com a memória cheia, ele pode apagar chaves, e a fila pode ir junto. Separe os dois.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="nuvem">
 <div class="head"><h2>SQS e as filas de nuvem</h2><p>Você cria a fila e usa. Não há servidor para atualizar nem disco para vigiar, e o preço segue o uso. O que muda é a forma de confirmar.</p></div>
-<div class="lab"><h3>Teste: o prazo de visibilidade</h3><p>Quando um consumidor pega a mensagem, o SQS a <strong>esconde</strong> por um tempo. Se ela não for apagada nesse prazo, volta para a fila.</p>
+<div class="lab"><h3 id="teste-o-prazo-de-visibilidade">Teste: o prazo de visibilidade</h3><p>Quando um consumidor pega a mensagem, o SQS a <strong>esconde</strong> por um tempo. Se ela não for apagada nesse prazo, volta para a fila.</p>
 <div class="ctl"><button data-v="0" aria-pressed="false">Tarefa de 10 s, prazo de 30 s</button><button data-v="1" aria-pressed="true">Tarefa de 45 s, prazo de 30 s</button><button data-v="2" aria-pressed="false">Tarefa de 45 s, prazo de 2 min</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="vt"></div><div aria-live="polite"><p class="big" id="vb"></p><p id="vp"></p></div></div></div>
 <div class="two sub">
-<div><h3>Dois tipos de fila no SQS</h3>
+<div><h3 id="dois-tipos-de-fila-no-sqs">Dois tipos de fila no SQS</h3>
 <table class="stack"><thead><tr><th></th><th>Padrão</th><th>FIFO</th></tr></thead><tbody>
 <tr><td><b>Ordem</b></td><td>Aproximada</td><td>Garantida dentro de cada grupo</td></tr>
 <tr><td><b>Repetidas</b></td><td>Podem chegar</td><td>Envios repetidos são barrados por 5 minutos</td></tr>
 <tr><td><b>Velocidade</b></td><td>Quase sem limite</td><td>300 chamadas por segundo, ou 3 mil mensagens em lotes. O modo de alta vazão vai além</td></tr></tbody></table>
 <p style="margin-top:14px">O grupo da FIFO faz o papel da chave do Kafka: use o id do pedido.</p></div>
-<div><h3>Limites para conhecer antes</h3><ul class="plain"><li><strong>Tamanho:</strong> até 1 MiB por mensagem. Arquivos vão para o S3, e a mensagem leva o endereço.</li><li><strong>Validade:</strong> 4 dias por padrão, 14 no máximo. Depois, a mensagem some.</li><li><strong>Prazo de visibilidade:</strong> 30 segundos por padrão, 12 horas no máximo.</li><li><strong>Um interessado por fila:</strong> para avisar vários serviços, publique no SNS, que copia para uma fila de cada um.</li></ul>
+<div><h3 id="limites-para-conhecer-antes">Limites para conhecer antes</h3><ul class="plain"><li><strong>Tamanho:</strong> até 1 MiB por mensagem. Arquivos vão para o S3, e a mensagem leva o endereço.</li><li><strong>Validade:</strong> 4 dias por padrão, 14 no máximo. Depois, a mensagem some.</li><li><strong>Prazo de visibilidade:</strong> 30 segundos por padrão, 12 horas no máximo.</li><li><strong>Um interessado por fila:</strong> para avisar vários serviços, publique no SNS, que copia para uma fila de cada um.</li></ul>
 <p class="note" style="margin-top:14px">Números da <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">documentação da AWS</a> em dezembro de 2026.</p></div>
 </div>
 <div class="two sub">
-<div><h3>Em Java, com Spring Cloud AWS</h3><p>Se o método termina sem erro, a mensagem é apagada. Se lança uma exceção, ela volta quando o prazo vence.</p>
+<div><h3 id="em-java-com-spring-cloud-aws">Em Java, com Spring Cloud AWS</h3><p>Se o método termina sem erro, a mensagem é apagada. Se lança uma exceção, ela volta quando o prazo vence.</p>
 <pre>@SqsListener("pedidos")
 @Transactional
 void aoReceber(PedidoFeito evento) {
@@ -342,10 +354,10 @@ void aoReceber(PedidoFeito evento) {
     return; // repetida: ignora
   estoque.reservar(evento);
 }</pre></div>
-<div><h3>Nas outras nuvens</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> já nasce como tópico, com uma assinatura por serviço. O prazo para confirmar começa em 10 segundos, e dá para voltar no tempo.</li><li><strong>Azure Service Bus:</strong> o mais parecido com o RabbitMQ. Tem filas, tópicos com filtros, sessões para ordem e envio agendado.</li><li><strong>Kafka e RabbitMQ gerenciados:</strong> Amazon MSK, Amazon MQ e Confluent Cloud, se você quer o broker sem cuidar da máquina.</li></ul>
+<div><h3 id="nas-outras-nuvens">Nas outras nuvens</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> já nasce como tópico, com uma assinatura por serviço. O prazo para confirmar começa em 10 segundos, e dá para voltar no tempo.</li><li><strong>Azure Service Bus:</strong> o mais parecido com o RabbitMQ. Tem filas, tópicos com filtros, sessões para ordem e envio agendado.</li><li><strong>Kafka e RabbitMQ gerenciados:</strong> Amazon MSK, Amazon MQ e Confluent Cloud, se você quer o broker sem cuidar da máquina.</li></ul>
 <p style="margin-top:14px"><strong>O preço da comodidade:</strong> o código e a operação ficam presos àquela nuvem, e testar no seu computador exige um emulador.</p></div>
 </div>
-<div class="sub"><h3>E na nuvem, como fica?</h3><p>Há dois caminhos. SQS, Pub/Sub e Service Bus são <strong>gerenciadores de fila próprios</strong>, criados por cada nuvem. Outros serviços hospedam o Kafka ou o RabbitMQ <strong>de verdade</strong>. É como nos bancos: o RDS hospeda um PostgreSQL, e o DynamoDB só existe na AWS.</p>
+<div class="sub"><h3 id="e-na-nuvem-como-fica">E na nuvem, como fica?</h3><p>Há dois caminhos. SQS, Pub/Sub e Service Bus são <strong>gerenciadores de fila próprios</strong>, criados por cada nuvem. Outros serviços hospedam o Kafka ou o RabbitMQ <strong>de verdade</strong>. É como nos bancos: o RDS hospeda um PostgreSQL, e o DynamoDB só existe na AWS.</p>
 <table class="stack"><thead><tr><th></th><th>Próprio da nuvem</th><th>Broker hospedado</th></tr></thead><tbody>
 <tr><td><b>Exemplos</b></td><td>SQS, Google Pub/Sub, Azure Service Bus</td><td>Amazon MSK e Confluent Cloud (Kafka), Amazon MQ e CloudAMQP (RabbitMQ)</td></tr>
 <tr><td><b>No código</b></td><td>Biblioteca daquela nuvem</td><td>O mesmo cliente de sempre, com outro endereço</td></tr>
@@ -357,14 +369,14 @@ void aoReceber(PedidoFeito evento) {
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada parte</h2></div>
 <div class="two tech">
-<div><h3>Brokers</h3>
+<div><h3 id="brokers">Brokers</h3>
 <h4>Filas</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Gerenciadas:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li><li><strong>Sobre o Redis:</strong> BullMQ, Sidekiq, Celery, Redisson</li></ul>
 <h4>Logs de eventos</h4><ul><li><strong>Apache Kafka:</strong> desde a versão 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">roda sem ZooKeeper</a></li><li><strong>Outros:</strong> Redpanda (compatível com Kafka), Apache Pulsar, NATS JetStream, Redis Streams</li></ul></div>
-<div><h3>Libs e ferramentas</h3>
+<div><h3 id="libs-e-ferramentas">Libs e ferramentas</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Spring Cloud AWS, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
 <h4>Contratos e testes</h4><ul><li><strong>Contratos:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI</li><li><strong>Testes:</strong> Testcontainers</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Uma tarefa que pode esperar, como o e-mail</li><li>Consumidor idempotente</li><li>Tentativas e dead letter</li><li>Alerta de lag</li><li>Outbox em quem envia</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Uma tarefa que pode esperar, como o e-mail</li><li>Consumidor idempotente</li><li>Tentativas e dead letter</li><li>Alerta de lag</li><li>Outbox em quem envia</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

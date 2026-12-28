@@ -69,8 +69,20 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;f
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/cqrs" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/cqrs" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 
 <style>
 .hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
@@ -162,12 +174,12 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Commands change, queries read</h2><p>The acronym stands for <em>Command Query Responsibility Segregation</em>. The rule is simple: code that changes data and code that reads data use different models.</p></div>
 <div class="duo">
-<div><h3>Command</h3><code class="cd cm">PlaceOrder(product, quantity)</code><ul class="plain"><li>States an intention: something someone wants to do.</li><li>Goes through the rules and can be refused.</li><li>Changes data and returns little: an id, or the reason for the refusal.</li></ul></div>
-<div><h3>Query</h3><code class="cd">MyOrders(customer)</code><ul class="plain"><li>Asks a question and changes nothing.</li><li>Returns data in the shape the screen uses.</li><li>Can safely be repeated and cached.</li></ul></div>
+<div><h3 id="comando">Command</h3><code class="cd cm">PlaceOrder(product, quantity)</code><ul class="plain"><li>States an intention: something someone wants to do.</li><li>Goes through the rules and can be refused.</li><li>Changes data and returns little: an id, or the reason for the refusal.</li></ul></div>
+<div><h3 id="consulta">Query</h3><code class="cd">MyOrders(customer)</code><ul class="plain"><li>Asks a question and changes nothing.</li><li>Returns data in the shape the screen uses.</li><li>Can safely be repeated and cached.</li></ul></div>
 </div>
 <div class="two sub">
-<div class="fig"><h3>The problem: one model for everything</h3><p>The same <code>Order</code> class validates rules, builds screens and feeds reports. Every new screen asks for more joins and fields, and touching one part threatens the others.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Reads and writes go through the same model before reaching the database."></svg></div>
-<div class="fig"><h3>The solution: two models</h3><p>The write model protects the rules. The read model already holds the ready answer, with no joins. Each one changes and grows without getting in the other's way.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Writes go to the write model, reads go to the read model, and the two are kept in sync."></svg></div>
+<div class="fig"><h3 id="o-problema-um-modelo-para-tudo">The problem: one model for everything</h3><p>The same <code>Order</code> class validates rules, builds screens and feeds reports. Every new screen asks for more joins and fields, and touching one part threatens the others.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Reads and writes go through the same model before reaching the database."></svg></div>
+<div class="fig"><h3 id="a-solucao-dois-modelos">The solution: two models</h3><p>The write model protects the rules. The read model already holds the ready answer, with no joins. Each one changes and grows without getting in the other's way.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Writes go to the write model, reads go to the read model, and the two are kept in sync."></svg></div>
 </div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
@@ -181,26 +193,26 @@ pre{overflow-x:auto}
 <section class="band" id="sincronizar">
 <div class="head"><h2>With separate models, the challenge is keeping them in sync</h2><p>The write side saves and announces it with an event, such as “order placed”. A <strong>projector</strong> receives the event and updates the read model.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: writing to two places</h3><p>Saving to the database and publishing the message are two operations. If the application crashes between them, the order exists but the screen never shows it.</p><svg id="f3" viewBox="0 0 380 340" role="img" aria-label="The order was saved to the database, but the message failed on the way."></svg></div>
-<div class="fig"><h3>The solution: the outbox table</h3><p>The event is saved to a table in the same database, in the same transaction as the order. Either both are saved or neither is. Then a publisher sends whatever is in the table.</p><svg id="f4" viewBox="0 0 380 340" role="img" aria-label="Order and event are saved in a single transaction, and a publisher sends the event to the message broker."></svg></div>
+<div class="fig"><h3 id="o-problema-gravar-em-dois-lugares">The problem: writing to two places</h3><p>Saving to the database and publishing the message are two operations. If the application crashes between them, the order exists but the screen never shows it.</p><svg id="f3" viewBox="0 0 380 340" role="img" aria-label="The order was saved to the database, but the message failed on the way."></svg></div>
+<div class="fig"><h3 id="a-solucao-a-tabela-outbox">The solution: the outbox table</h3><p>The event is saved to a table in the same database, in the same transaction as the order. Either both are saved or neither is. Then a publisher sends whatever is in the table.</p><svg id="f4" viewBox="0 0 380 340" role="img" aria-label="Order and event are saved in a single transaction, and a publisher sends the event to the message broker."></svg></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Try it: the message arrived twice</h3><p>The publisher tries again when it gets no confirmation, so an event can arrive more than once. Watch today's order counter.</p>
+<div class="lab"><h3 id="teste-a-mensagem-chegou-duas-vezes">Try it: the message arrived twice</h3><p>The publisher tries again when it gets no confirmation, so an event can arrive more than once. Watch today's order counter.</p>
 <div class="ctl"><button data-p="0" aria-pressed="true">No protection</button><button data-p="1" aria-pressed="false">Checking the id</button></div>
 <div class="ev" id="ev"></div><div aria-live="polite"><p class="big" id="cnt"></p><p id="cntt"></p></div></div>
-<div><h3>The main caveat: the lagging screen</h3><p>The read side becomes correct after a moment. This is called <em>eventual consistency</em>. To keep users from being confused:</p><ul class="plain"><li><strong>Use the command's response.</strong> Show “order received” with the data you just sent.</li><li><strong>Read from the write side when needed.</strong> Right after an action by the same user, for example.</li><li><strong>Always decide on the write side.</strong> The screen may say it is in stock. The command is what confirms it.</li></ul>
-<h3 style="margin-top:28px">The hidden advantage</h3><p>The read model is disposable. Did the screen change? Create a new table, fill it from the write side's data and delete the old one.</p></div>
+<div><h3 id="o-cuidado-principal-a-tela-atrasada">The main caveat: the lagging screen</h3><p>The read side becomes correct after a moment. This is called <em>eventual consistency</em>. To keep users from being confused:</p><ul class="plain"><li><strong>Use the command's response.</strong> Show “order received” with the data you just sent.</li><li><strong>Read from the write side when needed.</strong> Right after an action by the same user, for example.</li><li><strong>Always decide on the write side.</strong> The screen may say it is in stock. The command is what confirms it.</li></ul>
+<h3 id="a-vantagem-escondida" style="margin-top:28px">The hidden advantage</h3><p>The read model is disposable. Did the screen change? Create a new table, fill it from the write side's data and delete the old one.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="eventos">
 <div class="head"><h2>CQRS is not event sourcing</h2><p>The two often appear together, but they are separate decisions. You can use CQRS with ordinary tables.</p></div>
 <div class="duo">
-<div><h3>Storing the state</h3><p>The database holds only the current value. This is the usual way, and it is enough for most systems.</p><div class="ev"><div><span>Stock of product 42</span><b>7</b></div></div></div>
-<div><h3>Storing the events</h3><p>With event sourcing, the database holds everything that happened, and the current value is the sum.</p><div class="ev"><div><span>Stock received</span><b>+10</b></div><div><span>Order placed</span><b>−2</b></div><div><span>Order placed</span><b>−1</b></div><div><span>Result</span><b>7</b></div></div></div>
+<div><h3 id="guardar-o-estado">Storing the state</h3><p>The database holds only the current value. This is the usual way, and it is enough for most systems.</p><div class="ev"><div><span>Stock of product 42</span><b>7</b></div></div></div>
+<div><h3 id="guardar-os-eventos">Storing the events</h3><p>With event sourcing, the database holds everything that happened, and the current value is the sum.</p><div class="ev"><div><span>Stock received</span><b>+10</b></div><div><span>Order placed</span><b>−2</b></div><div><span>Order placed</span><b>−1</b></div><div><span>Result</span><b>7</b></div></div></div>
 </div>
 <p>Event sourcing gives you full history, useful in banking and auditing. In exchange, querying is hard without a read model. That's why it usually comes with CQRS, and not the other way around.</p>
-<div class="sub"><h3>Three ideas that get mixed up</h3>
+<div class="sub"><h3 id="tres-ideias-que-se-confundem">Three ideas that get mixed up</h3>
 <table class="stack"><thead><tr><th>Idea</th><th>What it separates</th><th>Shape of the read side</th><th>Use it for</th></tr></thead><tbody>
 <tr><td><b>CQRS</b></td><td>The write model and the read model</td><td>Different, made for the screen</td><td>Complex rules with varied screens</td></tr>
 <tr><td><b>Event sourcing</b></td><td>Nothing: it changes what is stored</td><td>Has to be built from the events</td><td>History and auditing</td></tr>
@@ -210,7 +222,7 @@ pre{overflow-x:auto}
 <section class="band" id="codigo">
 <div class="head"><h2>In practice, in Java with Spring</h2><p>You don't need a CQRS framework to start. Separate classes do the job.</p></div>
 <div class="two">
-<div><h3>The command</h3><p>Validates, saves and leaves the event in the outbox, all in the same transaction.</p>
+<div><h3 id="o-comando">The command</h3><p>Validates, saves and leaves the event in the outbox, all in the same transaction.</p>
 <pre>record PlaceOrder(
   UUID orderId, UUID customerId,
   UUID productId, int quantity) {}
@@ -230,7 +242,7 @@ class PlaceOrderHandler {
     return cmd.orderId();
   }
 }</pre></div>
-<div><h3>The query</h3><p>Goes straight to the read table, without touching the entities.</p>
+<div><h3 id="a-consulta">The query</h3><p>Goes straight to the read table, without touching the entities.</p>
 <pre>record OrderSummary(
   UUID id, String product,
   String status) {}
@@ -253,7 +265,7 @@ class MyOrdersQuery {
 }</pre></div>
 </div>
 <div class="two sub">
-<div><h3>The projector</h3><p>It exists only at level 3 and for read tables updated by events.</p>
+<div><h3 id="o-projetor">The projector</h3><p>It exists only at level 3 and for read tables updated by events.</p>
 <pre>@Component
 class OrdersProjector {
 
@@ -266,26 +278,26 @@ class OrdersProjector {
     summaries.insert(event);
   }
 }</pre></div>
-<div><h3>Details that matter</h3><ul class="plain"><li><strong>Id created before sending:</strong> with <code>orderId</code> coming from the caller, repeating the command doesn't create two orders, as long as the id is unique in the database.</li><li><strong>One transaction in the projector:</strong> recording the id and updating the read side must be saved together.</li><li><strong>Order:</strong> use the order id as the Kafka message key. That way, events for the same order arrive in sequence.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports, constructors and the data access classes are left out.</p></div>
+<div><h3 id="detalhes-que-importam">Details that matter</h3><ul class="plain"><li><strong>Id created before sending:</strong> with <code>orderId</code> coming from the caller, repeating the command doesn't create two orders, as long as the id is unique in the database.</li><li><strong>One transaction in the projector:</strong> recording the id and updating the read side must be saved together.</li><li><strong>Order:</strong> use the order id as the Kafka message key. That way, events for the same order arrive in sequence.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports, constructors and the data access classes are left out.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="quando">
 <div class="head"><h2>Most systems don't need level 3</h2><p>Martin Fowler, who helped popularize the pattern, <a href="https://www.martinfowler.com/bliki/CQRS.html">recommends caution</a>: it suits some parts of a system, rarely the whole system.</p></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>The write rules are complex and the screens need very different shapes.</li><li>There are far more reads than writes, and one has to grow without the other.</li><li>A screen combines data from several services.</li><li>Several people change the same data at the same time.</li></ul></div>
-<div><h3>Avoid it when</h3><ul class="plain"><li>It is simple record keeping: create, list, edit and delete.</li><li>The screen must always be exact, with no delay at all.</li><li>The problem is just one slow query. Try <a href="/en/database#indices">indexes</a> and <a href="/en/database#cache">cache</a> first.</li><li>The team can't yet run a message broker safely.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">It is worth it when</h3><ul class="plain"><li>The write rules are complex and the screens need very different shapes.</li><li>There are far more reads than writes, and one has to grow without the other.</li><li>A screen combines data from several services.</li><li>Several people change the same data at the same time.</li></ul></div>
+<div><h3 id="evite-quando">Avoid it when</h3><ul class="plain"><li>It is simple record keeping: create, list, edit and delete.</li><li>The screen must always be exact, with no delay at all.</li><li>The problem is just one slow query. Try <a href="/en/database#indices">indexes</a> and <a href="/en/database#cache">cache</a> first.</li><li>The team can't yet run a message broker safely.</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>Separate commands and queries in the code</li><li>One read table for the slowest screen</li><li>Outbox and projector</li><li>A dedicated read database</li></ol></div>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>Separate commands and queries in the code</li><li>One read table for the slowest screen</li><li>Outbox and projector</li><li>A dedicated read database</li></ol></div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each part</h2><p>At level 1, none of them is required. They help as you move up.</p></div>
 <div class="two tech">
-<div><h3>Code and events</h3>
+<div><h3 id="codigo-e-eventos">Code and events</h3>
 <h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> <a href="https://www.axoniq.io/framework">Axon Framework</a> (CQRS and event sourcing), Spring Modulith (events between modules)</li><li><strong>.NET:</strong> <a href="https://code-maze.com/dotnet-wolverine-library/">Wolverine, MIT licensed; MediatR, which moved to a dual license in 2025</a></li><li><strong>Node:</strong> NestJS (<code>@nestjs/cqrs</code>)</li></ul>
 <h4>Event databases</h4><ul><li>KurrentDB (formerly EventStoreDB), Axon Server, Marten (.NET on PostgreSQL)</li></ul></div>
-<div><h3>Synchronization and reading</h3>
+<div><h3 id="sincronizacao-e-leitura">Synchronization and reading</h3>
 <h4>Messaging</h4><ul><li>Apache Kafka, RabbitMQ, Amazon SQS and SNS, Google Pub/Sub</li></ul>
 <h4>Outbox and change capture</h4><ul><li><strong><a href="https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html">Debezium</a></strong>: reads the outbox table through the database log and publishes to Kafka</li></ul>
 <h4>Read models</h4><ul><li><strong>Same database:</strong> dedicated tables or <em>materialized views</em></li><li><strong>Search and filters:</strong> Elasticsearch, OpenSearch</li><li><strong>Key access:</strong> Redis, DynamoDB</li><li><strong>Reports:</strong> ClickHouse</li></ul></div>

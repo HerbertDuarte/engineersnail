@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/mensageria" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/mensageria" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .parts{display:grid;gap:8px;margin:18px 0}.parts div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;align-items:center;background:var(--bg);border-radius:6px;padding:10px 14px}
 .parts i{font-style:normal;display:flex;flex-wrap:wrap;gap:6px}.parts i span{background:var(--blue);color:var(--bg);border-radius:4px;padding:2px 9px;font-weight:600;font-size:14px}.parts .idle{opacity:.6;outline:2px dashed var(--soft);outline-offset:-2px}
@@ -175,12 +187,12 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>A queue separates who asks from who does</h2><p>A message is a note with data, such as “order 42 was placed”. A <em>broker</em>, such as Kafka or RabbitMQ, keeps that note until someone handles it.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: everyone waits for everyone</h3><p>To finish a purchase, Orders calls three services and waits for each. If email goes down, the purchase fails, even though the customer didn't need the email at that very moment.</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="The order service calls three services directly, and one of them is down."></svg></div>
-<div class="fig"><h3>The solution: announce and carry on</h3><p>Orders publishes one message and replies to the customer. Each service reads it when it can. Email came back an hour later? The messages are still there.</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="The order service publishes to the broker, and the three services read from it."></svg></div>
+<div class="fig"><h3 id="o-problema-todos-esperam-por-todos">The problem: everyone waits for everyone</h3><p>To finish a purchase, Orders calls three services and waits for each. If email goes down, the purchase fails, even though the customer didn't need the email at that very moment.</p><svg id="f1" viewBox="0 0 380 250" role="img" aria-label="The order service calls three services directly, and one of them is down."></svg></div>
+<div class="fig"><h3 id="a-solucao-avisar-e-continuar">The solution: announce and carry on</h3><p>Orders publishes one message and replies to the customer. Each service reads it when it can. Email came back an hour later? The messages are still there.</p><svg id="f2" viewBox="0 0 380 310" role="img" aria-label="The order service publishes to the broker, and the three services read from it."></svg></div>
 </div>
 <div class="two sub">
-<div><h3>What you gain</h3><ul class="plain"><li><strong>Absorbed spikes:</strong> the queue grows during a sale and drains afterwards, without taking anyone down.</li><li><strong>Isolated failures:</strong> a stopped service delays only its own work.</li><li><strong>Easy growth:</strong> a new service starts reading the messages, with no change to the sender.</li></ul></div>
-<div><h3>What you pay</h3><ul class="plain"><li><strong>The answer comes later:</strong> the screen says “we got your order”, not “all done”.</li><li><strong>Harder to follow:</strong> an error may show up minutes later, in another service. <a href="/en/observability#traces">Traces</a> help a lot.</li><li><strong>One more piece to look after:</strong> the broker becomes a critical part of the system.</li></ul></div>
+<div><h3 id="o-que-voce-ganha">What you gain</h3><ul class="plain"><li><strong>Absorbed spikes:</strong> the queue grows during a sale and drains afterwards, without taking anyone down.</li><li><strong>Isolated failures:</strong> a stopped service delays only its own work.</li><li><strong>Easy growth:</strong> a new service starts reading the messages, with no change to the sender.</li></ul></div>
+<div><h3 id="o-que-voce-paga">What you pay</h3><ul class="plain"><li><strong>The answer comes later:</strong> the screen says “we got your order”, not “all done”.</li><li><strong>Harder to follow:</strong> an error may show up minutes later, in another service. <a href="/en/observability#traces">Traces</a> help a lot.</li><li><strong>One more piece to look after:</strong> the broker becomes a critical part of the system.</li></ul></div>
 </div>
 </section>
 
@@ -194,20 +206,20 @@ pre{overflow-x:auto}
 <div class="head"><h2>Partitions: the checkout lines of a supermarket</h2><p>In Kafka, a topic is split into partitions. They let you handle several messages at once without losing the order that matters.</p></div>
 <ol class="steps"><li><b>Topic</b>The checkout area.</li><li><b>Partition</b>One line. Within it, the order never changes.</li><li><b>Consumer</b>A cashier.</li><li><b>Group</b>The team of cashiers, who share the lines among themselves.</li></ol>
 <div class="two sub">
-<div class="lab"><h3>Try it: how many consumers?</h3><p>This topic has 4 partitions, with 4 messages each. Change the size of the group and tap Serve. Follow order 42, in blue.</p>
+<div class="lab"><h3 id="teste-quantos-consumidores">Try it: how many consumers?</h3><p>This topic has 4 partitions, with 4 messages each. Change the size of the group and tap Serve. Follow order 42, in blue.</p>
 <div class="ctl" id="cg" role="group" aria-label="Consumers in the group"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="true">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button></div>
 <div class="lanes" id="asg"></div>
 <div class="ctl"><button id="serve">Serve</button><button id="refill">Refill</button></div>
 <p id="asgt" aria-live="polite" style="font-weight:600;min-height:4.8em;margin-top:14px"></p></div>
-<div><h3>The two rules</h3><ul class="plain"><li><strong>Each partition has only one cashier in the group.</strong> If two handled the same line, the second person in it could finish before the first, and the order would be lost.</li><li><strong>One cashier can look after several partitions.</strong> That is what happens when there are fewer consumers than partitions.</li></ul>
+<div><h3 id="as-duas-regras">The two rules</h3><ul class="plain"><li><strong>Each partition has only one cashier in the group.</strong> If two handled the same line, the second person in it could finish before the first, and the order would be lost.</li><li><strong>One cashier can look after several partitions.</strong> That is what happens when there are fewer consumers than partitions.</li></ul>
 <p style="margin-top:14px">That is why the number of partitions is the <strong>ceiling</strong> on consumers working at the same time in a group.</p>
-<h3 style="margin-top:28px">What about another service that wants the same messages?</h3><p>It uses another group. That is another team, which receives every message and reads at its own pace. Inventory and email don't compete for messages.</p></div>
+<h3 id="e-outro-servico-que-quer-as-mesmas" style="margin-top:28px">What about another service that wants the same messages?</h3><p>It uses another group. That is another team, which receives every message and reads at its own pace. Inventory and email don't compete for messages.</p></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Try it: the key decides the partition</h3><p>Messages with the same key always go to the same partition. Follow order 42: placed, paid and shipped.</p>
+<div class="lab"><h3 id="teste-a-chave-decide-a-particao">Try it: the key decides the partition</h3><p>Messages with the same key always go to the same partition. Follow order 42: placed, paid and shipped.</p>
 <div class="ctl"><button data-k="0" aria-pressed="false">No key</button><button data-k="1" aria-pressed="true">Key = order id</button></div>
 <div class="parts" id="key"></div><p id="keyt" aria-live="polite" style="font-weight:600;min-height:3.2em"></p></div>
-<div><h3>How the key works</h3><p>The sender sets the key. Kafka computes a number from it, and that number points to the partition. Same key, same line.</p>
+<div><h3 id="como-a-chave-funciona">How the key works</h3><p>The sender sets the key. Kafka computes a number from it, and that number points to the partition. Same key, same line.</p>
 <p><strong>Careful when adding partitions:</strong> the result changes. New events for order 42 may go to another line, apart from the old ones. That is why topics are often created with some room to spare.</p></div>
 </div>
 <p style="margin-top:28px">Since version 4.2, Kafka also has <em>share groups</em>, which <a href="https://kafka.apache.org/blog/2026/02/17/apache-kafka-4.2.0-release-announcement/">work like an ordinary queue</a>: several consumers read the same partition, with acknowledgement per message. In exchange, you give up ordering.</p>
@@ -215,20 +227,20 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="garantias">
 <div class="head"><h2>A message can be lost or arrive twice</h2><p>The consumer tells the broker when it is done: this is the <em>acknowledgement</em>. The moment it does so decides what happens if it crashes halfway.</p></div>
-<div class="lab"><h3>Try it: the consumer crashed while charging</h3>
+<div class="lab"><h3 id="teste-o-consumidor-caiu-durante-a-cobranca">Try it: the consumer crashed while charging</h3>
 <div class="ctl"><button data-a="0" aria-pressed="false">Acknowledge first</button><button data-a="1" aria-pressed="true">Acknowledge after</button><button data-a="2" aria-pressed="false">After, checking the id</button></div>
 <div class="two" style="margin-top:8px"><ol class="ev" id="ack" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="ackr"></p><p id="ackt"></p></div></div></div>
 <p>In practice, use <strong>at least once</strong> with an <a href="/en/idempotency">idempotent</a> consumer: handling the same message twice gives the same result as handling it once. An <a href="/en/cqrs#sincronizar">outbox</a> on the sending side helps too.</p>
 <div class="two sub">
-<div class="fig"><h3>The problem: the message that always fails</h3><p>An order arrives with invalid data. The consumer fails, retries and fails again. Meanwhile, the messages behind it wait.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="A faulty message blocks the others in the queue."></svg></div>
-<div class="fig"><h3>The solution: a dead letter queue</h3><p>After a few attempts, the message goes to a separate queue and the others move on. Someone looks into it later, so set up an alert for it.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="The faulty message is diverted to a separate queue."></svg></div>
+<div class="fig"><h3 id="o-problema-a-mensagem-que-sempre-falha">The problem: the message that always fails</h3><p>An order arrives with invalid data. The consumer fails, retries and fails again. Meanwhile, the messages behind it wait.</p><svg id="f3" viewBox="0 0 380 210" role="img" aria-label="A faulty message blocks the others in the queue."></svg></div>
+<div class="fig"><h3 id="a-solucao-dead-letter-queue">The solution: a dead letter queue</h3><p>After a few attempts, the message goes to a separate queue and the others move on. Someone looks into it later, so set up an alert for it.</p><svg id="f4" viewBox="0 0 380 210" role="img" aria-label="The faulty message is diverted to a separate queue."></svg></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>In practice, in Java with Spring Kafka</h2></div>
 <div class="two">
-<div><h3>The sender</h3><p>The second argument is the key. With the order id, its events stay in order.</p>
+<div><h3 id="quem-envia">The sender</h3><p>The second argument is the key. With the order id, its events stay in order.</p>
 <pre>@Service
 class OrdersPublisher {
 
@@ -239,7 +251,7 @@ class OrdersPublisher {
       event);
   }
 }</pre></div>
-<div><h3>The receiver</h3><p>Each <code>groupId</code> gets a copy. Within the group, the partitions are shared out.</p>
+<div><h3 id="quem-recebe">The receiver</h3><p>Each <code>groupId</code> gets a copy. Within the group, the partitions are shared out.</p>
 <pre>@Component
 class StockReservation {
 
@@ -255,7 +267,7 @@ class StockReservation {
 }</pre></div>
 </div>
 <div class="two sub">
-<div><h3>Retries and dead letter</h3><p>Three more attempts, one second apart. Then the message goes to the failure topic.</p>
+<div><h3 id="tentativas-e-dead-letter">Retries and dead letter</h3><p>Three more attempts, one second apart. Then the message goes to the failure topic.</p>
 <pre>@Bean
 DefaultErrorHandler errors(
     KafkaTemplate&lt;?, ?&gt; kafka) {
@@ -263,27 +275,27 @@ DefaultErrorHandler errors(
     new DeadLetterPublishingRecoverer(kafka),
     new FixedBackOff(1000L, 3));
 }</pre></div>
-<div><h3>Details that matter</h3><ul class="plain"><li><strong>Small messages:</strong> send the id and the essential data, not the whole object.</li><li><strong>Contracts that evolve:</strong> add optional fields, but don't rename or delete existing ones.</li><li><strong>Watch the lag:</strong> <em>lag</em> is how many messages are still waiting. If it only grows, you need more consumers or something is slow.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports, constructors and the data access classes are left out.</p></div>
+<div><h3 id="detalhes-que-importam">Details that matter</h3><ul class="plain"><li><strong>Small messages:</strong> send the id and the essential data, not the whole object.</li><li><strong>Contracts that evolve:</strong> add optional fields, but don't rename or delete existing ones.</li><li><strong>Watch the lag:</strong> <em>lag</em> is how many messages are still waiting. If it only grows, you need more consumers or something is slow.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports, constructors and the data access classes are left out.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="quando">
 <div class="head"><h2>Not every conversation needs a queue</h2><p>If the caller needs the answer right now, a direct call is simpler.</p></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>The work can be done later: email, invoice, report.</li><li>Several services react to the same event.</li><li>Load comes in spikes you don't control.</li></ul></div>
-<div><h3>Avoid it when</h3><ul class="plain"><li>The screen needs the answer to continue, such as a login.</li><li>There is a single service, and a background task is enough.</li><li>The team couldn't operate and monitor the broker.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">It is worth it when</h3><ul class="plain"><li>The work can be done later: email, invoice, report.</li><li>Several services react to the same event.</li><li>Load comes in spikes you don't control.</li></ul></div>
+<div><h3 id="evite-quando">Avoid it when</h3><ul class="plain"><li>The screen needs the answer to continue, such as a login.</li><li>There is a single service, and a background task is enough.</li><li>The team couldn't operate and monitor the broker.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="kafka-rabbit">
 <div class="head"><h2>Kafka or RabbitMQ: the main difference</h2><p><strong>RabbitMQ delivers and deletes</strong>. <strong>Kafka keeps, and each reader picks up where it left off</strong>. The first is a mail carrier: once delivered, it is over. The second is a logbook: reading a page doesn't tear it out.</p></div>
-<div class="lab"><h3>Try it: the same 6 messages in both</h3>
+<div class="lab"><h3 id="teste-as-mesmas-6-mensagens-nos-dois">Try it: the same 6 messages in both</h3>
 <div class="ctl"><button id="kr1">Email reads the next one</button><button id="kr2">A new service arrives</button><button id="kr3">Email wants to reread it all</button><button id="kr0">Start over</button></div>
 <div class="two krs"><div><h4>RabbitMQ</h4><div id="kra"></div><p id="krat" aria-live="polite"></p></div><div><h4>Kafka</h4><div id="krb"></div><p id="krbt" aria-live="polite"></p></div></div></div>
-<div class="sub"><h3>The question that decides</h3><p>Is the message a <strong>task to do</strong> or a <strong>fact that happened</strong>? “Send this email” matters to one and is useless once done: RabbitMQ. “Order 42 was paid” matters to many, today and in the future: Kafka.</p></div>
+<div class="sub"><h3 id="a-pergunta-que-decide">The question that decides</h3><p>Is the message a <strong>task to do</strong> or a <strong>fact that happened</strong>? “Send this email” matters to one and is useless once done: RabbitMQ. “Order 42 was paid” matters to many, today and in the future: Kafka.</p></div>
 <div class="duo">
-<div><h3>Use RabbitMQ when</h3><ul class="plain"><li>They are tasks: send an email, generate a PDF, process an image.</li><li>Each task takes a different time, and whoever is free takes the next one.</li><li>You need priority, or rules to choose the queue.</li><li>Volume is up to a few thousand messages per second.</li></ul></div>
-<div><h3>Use Kafka when</h3><ul class="plain"><li>Several services react to the same event, and more will come later.</li><li>You want to replay: fix a bug and reprocess last week.</li><li>Order matters for each order or account, even with many consumers.</li><li>Volume is huge and constant: clicks, sensors, logs.</li></ul></div>
+<div><h3 id="use-rabbitmq-quando">Use RabbitMQ when</h3><ul class="plain"><li>They are tasks: send an email, generate a PDF, process an image.</li><li>Each task takes a different time, and whoever is free takes the next one.</li><li>You need priority, or rules to choose the queue.</li><li>Volume is up to a few thousand messages per second.</li></ul></div>
+<div><h3 id="use-kafka-quando">Use Kafka when</h3><ul class="plain"><li>Several services react to the same event, and more will come later.</li><li>You want to replay: fix a bug and reprocess last week.</li><li>Order matters for each order or account, even with many consumers.</li><li>Volume is huge and constant: clicks, sensors, logs.</li></ul></div>
 </div>
 <table class="stack"><thead><tr><th>Question</th><th>RabbitMQ</th><th>Kafka</th></tr></thead><tbody>
 <tr><td><b>Once read</b></td><td>The message is deleted</td><td>It is kept for as long as you set</td></tr>
@@ -296,7 +308,7 @@ DefaultErrorHandler errors(
 
 <section class="band zone" id="escolher">
 <div class="head"><h2>Kafka, RabbitMQ, Redis or SQS?</h2><p>All four are used in production. What decides is what you need to do with the message and who will look after the server.</p></div>
-<div class="lab"><h3>Try it: what is your situation?</h3>
+<div class="lab"><h3 id="teste-qual-e-a-sua-situacao">Try it: what is your situation?</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">Several services, with replay</button><button data-p="1" aria-pressed="false">Routing and priorities</button><button data-p="2" aria-pressed="false">Simple tasks, already on Redis</button><button data-p="3" aria-pressed="false">On AWS, no server to run</button><button data-p="4" aria-pressed="false">A charge that can't vanish</button><button data-p="5" aria-pressed="false">Just an app and a database</button></div>
 <div class="adv" aria-live="polite"><p class="big" id="pb"></p><p id="pt"></p><p id="pc"></p></div></div>
 <table class="stack"><thead><tr><th>Question</th><th>Kafka</th><th>RabbitMQ</th><th>Redis</th><th>SQS</th></tr></thead><tbody>
@@ -309,32 +321,32 @@ DefaultErrorHandler errors(
 
 <section class="band" id="redis">
 <div class="head"><h2>Redis as a queue: yes, with care</h2><p>It is common in the industry. Widely used libraries, such as Sidekiq, BullMQ and Celery, run on it. The problem is rarely Redis itself: it is using the wrong structure.</p></div>
-<div class="lab"><h3>Try it: the consumer crashed halfway through</h3>
+<div class="lab"><h3 id="teste-o-consumidor-caiu-no-meio-do">Try it: the consumer crashed halfway through</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">Plain list</button><button data-r="1" aria-pressed="false">Pub/Sub</button><button data-r="2" aria-pressed="false">Streams</button></div>
 <div class="two" style="margin-top:8px"><ol class="ev" id="rd" style="list-style:none;padding:0"></ol><div aria-live="polite"><p class="big" id="rb"></p><p id="rt"></p></div></div></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>You already have Redis and the tasks are simple: email, image thumbnails, cleanup.</li><li>The queue usually stays short.</li><li>Losing a task once in a while is acceptable, or you can rebuild it from the database.</li></ul></div>
-<div><h3>Avoid it when</h3><ul class="plain"><li><strong>The message can't vanish.</strong> Even with the on-disk log (AOF) turned on, the default is to write every second, and it does not wait for the replica copy. A crash can take the latest ones.</li><li><strong>The queue may grow a lot.</strong> It lives in memory, which is expensive and runs out.</li><li><strong>It is the same Redis as your cache.</strong> When memory is full it may evict keys, and the queue may go with them. Keep the two apart.</li></ul></div>
+<div><h3 id="vale-a-pena-quando-2">It is worth it when</h3><ul class="plain"><li>You already have Redis and the tasks are simple: email, image thumbnails, cleanup.</li><li>The queue usually stays short.</li><li>Losing a task once in a while is acceptable, or you can rebuild it from the database.</li></ul></div>
+<div><h3 id="evite-quando-2">Avoid it when</h3><ul class="plain"><li><strong>The message can't vanish.</strong> Even with the on-disk log (AOF) turned on, the default is to write every second, and it does not wait for the replica copy. A crash can take the latest ones.</li><li><strong>The queue may grow a lot.</strong> It lives in memory, which is expensive and runs out.</li><li><strong>It is the same Redis as your cache.</strong> When memory is full it may evict keys, and the queue may go with them. Keep the two apart.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="nuvem">
 <div class="head"><h2>SQS and cloud queues</h2><p>You create the queue and use it. There is no server to update or disk to watch, and the price follows usage. What changes is how you acknowledge.</p></div>
-<div class="lab"><h3>Try it: the visibility timeout</h3><p>When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.</p>
+<div class="lab"><h3 id="teste-o-prazo-de-visibilidade">Try it: the visibility timeout</h3><p>When a consumer takes a message, SQS <strong>hides</strong> it for a while. If it isn't deleted in that time, it goes back to the queue.</p>
 <div class="ctl"><button data-v="0" aria-pressed="false">10 s task, 30 s timeout</button><button data-v="1" aria-pressed="true">45 s task, 30 s timeout</button><button data-v="2" aria-pressed="false">45 s task, 2 min timeout</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="vt"></div><div aria-live="polite"><p class="big" id="vb"></p><p id="vp"></p></div></div></div>
 <div class="two sub">
-<div><h3>Two kinds of queue in SQS</h3>
+<div><h3 id="dois-tipos-de-fila-no-sqs">Two kinds of queue in SQS</h3>
 <table class="stack"><thead><tr><th></th><th>Standard</th><th>FIFO</th></tr></thead><tbody>
 <tr><td><b>Order</b></td><td>Approximate</td><td>Guaranteed within each group</td></tr>
 <tr><td><b>Duplicates</b></td><td>May arrive</td><td>Repeated sends are blocked for 5 minutes</td></tr>
 <tr><td><b>Speed</b></td><td>Nearly unlimited</td><td>300 calls per second, or 3 thousand messages in batches. High-throughput mode goes further</td></tr></tbody></table>
 <p style="margin-top:14px">The FIFO group plays the role of Kafka's key: use the order id.</p></div>
-<div><h3>Limits to know beforehand</h3><ul class="plain"><li><strong>Size:</strong> up to 1 MiB per message. Files go to S3, and the message carries the address.</li><li><strong>Retention:</strong> 4 days by default, 14 at most. After that, the message is gone.</li><li><strong>Visibility timeout:</strong> 30 seconds by default, 12 hours at most.</li><li><strong>One interested party per queue:</strong> to notify several services, publish to SNS, which copies into one queue for each.</li></ul>
+<div><h3 id="limites-para-conhecer-antes">Limits to know beforehand</h3><ul class="plain"><li><strong>Size:</strong> up to 1 MiB per message. Files go to S3, and the message carries the address.</li><li><strong>Retention:</strong> 4 days by default, 14 at most. After that, the message is gone.</li><li><strong>Visibility timeout:</strong> 30 seconds by default, 12 hours at most.</li><li><strong>One interested party per queue:</strong> to notify several services, publish to SNS, which copies into one queue for each.</li></ul>
 <p class="note" style="margin-top:14px">Figures from the <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html">AWS documentation</a> in December 2026.</p></div>
 </div>
 <div class="two sub">
-<div><h3>In Java, with Spring Cloud AWS</h3><p>If the method finishes without an error, the message is deleted. If it throws an exception, the message returns when the timeout expires.</p>
+<div><h3 id="em-java-com-spring-cloud-aws">In Java, with Spring Cloud AWS</h3><p>If the method finishes without an error, the message is deleted. If it throws an exception, the message returns when the timeout expires.</p>
 <pre>@SqsListener("orders")
 @Transactional
 void onReceive(OrderPlaced event) {
@@ -342,10 +354,10 @@ void onReceive(OrderPlaced event) {
     return; // duplicate: ignore
   inventory.reserve(event);
 }</pre></div>
-<div><h3>On the other clouds</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> a topic from the start, with one subscription per service. The time to acknowledge starts at 10 seconds, and you can go back in time.</li><li><strong>Azure Service Bus:</strong> the closest to RabbitMQ. It has queues, topics with filters, sessions for ordering and scheduled delivery.</li><li><strong>Managed Kafka and RabbitMQ:</strong> Amazon MSK, Amazon MQ and Confluent Cloud, if you want the broker without running the machine.</li></ul>
+<div><h3 id="nas-outras-nuvens">On the other clouds</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> a topic from the start, with one subscription per service. The time to acknowledge starts at 10 seconds, and you can go back in time.</li><li><strong>Azure Service Bus:</strong> the closest to RabbitMQ. It has queues, topics with filters, sessions for ordering and scheduled delivery.</li><li><strong>Managed Kafka and RabbitMQ:</strong> Amazon MSK, Amazon MQ and Confluent Cloud, if you want the broker without running the machine.</li></ul>
 <p style="margin-top:14px"><strong>The price of convenience:</strong> your code and operations become tied to that cloud, and testing on your computer needs an emulator.</p></div>
 </div>
-<div class="sub"><h3>And in the cloud?</h3><p>There are two paths. SQS, Pub/Sub and Service Bus are <strong>queue managers of their own</strong>, created by each cloud. Other services host the <strong>real</strong> Kafka or RabbitMQ. It is the same with databases: RDS hosts a PostgreSQL, while DynamoDB exists only on AWS.</p>
+<div class="sub"><h3 id="e-na-nuvem-como-fica">And in the cloud?</h3><p>There are two paths. SQS, Pub/Sub and Service Bus are <strong>queue managers of their own</strong>, created by each cloud. Other services host the <strong>real</strong> Kafka or RabbitMQ. It is the same with databases: RDS hosts a PostgreSQL, while DynamoDB exists only on AWS.</p>
 <table class="stack"><thead><tr><th></th><th>The cloud's own</th><th>Hosted broker</th></tr></thead><tbody>
 <tr><td><b>Examples</b></td><td>SQS, Google Pub/Sub, Azure Service Bus</td><td>Amazon MSK and Confluent Cloud (Kafka), Amazon MQ and CloudAMQP (RabbitMQ)</td></tr>
 <tr><td><b>In the code</b></td><td>That cloud's library</td><td>The same client as ever, with another address</td></tr>
@@ -357,14 +369,14 @@ void onReceive(OrderPlaced event) {
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each part</h2></div>
 <div class="two tech">
-<div><h3>Brokers</h3>
+<div><h3 id="brokers">Brokers</h3>
 <h4>Queues</h4><ul><li>RabbitMQ, ActiveMQ Artemis</li><li><strong>Managed:</strong> Amazon SQS, Azure Service Bus, Google Pub/Sub</li><li><strong>On Redis:</strong> BullMQ, Sidekiq, Celery, Redisson</li></ul>
 <h4>Event logs</h4><ul><li><strong>Apache Kafka:</strong> since version 4.0, <a href="https://kafka.apache.org/blog/2025/03/18/apache-kafka-4.0.0-release-announcement/">it runs without ZooKeeper</a></li><li><strong>Others:</strong> Redpanda (Kafka compatible), Apache Pulsar, NATS JetStream, Redis Streams</li></ul></div>
-<div><h3>Libraries and tools</h3>
+<div><h3 id="libs-e-ferramentas">Libraries and tools</h3>
 <h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring Kafka, Spring AMQP, Spring Cloud AWS, Quarkus Messaging</li><li><strong>Node:</strong> amqplib, NestJS Microservices</li><li><strong>Python:</strong> Celery, confluent-kafka</li><li><strong>.NET:</strong> Wolverine, MassTransit, Rebus</li></ul>
 <h4>Contracts and tests</h4><ul><li><strong>Contracts:</strong> Avro, Protobuf, Confluent Schema Registry, AsyncAPI</li><li><strong>Tests:</strong> Testcontainers</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>One task that can wait, such as email</li><li>Idempotent consumer</li><li>Retries and dead letter</li><li>Lag alert</li><li>Outbox on the sender</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>One task that can wait, such as email</li><li>Idempotent consumer</li><li>Retries and dead letter</li><li>Lag alert</li><li>Outbox on the sender</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

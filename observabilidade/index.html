@@ -91,6 +91,7 @@ pre i{font-style:normal;color:#b9b5a8}
 .n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
 .e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
 .r{fill:var(--blue)}.w{fill:var(--hot)}
+.pl0{stroke:var(--blue)}.pl1{stroke:var(--soft)}.pl2{stroke:var(--hot)}
 svg .k{fill:var(--bg);font-size:13px;font-weight:600}
 .head{margin-bottom:28px!important}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
@@ -143,6 +144,8 @@ pre{overflow-x:auto}
 .dots i{aspect-ratio:1;border-radius:50%;background:var(--blue);transition:opacity .3s}.dots .er{background:var(--hot);border-radius:0}.dots .sl{background:none;border:3px solid var(--blue)}.dots .off{opacity:.14}
 .big{font:600 clamp(36px,6vw,56px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
 #res2{font-weight:600;min-height:3.2em}
+.pcn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}.pcn div{background:var(--zone);border-radius:6px;padding:10px 4px;text-align:center}.pcn b{display:block;font:600 19px/1.2 "Source Serif 4",Georgia,serif}.pcn span{font-size:14px;color:var(--soft)}
+#pct{min-height:4.8em;margin:0}
 @media(max-width:600px){pre{font-size:13px;padding:14px}.dots{grid-template-columns:repeat(10,minmax(0,1fr))}}
 </style>
 </head>
@@ -163,14 +166,26 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/observability" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/observability" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <header class="band hero"><div class="two">
 <div>
 <h1>Observabilidade, traces e OpenTelemetry</h1>
 <p>Um clique em “Comprar” passa por vários serviços. Quando fica lento, qual deles é o culpado? O trace responde: ele registra o caminho inteiro e o tempo de cada etapa.</p>
 <p>Cada linha é uma etapa, ligada à etapa que a chamou. Toque em uma para ver o caminho até ela.</p>
-<nav aria-label="Seções"><a href="#observabilidade">Observabilidade</a><a href="#traces">Traces</a><a href="#otel">OpenTelemetry</a><a href="#amostragem">Amostragem</a><a href="#tecnologias">Tecnologias</a></nav>
+<nav aria-label="Seções"><a href="#observabilidade">Observabilidade</a><a href="#percentis">Percentis</a><a href="#traces">Traces</a><a href="#otel">OpenTelemetry</a><a href="#amostragem">Amostragem</a><a href="#tecnologias">Tecnologias</a></nav>
 <div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Eu deixo rastro por onde passo. Seu sistema também deveria.</p></div>
 </div>
 <div>
@@ -183,31 +198,49 @@ pre{overflow-x:auto}
 
 <section class="band" id="observabilidade">
 <div class="head"><h2>Observabilidade é entender o sistema por fora</h2><p>O monitoramento avisa sobre problemas que você já previu. A observabilidade permite investigar os que ninguém previu, sem publicar código novo para isso.</p></div>
-<h3>Três sinais, um incidente</h3><p>Cada sinal responde a uma pergunta. Juntos, levam do alerta à causa.</p>
+<h3 id="tres-sinais-um-incidente">Três sinais, um incidente</h3><p>Cada sinal responde a uma pergunta. Juntos, levam do alerta à causa.</p>
 <div class="sig">
-<div><h3>Métrica</h3><p class="q">Há um problema?</p><svg viewBox="0 0 300 110" role="img" aria-label="Gráfico do tempo de resposta, estável em 500 milissegundos e depois subindo para 1.200."><path d="M0 100H300" class="e"/><path d="M0 74L30 72L60 75L90 71L120 74L150 72L180 70L210 44L240 24L270 20L300 22" fill="none" stroke="var(--hot)" stroke-width="3"/><text class="s" x="0" y="58">500 ms</text><text class="s" x="300" y="13" text-anchor="end">1.200 ms</text></svg><p>Números ao longo do tempo. Baratos de guardar e ideais para alertas e painéis.</p></div>
-<div><h3>Trace</h3><p class="q">Onde está o problema?</p><div class="pat" role="img" aria-label="Cascata em que uma barra ocupa a maior parte do tempo"><i></i><i style="width:10%;margin-left:8%"></i><i style="width:75%;margin-left:19%"></i><i class="h" style="width:69%;margin-left:24%"></i></div><p>O caminho de uma requisição entre serviços. Aqui, a chamada ao banco externo toma a maior parte do tempo.</p></div>
-<div><h3>Log</h3><p class="q">Por que aconteceu?</p><pre>WARN pagamentos
+<div><h3 id="metrica">Métrica</h3><p class="q">Há um problema?</p><svg viewBox="0 0 300 110" role="img" aria-label="Gráfico do tempo de resposta, estável em 500 milissegundos e depois subindo para 1.200."><path d="M0 100H300" class="e"/><path d="M0 74L30 72L60 75L90 71L120 74L150 72L180 70L210 44L240 24L270 20L300 22" fill="none" stroke="var(--hot)" stroke-width="3"/><text class="s" x="0" y="58">500 ms</text><text class="s" x="300" y="13" text-anchor="end">1.200 ms</text></svg><p>Números ao longo do tempo. Baratos de guardar e ideais para alertas e painéis.</p></div>
+<div><h3 id="trace">Trace</h3><p class="q">Onde está o problema?</p><div class="pat" role="img" aria-label="Cascata em que uma barra ocupa a maior parte do tempo"><i></i><i style="width:10%;margin-left:8%"></i><i style="width:75%;margin-left:19%"></i><i class="h" style="width:69%;margin-left:24%"></i></div><p>O caminho de uma requisição entre serviços. Aqui, a chamada ao banco externo toma a maior parte do tempo.</p></div>
+<div><h3 id="log">Log</h3><p class="q">Por que aconteceu?</p><pre>WARN pagamentos
 tentativa 3 de 3
 causa=timeout
 trace_id=4bf92f35…</pre><p style="margin-top:12px">O registro detalhado de um evento. Com o <code>trace_id</code>, você pula do trace direto para ele.</p></div>
 </div>
 <p>Um quarto sinal, o <em>profile</em>, mostra qual função consome CPU ou memória. No OpenTelemetry, <a href="https://opensource.datadoghq.com/otel-news/2026/03/">ele chegou à fase alpha em março de 2026</a>.</p>
+<div class="sub" id="percentis"><h3 id="p50-p90-e-p99-quanto-tempo-as">p50, p90 e p99: quanto tempo as pessoas esperam</h3><p>Um <em>percentil</em> diz em quanto tempo uma parte das requisições terminou. Um p90 de 200 ms significa que 90 em cada 100 levaram até 200 ms, e as outras 10 levaram isso ou mais.</p></div>
+<div class="two" style="margin-top:20px">
+<div class="fig lab"><h3 id="teste-100-requisicoes-em-ordem-de-tempo">Teste: 100 requisições em ordem de tempo</h3>
+<div class="ctl"><button data-p="ok" aria-pressed="true">Normal</button><button data-p="all" aria-pressed="false">Lento para todos</button><button data-p="tail" aria-pressed="false">Lento para alguns</button></div>
+<svg id="pc" viewBox="0 0 380 246" role="img" aria-label="Cem requisições caem em colunas, da mais rápida à mais lenta. Linhas marcam o p50, o p90 e o p99."></svg>
+<div class="pcn" id="pcn"></div><p id="pct" aria-live="polite"></p></div>
+<div><h3 id="como-ler">Como ler</h3><ul class="plain"><li><strong>p50:</strong> a mediana. Metade levou até esse tempo. É a experiência típica.</li><li><strong>p90:</strong> 90% levaram até esse tempo. Mostra quando a lentidão deixa de ser rara.</li><li><strong>p99:</strong> só 1 em cada 100 passa daí. É a <em>cauda</em>, onde ficam os piores casos.</li></ul>
+<h3 id="por-que-se-importar-com-1" style="margin-top:28px">Por que se importar com 1%?</h3><p>Com 1 milhão de requisições por dia, 1% são 10 mil esperas ruins. E uma tela costuma fazer várias chamadas: com 20 independentes, a chance de pelo menos uma cair nesse 1% é de cerca de 18%.</p>
+<h3 id="o-que-cada-um-denuncia" style="margin-top:28px">O que cada um denuncia</h3><ul class="plain"><li><strong>O p50 subiu:</strong> ficou lento para todos. Suspeite de algo geral, como banco ou CPU no limite.</li><li><strong>Só o p99 subiu:</strong> ficou lento para alguns. Suspeite de lock, pausa de GC, cache vazio ou um cliente com dados demais.</li></ul></div>
+</div>
 <div class="two sub">
-<div class="lab"><h3>Teste: a etiqueta que explode a conta</h3><p>Cada combinação de etiquetas vira uma série separada. O total de combinações é a <em>cardinalidade</em>.</p>
+<div><h3 id="nao-tire-a-media-de-percentis">Não tire a média de percentis</h3><p>Se um servidor tem p99 de 100 ms e outro de 900 ms, o p99 do sistema não é 500 ms. Depende de quantas requisições cada um atendeu e de como elas se distribuem.</p><p>A saída é o <em>histograma</em>: cada servidor conta quantas requisições caíram em cada faixa de tempo. As contagens podem ser somadas, e o percentil sai do total. O valor é uma estimativa, tão precisa quanto as faixas.</p></div>
+<div><h3 id="na-pratica-com-spring-e-prometheus">Na prática, com Spring e Prometheus</h3><p>Ligue o histograma em <code>application.properties</code>:</p><pre>management.metrics.distribution.percentiles-histogram.http.server.requests=true</pre><p>E calcule o p99 de todos os servidores juntos:</p><pre>histogram_quantile(0.99,
+  sum by (le) (
+    rate(http_server_requests_seconds_bucket[5m])
+  )
+)</pre></div>
+</div>
+<div class="two sub">
+<div class="lab"><h3 id="teste-a-etiqueta-que-explode-a-conta">Teste: a etiqueta que explode a conta</h3><p>Cada combinação de etiquetas vira uma série separada. O total de combinações é a <em>cardinalidade</em>.</p>
 <div class="ctl"><button data-c="20" aria-pressed="true">rota (20)</button><button data-c="5" aria-pressed="true">status (5)</button><button data-c="10" aria-pressed="true">servidor (10)</button><button data-c="10000" aria-pressed="false">user_id (10 mil)</button></div>
 <div aria-live="polite"><p class="big" id="card"></p><p id="cardt"></p></div></div>
-<div><h3>Regras que evitam dor de cabeça</h3><ul class="plain"><li><strong>Identificador único não é etiqueta de métrica.</strong> Coloque <code>user_id</code> em traces ou logs.</li><li><strong>Alerte sobre sintomas.</strong> “Checkout lento” importa ao usuário. “CPU em 80%” pode não importar.</li><li><strong>Olhe percentis, não só a média.</strong> Um p95 de 1,2 s diz que 5% das requisições demoram mais que isso, algo que a média esconde.</li><li><strong>Não grave dados pessoais ou senhas</strong> em logs e atributos.</li></ul></div>
+<div><h3 id="regras-que-evitam-dor-de-cabeca">Regras que evitam dor de cabeça</h3><ul class="plain"><li><strong>Identificador único não é etiqueta de métrica.</strong> Coloque <code>user_id</code> em traces ou logs.</li><li><strong>Alerte sobre sintomas.</strong> “Checkout lento” importa ao usuário. “CPU em 80%” pode não importar.</li><li><strong>Olhe percentis, não só a média.</strong> Os casos ruins aparecem no <a href="#percentis">p99</a>, não nela.</li><li><strong>Não grave dados pessoais ou senhas</strong> em logs e atributos.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="traces">
 <div class="head"><h2>Um trace costura o que cada serviço viu</h2><p>Ele é formado por <strong>spans</strong>. Cada span é uma operação, como uma chamada HTTP ou uma query, com início, duração e um span pai.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: pistas soltas</h3><p>Cada serviço grava os próprios logs. Com milhares de requisições ao mesmo tempo, não dá para saber quais linhas são da mesma compra.</p><svg id="g1" viewBox="0 0 380 260" role="img" aria-label="Requisições sem identificação passam por três serviços, cada um com logs isolados."></svg></div>
-<div class="fig"><h3>A solução: um id que viaja junto</h3><p>O primeiro serviço cria um <code>trace_id</code> e o passa adiante em cada chamada. Isso se chama <em>propagação de contexto</em>.</p><svg id="g2" viewBox="0 0 380 300" role="img" aria-label="As requisições A e B levam seu identificador por três serviços, que enviam spans para um único lugar."></svg></div>
+<div class="fig"><h3 id="o-problema-pistas-soltas">O problema: pistas soltas</h3><p>Cada serviço grava os próprios logs. Com milhares de requisições ao mesmo tempo, não dá para saber quais linhas são da mesma compra.</p><svg id="g1" viewBox="0 0 380 260" role="img" aria-label="Requisições sem identificação passam por três serviços, cada um com logs isolados."></svg></div>
+<div class="fig"><h3 id="a-solucao-um-id-que-viaja-junto">A solução: um id que viaja junto</h3><p>O primeiro serviço cria um <code>trace_id</code> e o passa adiante em cada chamada. Isso se chama <em>propagação de contexto</em>.</p><svg id="g2" viewBox="0 0 380 300" role="img" aria-label="As requisições A e B levam seu identificador por três serviços, que enviam spans para um único lugar."></svg></div>
 </div>
-<div class="sub"><h3>Como o id viaja</h3><p>Em HTTP, ele vai no cabeçalho <code>traceparent</code>, um padrão do W3C. Montado, fica assim:</p><pre class="hh"><i>Pedidos chama Estoque</i>
+<div class="sub"><h3 id="como-o-id-viaja">Como o id viaja</h3><p>Em HTTP, ele vai no cabeçalho <code>traceparent</code>, um padrão do W3C. Montado, fica assim:</p><pre class="hh"><i>Pedidos chama Estoque</i>
 GET /itens/42 HTTP/1.1
 Host: estoque
 traceparent: <span class="p0">00</span>-<wbr><span class="p1">4bf92f3577b34da6a3ce929d0e0e4736</span>-<wbr><span class="p2">00f067aa0ba902b7</span>-<wbr><span class="p3">01</span></pre><p>Na requisição real, o <code>traceparent</code> ocupa uma linha só. São quatro partes, separadas por hífen:</p><div class="tp"><div><code class="p0">00</code><span>versão</span></div><div><code class="p1">4bf92f3577b34da6a3ce929d0e0e4736</code><span>trace_id: o mesmo em toda a requisição</span></div><div><code class="p2">00f067aa0ba902b7</code><span>id do span que chamou</span></div><div><code class="p3">01</code><span>grave este trace (00: não grave)</span></div></div>
@@ -217,24 +250,24 @@ GET /precos/42 HTTP/1.1
 Host: precos
 traceparent: <span class="p0">00</span>-<wbr><span class="p1">4bf92f3577b34da6a3ce929d0e0e4736</span>-<wbr><span class="p2">b7ad6b7169203331</span>-<wbr><span class="p3">01</span></pre>
 <p>Se um serviço no meio não repassa o cabeçalho, o trace se parte em dois. Filas também precisam disso: o contexto vai nos metadados da mensagem.</p></div>
-<div class="sub"><h3>Três desenhos para reconhecer numa cascata</h3>
+<div class="sub"><h3 id="tres-desenhos-para-reconhecer-numa-cascata">Três desenhos para reconhecer numa cascata</h3>
 <div class="sig" style="--zone:var(--bg)">
-<div><h3>Escada</h3><div class="pat" aria-hidden="true"><i></i><i class="h" style="width:16%;margin-left:4%"></i><i class="h" style="width:16%;margin-left:22%"></i><i class="h" style="width:16%;margin-left:40%"></i><i class="h" style="width:16%;margin-left:58%"></i><i class="h" style="width:16%;margin-left:76%"></i></div><p>Muitas operações iguais em sequência. Costuma ser N+1: junte numa query só ou faça em paralelo.</p></div>
-<div><h3>Barra dominante</h3><div class="pat" aria-hidden="true"><i></i><i style="width:9%;margin-left:3%"></i><i class="h" style="width:74%;margin-left:14%"></i><i style="width:8%;margin-left:90%"></i></div><p>Um span toma quase todo o tempo. Otimize esse primeiro: acelerar os outros mal muda o total.</p></div>
-<div><h3>Vão vazio</h3><div class="pat" aria-hidden="true"><i></i><i style="width:20%;margin-left:3%"></i><i style="width:18%;margin-left:78%"></i></div><p>O pai está ocupado, mas nenhum filho aparece. É código sem instrumentação ou espera: crie um span manual ali.</p></div>
+<div><h3 id="escada">Escada</h3><div class="pat" aria-hidden="true"><i></i><i class="h" style="width:16%;margin-left:4%"></i><i class="h" style="width:16%;margin-left:22%"></i><i class="h" style="width:16%;margin-left:40%"></i><i class="h" style="width:16%;margin-left:58%"></i><i class="h" style="width:16%;margin-left:76%"></i></div><p>Muitas operações iguais em sequência. Costuma ser N+1: junte numa query só ou faça em paralelo.</p></div>
+<div><h3 id="barra-dominante">Barra dominante</h3><div class="pat" aria-hidden="true"><i></i><i style="width:9%;margin-left:3%"></i><i class="h" style="width:74%;margin-left:14%"></i><i style="width:8%;margin-left:90%"></i></div><p>Um span toma quase todo o tempo. Otimize esse primeiro: acelerar os outros mal muda o total.</p></div>
+<div><h3 id="vao-vazio">Vão vazio</h3><div class="pat" aria-hidden="true"><i></i><i style="width:20%;margin-left:3%"></i><i style="width:18%;margin-left:78%"></i></div><p>O pai está ocupado, mas nenhum filho aparece. É código sem instrumentação ou espera: crie um span manual ali.</p></div>
 </div></div>
 </section>
 
 <section class="band" id="otel">
 <div class="head"><h2>OpenTelemetry é o padrão para gerar e enviar esses dados</h2><p>É um projeto aberto e neutro, também chamado de OTel. Em maio de 2026, <a href="https://www.cncf.io/blog/2026/08/31/opentelemetry-has-graduated-now-what/">alcançou o nível graduado na CNCF</a>, o mais alto da fundação.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: um agente por fornecedor</h3><p>Cada ferramenta tinha a própria biblioteca. Trocar de fornecedor significava reinstrumentar o código.</p><svg id="g3" viewBox="0 0 380 300" role="img" aria-label="Uma aplicação presa a três bibliotecas de fornecedores diferentes."></svg></div>
-<div class="fig"><h3>A solução: instrumentar uma vez</h3><p>A aplicação fala um só protocolo, o OTLP. O Collector recebe, trata e distribui. Trocar de destino vira configuração.</p><svg id="g4" viewBox="0 0 380 300" role="img" aria-label="A aplicação com SDK envia dados ao Collector, que distribui traces, métricas e logs."></svg></div>
+<div class="fig"><h3 id="o-problema-um-agente-por-fornecedor">O problema: um agente por fornecedor</h3><p>Cada ferramenta tinha a própria biblioteca. Trocar de fornecedor significava reinstrumentar o código.</p><svg id="g3" viewBox="0 0 380 300" role="img" aria-label="Uma aplicação presa a três bibliotecas de fornecedores diferentes."></svg></div>
+<div class="fig"><h3 id="a-solucao-instrumentar-uma-vez">A solução: instrumentar uma vez</h3><p>A aplicação fala um só protocolo, o OTLP. O Collector recebe, trata e distribui. Trocar de destino vira configuração.</p><svg id="g4" viewBox="0 0 380 300" role="img" aria-label="A aplicação com SDK envia dados ao Collector, que distribui traces, métricas e logs."></svg></div>
 </div>
-<div class="sub"><h3>O que ele não faz</h3><p>O OpenTelemetry não guarda os dados nem mostra gráficos. Para isso, você escolhe um backend, como Jaeger ou Grafana Tempo.</p></div>
+<div class="sub"><h3 id="o-que-ele-nao-faz">O que ele não faz</h3><p>O OpenTelemetry não guarda os dados nem mostra gráficos. Para isso, você escolhe um backend, como Jaeger ou Grafana Tempo.</p></div>
 <div class="two sub">
-<div><h3>As peças</h3><ul class="plain"><li><strong>API:</strong> o que seu código chama para criar spans e métricas.</li><li><strong>SDK:</strong> processa, amostra e exporta.</li><li><strong>Instrumentação automática:</strong> cobre frameworks, HTTP e bancos com pouco ou nenhum código.</li><li><strong>OTLP:</strong> o protocolo de envio, por gRPC (porta 4317) ou HTTP (4318).</li><li><strong>Collector:</strong> um serviço à parte que agrupa, filtra, remove dados sensíveis e encaminha.</li><li><strong>Convenções semânticas:</strong> nomes padronizados, como <code>http.request.method</code>, para todos falarem a mesma língua.</li></ul></div>
-<div><h3>Na prática, em Python</h3><p>Primeiro, a instrumentação automática, sem mexer no código:</p>
+<div><h3 id="as-pecas">As peças</h3><ul class="plain"><li><strong>API:</strong> o que seu código chama para criar spans e métricas.</li><li><strong>SDK:</strong> processa, amostra e exporta.</li><li><strong>Instrumentação automática:</strong> cobre frameworks, HTTP e bancos com pouco ou nenhum código.</li><li><strong>OTLP:</strong> o protocolo de envio, por gRPC (porta 4317) ou HTTP (4318).</li><li><strong>Collector:</strong> um serviço à parte que agrupa, filtra, remove dados sensíveis e encaminha.</li><li><strong>Convenções semânticas:</strong> nomes padronizados, como <code>http.request.method</code>, para todos falarem a mesma língua.</li></ul></div>
+<div><h3 id="na-pratica-em-python">Na prática, em Python</h3><p>Primeiro, a instrumentação automática, sem mexer no código:</p>
 <pre>pip install opentelemetry-distro \
   opentelemetry-exporter-otlp
 opentelemetry-bootstrap -a install
@@ -250,7 +283,7 @@ with tracer.start_as_current_span("cobrar") as span:
     span.set_attribute("pedido.itens", 3)
     cobrar(pedido)</pre></div>
 </div>
-<div class="sub"><h3>Maturidade por linguagem</h3>
+<div class="sub"><h3 id="maturidade-por-linguagem">Maturidade por linguagem</h3>
 <table class="stack"><thead><tr><th>Linguagem</th><th>Traces</th><th>Métricas</th><th>Logs</th></tr></thead><tbody><tr><td><b>.NET, C++, Go, Java, PHP</b></td><td>Estável</td><td>Estável</td><td>Estável</td></tr><tr><td><b>Python, JavaScript</b></td><td>Estável</td><td>Estável</td><td>Em desenvolvimento</td></tr><tr><td><b>Ruby, Swift, Erlang/Elixir</b></td><td>Estável</td><td>Em desenvolvimento</td><td>Em desenvolvimento</td></tr><tr><td><b>Rust</b></td><td>Beta</td><td>Estável</td><td>Estável</td></tr><tr><td><b>Kotlin</b></td><td>Em desenvolvimento</td><td>Em desenvolvimento</td><td>Em desenvolvimento</td></tr></tbody></table>
 <p class="note" style="margin-top:14px">Fonte: <a href="https://opentelemetry.io/status/">página de status do OpenTelemetry</a>, consultada em dezembro de 2026.</p></div>
 </section>
@@ -258,16 +291,16 @@ with tracer.start_as_current_span("cobrar") as span:
 <section class="band zone" id="amostragem">
 <div class="head"><h2>Amostragem: guarde os traces que importam</h2><p>Guardar tudo sai caro, e a maioria das requisições é igual e saudável. A diferença está em quando você decide o que fica.</p></div>
 <div class="two">
-<div class="lab"><h3>Teste: o que sobra de 100 requisições?</h3><p>● normal &nbsp; ○ lenta &nbsp; ■ com erro</p>
+<div class="lab"><h3 id="teste-o-que-sobra-de-100-requisicoes">Teste: o que sobra de 100 requisições?</h3><p>● normal &nbsp; ○ lenta &nbsp; ■ com erro</p>
 <div class="ctl"><button data-m="all" aria-pressed="false">Guardar tudo</button><button data-m="head" aria-pressed="true">Head 10%</button><button data-m="tail" aria-pressed="false">Tail</button></div>
 <div class="dots" id="dots" role="img" aria-label="Cem requisições, das quais 4 lentas e 3 com erro"></div><p id="res2" aria-live="polite"></p></div>
-<div><h3>Head: decide no começo</h3><p>A escolha é feita por sorteio, antes de saber como a requisição termina. É simples e barata, mas <a href="https://opentelemetry.io/docs/concepts/sampling/">não garante que os erros sejam guardados</a>.</p>
-<h3 style="margin-top:28px">Tail: decide no fim</h3><p>O Collector espera o trace terminar e aplica regras: fica com todos os erros, todas as lentas e um sorteio das normais.</p><p>As normais sorteadas não têm relação com as que falharam: podem ser de qualquer rota. Elas mostram como é um trace saudável, para você comparar. Se quiser, dá para criar regras por serviço ou rota, como guardar mais traces do checkout.</p><p>Em troca, usa mais memória, e todos os spans de um trace precisam chegar à mesma instância.</p>
-<h3 style="margin-top:28px">Cuidado com as contas</h3><p>Calcule métricas antes de amostrar. Se você guarda todos os erros e poucos sucessos, a taxa de erro medida nos traces fica <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector/sampling">distorcida</a>.</p></div>
+<div><h3 id="head-decide-no-comeco">Head: decide no começo</h3><p>A escolha é feita por sorteio, antes de saber como a requisição termina. É simples e barata, mas <a href="https://opentelemetry.io/docs/concepts/sampling/">não garante que os erros sejam guardados</a>.</p>
+<h3 id="tail-decide-no-fim" style="margin-top:28px">Tail: decide no fim</h3><p>O Collector espera o trace terminar e aplica regras: fica com todos os erros, todas as lentas e um sorteio das normais.</p><p>As normais sorteadas não têm relação com as que falharam: podem ser de qualquer rota. Elas mostram como é um trace saudável, para você comparar. Se quiser, dá para criar regras por serviço ou rota, como guardar mais traces do checkout.</p><p>Em troca, usa mais memória, e todos os spans de um trace precisam chegar à mesma instância.</p>
+<h3 id="cuidado-com-as-contas" style="margin-top:28px">Cuidado com as contas</h3><p>Calcule métricas antes de amostrar. Se você guarda todos os erros e poucos sucessos, a taxa de erro medida nos traces fica <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/collector/sampling">distorcida</a>.</p></div>
 </div>
-<div class="sub" id="configurar"><h3>Na prática: você configura, não programa</h3><p>O sorteio e as regras já vêm prontos. O que muda é onde ficam: o head na aplicação, o tail no Collector.</p></div>
+<div class="sub" id="configurar"><h3 id="na-pratica-voce-configura-nao-programa">Na prática: você configura, não programa</h3><p>O sorteio e as regras já vêm prontos. O que muda é onde ficam: o head na aplicação, o tail no Collector.</p></div>
 <div class="two" style="margin-top:20px">
-<div class="fig"><h3>Head, na aplicação Java</h3><svg id="g5" viewBox="0 0 380 96" role="img" aria-label="A aplicação decide, e só os traces sorteados seguem ao Collector e ao backend."></svg>
+<div class="fig"><h3 id="head-na-aplicacao-java">Head, na aplicação Java</h3><svg id="g5" viewBox="0 0 380 96" role="img" aria-label="A aplicação decide, e só os traces sorteados seguem ao Collector e ao backend."></svg>
 <p>Com o agente Java, são variáveis de ambiente:</p>
 <pre>export OTEL_SERVICE_NAME=pedidos
 export OTEL_TRACES_SAMPLER=parentbased_traceidratio
@@ -277,7 +310,7 @@ java -javaagent:opentelemetry-javaagent.jar \
   -jar app.jar</pre>
 <p>O <code>parentbased</code> faz cada serviço seguir a decisão de quem o chamou. Assim, o trace não fica pela metade.</p>
 <p>Sem essas variáveis, <a href="https://opentelemetry.io/docs/languages/java/sampling/">o padrão em Java é guardar tudo</a>.</p></div>
-<div class="fig"><h3>Tail, no Collector</h3><svg id="g6" viewBox="0 0 380 96" role="img" aria-label="A aplicação envia tudo ao Collector, que decide o que segue ao backend."></svg>
+<div class="fig"><h3 id="tail-no-collector">Tail, no Collector</h3><svg id="g6" viewBox="0 0 380 96" role="img" aria-label="A aplicação envia tudo ao Collector, que decide o que segue ao backend."></svg>
 <p>A aplicação envia tudo, e as regras vão no YAML do Collector:</p>
 <pre>processors:
   tail_sampling:
@@ -305,7 +338,7 @@ service:
 <p>O trace fica se atender a qualquer uma das regras. Declare também o <code>otlp</code> e o seu backend em <code>receivers</code> e <code>exporters</code>.</p></div>
 </div>
 <div class="two sub">
-<div><h3>Regra só para uma rota</h3><p>Para guardar metade dos traces do checkout, acrescente esta regra em <code>policies</code>:</p>
+<div><h3 id="regra-so-para-uma-rota">Regra só para uma rota</h3><p>Para guardar metade dos traces do checkout, acrescente esta regra em <code>policies</code>:</p>
 <pre>- name: checkout
   type: and
   and:
@@ -319,22 +352,22 @@ service:
         type: probabilistic
         probabilistic:
           sampling_percentage: 50</pre></div>
-<div><h3>Antes de ligar o tail</h3><ul class="plain"><li><strong>Distribuição:</strong> o <code>tail_sampling</code> <a href="https://pkg.go.dev/github.com/open-telemetry/opentelemetry-collector-contrib/processor/tailsamplingprocessor">vem na versão contrib do Collector e está em beta</a>.</li><li><strong>Espera:</strong> traces mais longos que o <code>decision_wait</code> podem ser avaliados incompletos.</li><li><strong>Vários Collectors:</strong> ponha uma camada na frente com o <code>loadbalancing</code> exporter, para cada trace cair inteiro na mesma instância.</li></ul>
-<h3 style="margin-top:28px">Qual escolher?</h3><p>Com pouco tráfego, guarde tudo. Se o custo incomodar, use o head. Vá para o tail quando perder erros no sorteio virar um problema.</p></div>
+<div><h3 id="antes-de-ligar-o-tail">Antes de ligar o tail</h3><ul class="plain"><li><strong>Distribuição:</strong> o <code>tail_sampling</code> <a href="https://pkg.go.dev/github.com/open-telemetry/opentelemetry-collector-contrib/processor/tailsamplingprocessor">vem na versão contrib do Collector e está em beta</a>.</li><li><strong>Espera:</strong> traces mais longos que o <code>decision_wait</code> podem ser avaliados incompletos.</li><li><strong>Vários Collectors:</strong> ponha uma camada na frente com o <code>loadbalancing</code> exporter, para cada trace cair inteiro na mesma instância.</li></ul>
+<h3 id="qual-escolher" style="margin-top:28px">Qual escolher?</h3><p>Com pouco tráfego, guarde tudo. Se o custo incomodar, use o head. Vá para o tail quando perder erros no sorteio virar um problema.</p></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada etapa</h2></div>
 <div class="two tech">
-<div><h3>Gerar e coletar</h3>
+<div><h3 id="gerar-e-coletar">Gerar e coletar</h3>
 <h4>Instrumentação</h4><ul><li><strong>OpenTelemetry SDK:</strong> escolha padrão para projetos novos</li><li><strong>Java:</strong> agente do OpenTelemetry, Micrometer (Spring)</li><li><strong>Métricas:</strong> bibliotecas cliente do Prometheus</li><li><strong>Sem tocar no código:</strong> instrumentação por eBPF, como Grafana Beyla</li></ul>
 <h4>Coleta</h4><ul><li>OpenTelemetry Collector, Grafana Alloy, Fluent Bit, Vector</li></ul></div>
-<div><h3>Guardar e visualizar</h3>
+<div><h3 id="guardar-e-visualizar">Guardar e visualizar</h3>
 <h4>Código aberto</h4><ul><li><strong>Traces:</strong> Jaeger (<a href="https://pydantic.dev/articles/best-opentelemetry-backends">a v2 usa a base do Collector</a>), Grafana Tempo, Zipkin</li><li><strong>Métricas:</strong> Prometheus, Grafana Mimir</li><li><strong>Logs:</strong> Grafana Loki, OpenSearch</li><li><strong>Tudo em um:</strong> SigNoz, OpenObserve, Uptrace</li><li><strong>Painéis:</strong> Grafana</li></ul>
 <h4>Comerciais e de nuvem</h4><ul><li>Datadog, New Relic, Dynatrace, Honeycomb, Elastic</li><li>AWS X-Ray e CloudWatch, Google Cloud Trace, Azure Monitor</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Instrumentação automática em um serviço</li><li>Jaeger local para ver traces</li><li>trace_id nos logs</li><li>Collector no meio</li><li>Amostragem e alertas</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Instrumentação automática em um serviço</li><li>Jaeger local para ver traces</li><li>trace_id nos logs</li><li>Collector no meio</li><li>Amostragem e alertas</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="sub"><p>Veja também: <a href="/banco">Como escalar um banco de dados</a></p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
@@ -388,6 +421,19 @@ const tick=()=>{if(stop)return;paint(at());requestAnimationFrame(tick)};
 $('rows').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.i;wf();$('rows').children[sel].focus()}};
 const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
 press('[data-s]',b=>{sc=b.dataset.s;sel=sc==='ok'?0:7;t0=performance.now();wf()});t0=performance.now();wf();tick();
+
+// Percentis: 100 requisições por cenário, em [tempo em ms, quantidade]. O ciclo de 14 s começa já completo.
+const PM=[50,80,100,200,500,1000,2000,5000],PS={ok:[[50,30],[80,30],[100,20],[200,15],[500,4],[2000,1]],all:[[200,35],[500,40],[1000,20],[2000,4],[5000,1]],tail:[[50,30],[80,30],[100,20],[200,15],[5000,5]]};
+const PT={ok:'Quase todo mundo é atendido rápido, e até o p99 é aceitável.',all:'Os três percentis subiram juntos. O problema é geral.',tail:'O p50 e o p90 nem se mexeram, mas 5 pessoas esperaram 5 segundos. E a média, de 339 ms, não foi a espera de ninguém.'};
+const pc=k=>{const v=PS[k].flatMap(([m,n])=>Array(n).fill(m)),q=p=>v[p-1],C=14,at=PM.map(()=>0),X=i=>8+i*46;
+const an=(a,t,y)=>`<animate attributeName="${a}" values="${y}" keyTimes="${t}" dur="${C}s" begin="-10s" repeatCount="indefinite"/>`;
+const dots=v.map((m,i)=>{const c=PM.indexOf(m),n=at[c]++,x=X(c)+7+n%4*10,y=196-Math.floor(n/4)*11,s=i*37%100*.05/C+.002,e=s+.05,K=`0;${s.toFixed(4)};${e.toFixed(4)};.97;1`;
+return `<g opacity="1">${an('opacity',K,'0;0;1;1;0')}<g><animateTransform attributeName="transform" type="translate" values="0 ${60-y};0 ${60-y};0 0;0 0;0 0" keyTimes="${K}" dur="${C}s" begin="-10s" repeatCount="indefinite"/>${m<1000?`<circle class="r" cx="${x}" cy="${y}" r="4.2"/>`:`<rect class="w" x="${x-4}" y="${y-4}" width="8" height="8"/>`}</g></g>`}).join('');
+const flags=[50,90,99].map((p,i)=>{const x=X(PM.indexOf(q(p)))+44,y=16+i*20,s=.44+i*.05;return `<g>${an('opacity',`0;${s.toFixed(2)};${(s+.03).toFixed(2)};.97;1`,'0;0;1;1;0')}<path d="M${x} ${y-12}V204" class="pl${i}" fill="none" stroke-width="2"/><text class="t" x="${x-6}" y="${y}" text-anchor="end" font-weight="600">p${p}</text></g>`}).join('');
+$('pc').innerHTML=dots+flags+'<path class="e" d="M4 205H376"/>'+PM.map((m,i)=>label([X(i)+23,222,m,'middle'])).join('')+label([190,242,'tempo de resposta, em ms','middle']);
+const f=m=>m<1000?m+' ms':(m/1000).toLocaleString('pt-BR')+' s';
+$('pcn').innerHTML=[['média',Math.round(v.reduce((a,b)=>a+b)/100)],['p50',q(50)],['p90',q(90)],['p99',q(99)]].map(([n,m])=>`<div><b>${f(m)}</b><span>${n}</span></div>`).join('');$('pct').textContent=PT[k]};
+press('[data-p]',b=>{pc(b.dataset.p);const s=$('pc');s.setCurrentTime(s.animationsPaused()?0:4)});pc('ok');
 
 const cb=[...document.querySelectorAll('[data-c]')];
 const card=()=>{const on=cb.filter(b=>b.getAttribute('aria-pressed')==='true'),n=on.reduce((p,b)=>p*b.dataset.c,1);

@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/deploys" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/deploys" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
 .in{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0}.in span{display:grid;place-items:center;height:38px;border-radius:5px;font-weight:600;font-size:14px;border:2px solid #191917;background:#fffefa;color:#191917}.in .n2{background:var(--blue);border-color:var(--blue);color:#faf9f5}.in .id{background:none;border-style:dashed}.in .n2.id{color:var(--blue)}.in .st{border:2px dashed #a39c8a;background:none;color:#5b5850}.in .of{border-color:#e4dccb;background:none}
@@ -170,10 +182,10 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Duas versões no ar ao mesmo tempo</h2><p>Parar a antiga para ligar a nova deixa um buraco. Se as duas convivem por alguns minutos, o buraco some, e voltar atrás fica fácil.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: trocar de uma vez</h3><p>Enquanto a versão nova inicia, ninguém é atendido. E, se ela tiver um defeito, todos descobrem juntos.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="As pessoas ficam sem resposta enquanto a versão nova inicia."></svg></div>
-<div class="fig"><h3>A solução: mudar aos poucos</h3><p>O <a href="/balanceamento">balanceador</a> manda uma parte para a versão nova. Se ela vai bem, a parte cresce. Se vai mal, volta a zero.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="O balanceador manda quase tudo para a versão 1 e um pouco para a versão 2."></svg></div>
+<div class="fig"><h3 id="o-problema-trocar-de-uma-vez">O problema: trocar de uma vez</h3><p>Enquanto a versão nova inicia, ninguém é atendido. E, se ela tiver um defeito, todos descobrem juntos.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="As pessoas ficam sem resposta enquanto a versão nova inicia."></svg></div>
+<div class="fig"><h3 id="a-solucao-mudar-aos-poucos">A solução: mudar aos poucos</h3><p>O <a href="/balanceamento">balanceador</a> manda uma parte para a versão nova. Se ela vai bem, a parte cresce. Se vai mal, volta a zero.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="O balanceador manda quase tudo para a versão 1 e um pouco para a versão 2."></svg></div>
 </div>
-<div class="sub"><h3>Publicar não é lançar</h3><p><strong>Publicar</strong> é pôr o código no servidor. <strong>Lançar</strong> é deixar as pessoas usarem. Separar os dois tira o medo da publicação: o código novo pode estar lá há dias, desligado.</p></div>
+<div class="sub"><h3 id="publicar-nao-e-lancar">Publicar não é lançar</h3><p><strong>Publicar</strong> é pôr o código no servidor. <strong>Lançar</strong> é deixar as pessoas usarem. Separar os dois tira o medo da publicação: o código novo pode estar lá há dias, desligado.</p></div>
 </section>
 
 <section class="band zone" id="estrategias">
@@ -184,25 +196,25 @@ pre{overflow-x:auto}
 <tr><td><b>Blue-green</b></td><td>Monta um conjunto novo inteiro e vira a chave</td><td>O dobro, por um tempo</td><td>Segundos: vira a chave de volta</td></tr>
 <tr><td><b>Canary</b></td><td>Manda 5% das pessoas, observa e aumenta</td><td>Poucos</td><td>Segundos, e poucos foram afetados</td></tr></tbody></table>
 <div class="duo">
-<div><h3>O que observar no canary</h3><ul class="plain"><li>Taxa de erro e tempo de resposta, <strong>comparando as duas versões no mesmo momento</strong>.</li><li>Um número do negócio, como compras concluídas. Um botão que sumiu não gera erro nenhum.</li><li>Tudo isso vem da <a href="/observabilidade">observabilidade</a>. Sem ela, o canary só atrasa a descoberta.</li></ul></div>
-<div><h3>De onde vem o nome</h3><p>Mineiros levavam um canário para a mina: ele sentia o gás antes deles. Aqui, um grupo pequeno sente o defeito antes de todos.</p><p>Blue-green são só dois nomes sem ordem, para ninguém achar que um ambiente vale mais que o outro.</p></div>
+<div><h3 id="o-que-observar-no-canary">O que observar no canary</h3><ul class="plain"><li>Taxa de erro e tempo de resposta, <strong>comparando as duas versões no mesmo momento</strong>.</li><li>Um número do negócio, como compras concluídas. Um botão que sumiu não gera erro nenhum.</li><li>Tudo isso vem da <a href="/observabilidade">observabilidade</a>. Sem ela, o canary só atrasa a descoberta.</li></ul></div>
+<div><h3 id="de-onde-vem-o-nome">De onde vem o nome</h3><p>Mineiros levavam um canário para a mina: ele sentia o gás antes deles. Aqui, um grupo pequeno sente o defeito antes de todos.</p><p>Blue-green são só dois nomes sem ordem, para ninguém achar que um ambiente vale mais que o outro.</p></div>
 </div>
 </section>
 
 <section class="band" id="flags">
 <div class="head"><h2>Feature flags: ligar sem publicar</h2><p>Uma flag é um <code>if</code> que você controla de fora. O código novo vai junto com o resto, desligado, e você decide quando e para quem ligar.</p></div>
 <div class="two">
-<div class="lab"><h3>Teste: abra aos poucos para 50 pessoas</h3>
+<div class="lab"><h3 id="teste-abra-aos-poucos-para-50-pessoas">Teste: abra aos poucos para 50 pessoas</h3>
 <div class="ctl"><button data-p="0" aria-pressed="false">0%</button><button data-p="10" aria-pressed="true">10%</button><button data-p="30" aria-pressed="false">30%</button><button data-p="100" aria-pressed="false">100%</button></div>
 <div class="pp" id="pp" aria-hidden="true"></div><p id="pt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
-<div><h3>Para que servem</h3><ul class="plain"><li><strong>Lançar aos poucos:</strong> 10% hoje, 100% na sexta.</li><li><strong>Botão de emergência:</strong> desligar uma parte cara ou com defeito em segundos.</li><li><strong>Experimento:</strong> metade vê uma tela, metade vê outra.</li><li><strong>Permissão:</strong> um recurso só para o plano pago. Essa é a única que fica para sempre.</li></ul>
+<div><h3 id="para-que-servem">Para que servem</h3><ul class="plain"><li><strong>Lançar aos poucos:</strong> 10% hoje, 100% na sexta.</li><li><strong>Botão de emergência:</strong> desligar uma parte cara ou com defeito em segundos.</li><li><strong>Experimento:</strong> metade vê uma tela, metade vê outra.</li><li><strong>Permissão:</strong> um recurso só para o plano pago. Essa é a única que fica para sempre.</li></ul>
 <p style="margin-top:14px"><strong>O preço:</strong> cada flag dobra os caminhos possíveis no código. Marque uma data para apagar cada uma, e apague.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="banco">
 <div class="head"><h2>O banco é um só para as duas versões</h2><p>Aqui mora o erro mais traiçoeiro. O código volta atrás em segundos. Uma coluna apagada, não.</p></div>
-<div class="lab"><h3>Teste: mudar a coluna “nome” para “nome_completo”</h3>
+<div class="lab"><h3 id="teste-mudar-a-coluna-nome-para-nome">Teste: mudar a coluna “nome” para “nome_completo”</h3>
 <div class="ctl"><button data-d="0" aria-pressed="true">Renomear direto</button><button data-d="1" aria-pressed="false">1. Criar a nova</button><button data-d="2" aria-pressed="false">2. Gravar nas duas</button><button data-d="3" aria-pressed="false">3. Ler da nova</button><button data-d="4" aria-pressed="false">4. Apagar a antiga</button></div>
 <div class="two" style="margin-top:8px"><div class="ev" id="dv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="db"></p><p id="dp"></p></div></div></div>
 <p>Essa técnica se chama <strong>expandir e contrair</strong>. Primeiro você só acrescenta. Depois muda o código. E só apaga quando nenhuma versão no ar usa mais o antigo. A regra que resume: <strong>o banco precisa servir à versão atual e à anterior</strong>.</p>
@@ -217,7 +229,7 @@ pre{overflow-x:auto}
 <section class="band zone" id="codigo">
 <div class="head"><h2>Na prática, com Kubernetes e Java</h2></div>
 <div class="two">
-<div><h3>1. Rolling, sem perder capacidade</h3><p>O Kubernetes já faz rolling. Por padrão, ele aceita ficar com até <a href="https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/">25% a menos</a>. Com zero, só desliga um antigo quando um novo está pronto.</p>
+<div><h3 id="1-rolling-sem-perder-capacidade">1. Rolling, sem perder capacidade</h3><p>O Kubernetes já faz rolling. Por padrão, ele aceita ficar com até <a href="https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/">25% a menos</a>. Com zero, só desliga um antigo quando um novo está pronto.</p>
 <pre>spec:
   replicas: 8
   strategy:
@@ -238,11 +250,11 @@ pre{overflow-x:auto}
             preStop:
               sleep:
                 seconds: 10</pre>
-<h3 style="margin-top:28px">2. Tempo para terminar</h3><p>No Spring Boot atual, o desligamento gradual <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">já vem ligado</a>. Nas versões antigas, era preciso ativar. Aqui você só ajusta o prazo, que deve caber nos 45 segundos acima.</p>
+<h3 id="2-tempo-para-terminar" style="margin-top:28px">2. Tempo para terminar</h3><p>No Spring Boot atual, o desligamento gradual <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">já vem ligado</a>. Nas versões antigas, era preciso ativar. Aqui você só ajusta o prazo, que deve caber nos 45 segundos acima.</p>
 <pre>spring:
   lifecycle:
     timeout-per-shutdown-phase: 30s</pre></div>
-<div><h3>3. Uma feature flag</h3><p>O OpenFeature é um padrão aberto: o código fica igual, e você troca o fornecedor por trás. O <code>false</code> é o valor usado se o serviço de flags estiver fora do ar.</p>
+<div><h3 id="3-uma-feature-flag">3. Uma feature flag</h3><p>O OpenFeature é um padrão aberto: o código fica igual, e você troca o fornecedor por trás. O <code>false</code> é o valor usado se o serviço de flags estiver fora do ar.</p>
 <pre>var pessoa =
   new ImmutableContext(cliente.id());
 
@@ -251,7 +263,7 @@ if (flags.getBooleanValue(
   return checkoutNovo.abrir(carrinho);
 }
 return checkout.abrir(carrinho);</pre>
-<h3 style="margin-top:28px">4. A mudança no banco</h3><p>São arquivos do Flyway, publicados em momentos diferentes. O último só vai depois que a versão antiga saiu do ar.</p>
+<h3 id="4-a-mudanca-no-banco" style="margin-top:28px">4. A mudança no banco</h3><p>São arquivos do Flyway, publicados em momentos diferentes. O último só vai depois que a versão antiga saiu do ar.</p>
 <pre>-- V12__nova_coluna.sql
 ALTER TABLE cliente
   ADD COLUMN nome_completo text;
@@ -271,24 +283,24 @@ ALTER TABLE cliente
 <section class="band" id="quando">
 <div class="head"><h2>Qual usar</h2><p>Comece pelo rolling, que quase toda plataforma já oferece. Suba de nível conforme o risco.</p></div>
 <div class="duo">
-<div><h3>Rolling</h3><p>O dia a dia da maioria dos times. Precisa só de uma boa verificação de “estou pronto”.</p></div>
-<div><h3>Blue-green</h3><p>Quando voltar atrás na hora é essencial, ou quando você quer testar o ambiente novo inteiro antes de abrir.</p></div>
-<div><h3>Canary</h3><p>Quando há muitas pessoas usando e bons gráficos. Com pouco movimento, 5% não mostra nada.</p></div>
-<div><h3>Parar mesmo</h3><p>Um sistema interno que ninguém usa à noite pode parar por dois minutos. Simples também é uma boa escolha.</p></div>
+<div><h3 id="rolling">Rolling</h3><p>O dia a dia da maioria dos times. Precisa só de uma boa verificação de “estou pronto”.</p></div>
+<div><h3 id="blue-green">Blue-green</h3><p>Quando voltar atrás na hora é essencial, ou quando você quer testar o ambiente novo inteiro antes de abrir.</p></div>
+<div><h3 id="canary">Canary</h3><p>Quando há muitas pessoas usando e bons gráficos. Com pouco movimento, 5% não mostra nada.</p></div>
+<div><h3 id="parar-mesmo">Parar mesmo</h3><p>Um sistema interno que ninguém usa à noite pode parar por dois minutos. Simples também é uma boa escolha.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada parte</h2></div>
 <div class="two tech">
-<div><h3>Trocar a versão</h3>
+<div><h3 id="trocar-a-versao">Trocar a versão</h3>
 <h4>Kubernetes</h4><ul><li><strong>Rolling:</strong> já incluído no Deployment</li><li><strong>Canary e blue-green:</strong> Argo Rollouts, Flagger</li><li><strong>Publicar a partir do Git:</strong> Argo CD, Flux</li></ul>
 <h4>Na nuvem</h4><ul><li>AWS CodeDeploy, Google Cloud Run, Azure App Service, Vercel</li></ul></div>
-<div><h3>Ligar aos poucos</h3>
+<div><h3 id="ligar-aos-poucos">Ligar aos poucos</h3>
 <h4>Feature flags</h4><ul><li><strong>Padrão aberto:</strong> OpenFeature</li><li><strong>Código aberto:</strong> Unleash, Flagsmith, flagd</li><li><strong>Pagos:</strong> LaunchDarkly, ConfigCat</li></ul>
 <h4>Mudanças no banco</h4><ul><li>Flyway, Liquibase</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Dois servidores e um balanceador</li><li>Rolling com “estou pronto”</li><li>Desligar com calma</li><li>Banco que serve às duas versões</li><li>Flags e canary no que é arriscado</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Dois servidores e um balanceador</li><li>Rolling com “estou pronto”</li><li>Desligar com calma</li><li>Banco que serve às duas versões</li><li>Flags e canary no que é arriscado</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

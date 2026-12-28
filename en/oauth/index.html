@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/oauth" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/oauth" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .sim .stp{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:15px}.sim .cy{display:block;background:#191917;color:#f5f3ec;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0 0;min-height:4.4em;overflow-wrap:anywhere}
 .jwt{font:600 15px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#191917;border-radius:8px;padding:16px 18px;margin:16px 0;color:#cfcabb}.jwt .a{color:#8fc4e0}.jwt .b{color:#f3a183}.jwt .c{color:#f4dc9b}
@@ -171,10 +183,10 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>A badge instead of the key</h2><p>In OAuth, only the <strong>authorization server</strong> checks your password. The app gets an <strong>access token</strong> and shows it to the API, like a badge.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: the password everywhere</h3><p>Each app stores your password. If one of them leaks, every place is open. To cut one off, you change the password and break the others.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="The same password stored in three apps."></svg></div>
-<div class="fig"><h3>The solution: one token per app</h3><p>Each token says who it is for, what it allows and how long it lasts. You can cancel one without touching the others.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Three apps, each with a token with different permissions."></svg></div>
+<div class="fig"><h3 id="o-problema-a-senha-espalhada">The problem: the password everywhere</h3><p>Each app stores your password. If one of them leaks, every place is open. To cut one off, you change the password and break the others.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="The same password stored in three apps."></svg></div>
+<div class="fig"><h3 id="a-solucao-um-token-para-cada-app">The solution: one token per app</h3><p>Each token says who it is for, what it allows and how long it lasts. You can cancel one without touching the others.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Three apps, each with a token with different permissions."></svg></div>
 </div>
-<div class="sub"><h3>Three names that get mixed up</h3>
+<div class="sub"><h3 id="tres-nomes-que-se-confundem">Three names that get mixed up</h3>
 <table class="stack"><thead><tr><th>Name</th><th>What it is</th><th>Answers</th></tr></thead><tbody>
 <tr><td><b>OAuth 2</b></td><td>A protocol for granting access</td><td>What may this app do?</td></tr>
 <tr><td><b>OpenID Connect</b></td><td>An identity layer on top of OAuth</td><td>Who is this person?</td></tr>
@@ -184,7 +196,7 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="pkce">
 <div class="head"><h2>PKCE: a stolen code is worthless</h2><p>The code from step 3 goes through the browser, where it can be intercepted. PKCE proves that whoever exchanges the code is the same app that started the login.</p></div>
-<div class="lab"><h3>Try it: someone intercepted the code</h3>
+<div class="lab"><h3 id="teste-alguem-interceptou-o-codigo">Try it: someone intercepted the code</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">Without PKCE</button><button data-p="1" aria-pressed="false">With PKCE</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="pk"></div><div aria-live="polite"><p class="big" id="pkr"></p><p id="pkt"></p></div></div></div>
 <ol class="steps sub" style="--zone:var(--bg)"><li><b>code_verifier</b>A secret the app generates at random for each login. It keeps it to itself.</li><li><b>code_challenge</b>The SHA-256 of that secret. It is sent at the start, and whoever sees it can't work out the original.</li><li><b>At the exchange</b>The app shows the secret. The server computes the SHA-256 and compares it with what it got earlier.</li></ol>
@@ -192,7 +204,7 @@ pre{overflow-x:auto}
 
 <section class="band" id="jwt">
 <div class="head"><h2>JWT: three parts separated by dots</h2><p>A JWT is a signed text. The first two parts are JSON in Base64, a format <strong>anyone can read</strong>. The third proves nothing was changed.</p></div>
-<div class="lab"><h3>Try it: does the API accept this token?</h3>
+<div class="lab"><h3 id="teste-a-api-aceita-este-token">Try it: does the API accept this token?</h3>
 <div class="ctl"><button data-j="0" aria-pressed="true">Original</button><button data-j="1" aria-pressed="false">Change ana to admin</button><button data-j="2" aria-pressed="false">Expired</button><button data-j="3" aria-pressed="false">Made for another API</button></div>
 <p class="jwt" id="tok"></p>
 <div class="jp"><div><h4 class="a">Header</h4><pre id="jh"></pre></div><div><h4 class="b">Payload</h4><pre id="jd"></pre></div><div><h4 class="c">Signature</h4><p style="margin:0;font-size:15px">Computed with the server's key over the first two parts. Change one letter and it no longer matches.</p></div></div>
@@ -204,12 +216,12 @@ pre{overflow-x:auto}
 <section class="band zone" id="validar">
 <div class="head"><h2>Reading a token is not validating it</h2><p>Decoding is easy, and that makes it dangerous: it looks like it worked. The API has to check everything before trusting it.</p></div>
 <div class="duo">
-<div><h3>What to check</h3><ul class="plain"><li><strong>Signature</strong>, with the server's public key and only with the algorithms you expect.</li><li><strong><code>iss</code></strong>: who issued it.</li><li><strong><code>aud</code></strong>: whether it was made for your API.</li><li><strong><code>exp</code></strong>: whether it is still valid.</li><li><strong><code>scope</code></strong>: whether it allows this operation.</li></ul></div>
-<div><h3>What the token doesn't solve</h3><p>The <code>scope</code> says the app may read orders. It doesn't say <strong>which ones</strong>. The API still has to check that order 42 really belongs to Ana.</p><p>Forgetting this check is one of the most common API flaws: just change the number in the address to see someone else's order.</p></div>
+<div><h3 id="o-que-conferir">What to check</h3><ul class="plain"><li><strong>Signature</strong>, with the server's public key and only with the algorithms you expect.</li><li><strong><code>iss</code></strong>: who issued it.</li><li><strong><code>aud</code></strong>: whether it was made for your API.</li><li><strong><code>exp</code></strong>: whether it is still valid.</li><li><strong><code>scope</code></strong>: whether it allows this operation.</li></ul></div>
+<div><h3 id="o-que-o-token-nao-resolve">What the token doesn't solve</h3><p>The <code>scope</code> says the app may read orders. It doesn't say <strong>which ones</strong>. The API still has to check that order 42 really belongs to Ana.</p><p>Forgetting this check is one of the most common API flaws: just change the number in the address to see someone else's order.</p></div>
 </div>
 <div class="two sub">
-<div><h3>How do you cancel a JWT?</h3><p>This is its weak spot. Since the API checks it on its own, it never hears that the token was cancelled. The usual way out:</p><ul class="plain"><li><strong>A short access token</strong>, 5 to 15 minutes.</li><li><strong>A longer refresh token</strong>, used only to ask the server for another access token, which it can refuse.</li><li><strong>Rotation:</strong> each refresh token works once. If an old one shows up again, someone copied it, and everything is cancelled.</li></ul></div>
-<div><h3>JWT or opaque token?</h3>
+<div><h3 id="como-cancelar-um-jwt">How do you cancel a JWT?</h3><p>This is its weak spot. Since the API checks it on its own, it never hears that the token was cancelled. The usual way out:</p><ul class="plain"><li><strong>A short access token</strong>, 5 to 15 minutes.</li><li><strong>A longer refresh token</strong>, used only to ask the server for another access token, which it can refuse.</li><li><strong>Rotation:</strong> each refresh token works once. If an old one shows up again, someone copied it, and everything is cancelled.</li></ul></div>
+<div><h3 id="jwt-ou-token-opaco">JWT or opaque token?</h3>
 <table class="stack"><thead><tr><th></th><th>JWT</th><th>Opaque</th></tr></thead><tbody>
 <tr><td><b>Checking</b></td><td>The API itself, no network</td><td>Asks the server</td></tr>
 <tr><td><b>Cancelling</b></td><td>Only when it expires</td><td>Right away</td></tr>
@@ -226,13 +238,13 @@ pre{overflow-x:auto}
 <tr><td><b>A TV or terminal without a proper keyboard</b></td><td>Device authorization</td></tr>
 <tr><td><b>Implicit and direct password</b></td><td>Don't use them any more</td></tr></tbody></table>
 <p style="margin-top:20px">The official security guidance, <a href="https://www.rfc-editor.org/info/rfc9700">RFC 9700</a>, advises against implicit and forbids the password flow. <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/">OAuth 2.1</a>, which gathers these rules, was still a draft in December 2026.</p>
-<div class="sub"><h3>Care in the app</h3><ul class="plain"><li><strong>In the browser, avoid keeping tokens in <code>localStorage</code>:</strong> any script on the page can read it. Prefer a backend that holds the tokens and hands out an <code>HttpOnly</code> cookie.</li><li><strong>On mobile,</strong> use the system vault: Keychain or Keystore.</li><li><strong>Exact return address:</strong> register the full URL, with no wildcards.</li><li><strong>Ask for little:</strong> only the scopes the app uses.</li></ul></div>
+<div class="sub"><h3 id="cuidados-no-app">Care in the app</h3><ul class="plain"><li><strong>In the browser, avoid keeping tokens in <code>localStorage</code>:</strong> any script on the page can read it. Prefer a backend that holds the tokens and hands out an <code>HttpOnly</code> cookie.</li><li><strong>On mobile,</strong> use the system vault: Keychain or Keystore.</li><li><strong>Exact return address:</strong> register the full URL, with no wildcards.</li><li><strong>Ask for little:</strong> only the scopes the app uses.</li></ul></div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>In practice, in Java with Spring Security</h2><p>Don't write the validation by hand. Spring fetches the server's public key and checks the signature, issuer and expiry.</p></div>
 <div class="two">
-<div><h3>1. Whom to accept</h3><p>Set the <code>audience</code> too: it isn't checked without this line.</p>
+<div><h3 id="1-de-quem-aceitar">1. Whom to accept</h3><p>Set the <code>audience</code> too: it isn't checked without this line.</p>
 <pre>spring:
   security:
     oauth2:
@@ -240,7 +252,7 @@ pre{overflow-x:auto}
         jwt:
           issuer-uri: https://login.example.com
           audiences: orders-api</pre>
-<h3 style="margin-top:28px">2. What each scope allows</h3>
+<h3 id="2-o-que-cada-escopo-permite" style="margin-top:28px">2. What each scope allows</h3>
 <pre>@Bean
 SecurityFilterChain api(HttpSecurity http)
     throws Exception {
@@ -253,7 +265,7 @@ SecurityFilterChain api(HttpSecurity http)
       .jwt(Customizer.withDefaults()))
     .build();
 }</pre></div>
-<div><h3>3. Check the owner</h3><p>The query already includes who is asking. If the order belongs to someone else, the answer is 404.</p>
+<div><h3 id="3-conferir-o-dono">3. Check the owner</h3><p>The query already includes who is asking. If the order belongs to someone else, the answer is 404.</p>
 <pre>@GetMapping("/orders/{id}")
 Order get(
     @PathVariable UUID id,
@@ -264,20 +276,20 @@ Order get(
       id, token.getSubject())
     .orElseThrow(NotFound::new);
 }</pre>
-<h3 style="margin-top:28px">Mistakes that show up a lot</h3><ul class="plain"><li>Using the ID token to call the API.</li><li>Decoding the JWT without checking the signature.</li><li>Writing the whole token to the logs.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports and the data access classes are left out.</p></div>
+<h3 id="erros-que-aparecem-muito" style="margin-top:28px">Mistakes that show up a lot</h3><ul class="plain"><li>Using the ID token to call the API.</li><li>Decoding the JWT without checking the signature.</li><li>Writing the whole token to the logs.</li></ul><p class="note" style="margin-top:14px">The examples are shortened: imports and the data access classes are left out.</p></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each role</h2><p>Don't build your own login server. It is a lot of work, and a mistake is expensive.</p></div>
 <div class="two tech">
-<div><h3>Authorization server</h3>
+<div><h3 id="servidor-de-autorizacao">Authorization server</h3>
 <h4>Open source</h4><ul><li>Keycloak, Ory Hydra, Authentik, Zitadel</li><li>Spring Authorization Server, to build your own on Spring</li></ul>
 <h4>Managed</h4><ul><li>Auth0, Okta, Microsoft Entra ID, Amazon Cognito, Firebase Authentication</li></ul></div>
-<div><h3>In the app and the API</h3>
+<div><h3 id="no-app-e-na-api">In the app and the API</h3>
 <h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring Security, Quarkus OIDC, Nimbus JOSE + JWT</li><li><strong>Node:</strong> jose, openid-client, Auth.js</li><li><strong>.NET:</strong> ASP.NET Core JwtBearer, Duende IdentityServer</li><li><strong>Python:</strong> Authlib, PyJWT</li><li><strong>Mobile:</strong> AppAuth (iOS, Android)</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>Choose a ready-made server</li><li>Login with code + PKCE</li><li>Validate everything in the API</li><li>Check who owns the data</li><li>Short tokens, with rotation</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>Choose a ready-made server</li><li>Login with code + PKCE</li><li>Validate everything in the API</li><li>Check who owns the data</li><li>Short tokens, with rotation</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

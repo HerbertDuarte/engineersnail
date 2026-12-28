@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/testing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/testing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .su{display:grid;gap:8px}.su button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;width:100%;background:#fffefa;border:1px solid #a39c8a;color:#191917;padding:8px 12px}
 .hero .su button[aria-pressed=true]{background:#fffefa;color:#191917;border-color:#191917}.su .ck{width:20px;height:20px;border:2px solid #191917;border-radius:4px;display:grid;place-items:center;font-size:14px;line-height:1}.su button[aria-pressed=false]{opacity:.55}
@@ -173,17 +185,17 @@ pre{overflow-x:auto}
 <div class="head"><h2>Quatro redes, uma embaixo da outra</h2><p>Cada tipo de teste enxerga um pedaço diferente. Os de cima são rápidos e apontam o lugar exato. Os de baixo veem o sistema inteiro, mas demoram.</p></div>
 <ol class="steps"><li><b>Unidade</b>Uma regra sozinha, sem banco nem rede. “Compra de R$ 100 ganha 10%?”</li><li><b>Contrato</b>O combinado entre dois serviços. “O frete ainda devolve o campo preço?”</li><li><b>Integração</b>O seu código com uma peça de verdade, como o banco. “Este SQL funciona?”</li><li><b>Ponta a ponta</b>A tela, os serviços e o banco juntos. “Dá para comprar?”</li></ol>
 <div class="two sub">
-<div class="fig"><h3>O problema: só testar pela tela</h3><p>Muitos testes lentos em cima, quase nada embaixo. A bateria leva uma hora, falha por motivos estranhos, e as pessoas param de olhar.</p><svg id="f1" viewBox="0 0 380 190" role="img" aria-label="Pirâmide invertida: muitos testes de ponta a ponta e poucos de unidade."></svg></div>
-<div class="fig"><h3>A solução: a pirâmide</h3><p>Muitos testes rápidos na base, menos no meio e poucos no topo, só para os caminhos mais importantes, como comprar e fazer login.</p><svg id="f2" viewBox="0 0 380 190" role="img" aria-label="Pirâmide: muitos testes de unidade, menos de integração e poucos de ponta a ponta."></svg></div>
+<div class="fig"><h3 id="o-problema-so-testar-pela-tela">O problema: só testar pela tela</h3><p>Muitos testes lentos em cima, quase nada embaixo. A bateria leva uma hora, falha por motivos estranhos, e as pessoas param de olhar.</p><svg id="f1" viewBox="0 0 380 190" role="img" aria-label="Pirâmide invertida: muitos testes de ponta a ponta e poucos de unidade."></svg></div>
+<div class="fig"><h3 id="a-solucao-a-piramide">A solução: a pirâmide</h3><p>Muitos testes rápidos na base, menos no meio e poucos no topo, só para os caminhos mais importantes, como comprar e fazer login.</p><svg id="f2" viewBox="0 0 380 190" role="img" aria-label="Pirâmide: muitos testes de unidade, menos de integração e poucos de ponta a ponta."></svg></div>
 </div>
 </section>
 
 <section class="band zone" id="unidade">
 <div class="head"><h2>Teste o resultado, não o caminho</h2><p>Um bom teste de unidade falha quando o programa está errado, e só então. Se ele quebra a cada arrumação do código, vira um peso.</p></div>
-<div class="lab"><h3>Teste: dois estilos, duas mudanças</h3>
+<div class="lab"><h3 id="teste-dois-estilos-duas-mudancas">Teste: dois estilos, duas mudanças</h3>
 <div class="ctl"><button data-u="0" aria-pressed="true">Confere o resultado</button><button data-u="1" aria-pressed="false">Confere o caminho</button></div>
 <div class="rq"><div><pre id="uc"></pre></div><div><div class="ev" id="ue" style="margin-top:0"></div><p id="ut" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
-<h3>Dublês: quem fica no lugar da peça de verdade</h3>
+<h3 id="dubles-quem-fica-no-lugar-da-peca">Dublês: quem fica no lugar da peça de verdade</h3>
 <table class="stack"><thead><tr><th>Nome</th><th>O que faz</th><th>Use para</th></tr></thead><tbody>
 <tr><td><b>Stub</b></td><td>Devolve uma resposta combinada</td><td>“Suponha que o frete custa 20”</td></tr>
 <tr><td><b>Fake</b></td><td>Funciona de verdade, mas simples</td><td>Um repositório que guarda em memória</td></tr>
@@ -193,14 +205,14 @@ pre{overflow-x:auto}
 <section class="band" id="integracao">
 <div class="head"><h2>Integração: use a peça de verdade</h2><p>Um banco de mentira aceita coisas que o verdadeiro recusa. Hoje dá para subir um PostgreSQL real em um contêiner só para o teste e jogá-lo fora depois.</p></div>
 <div class="duo">
-<div><h3>O que só o banco real mostra</h3><ul class="plain"><li>Um SQL escrito para o PostgreSQL, como <code>ON CONFLICT</code>.</li><li>Regras do banco: <code>UNIQUE</code>, chaves, tamanhos.</li><li>Duas <a href="/transacoes">transações</a> ao mesmo tempo.</li><li>Os arquivos que <a href="/deploy#banco">mudam o banco</a>, rodados do zero.</li></ul></div>
-<div><h3>Como manter rápido</h3><ul class="plain"><li>Suba o contêiner uma vez e use em todos os testes.</li><li>Desfaça os dados ao fim de cada teste, com um <em>rollback</em>.</li><li>Teste a conversa com o banco. As regras de negócio ficam nos testes de unidade.</li></ul></div>
+<div><h3 id="o-que-so-o-banco-real-mostra">O que só o banco real mostra</h3><ul class="plain"><li>Um SQL escrito para o PostgreSQL, como <code>ON CONFLICT</code>.</li><li>Regras do banco: <code>UNIQUE</code>, chaves, tamanhos.</li><li>Duas <a href="/transacoes">transações</a> ao mesmo tempo.</li><li>Os arquivos que <a href="/deploy#banco">mudam o banco</a>, rodados do zero.</li></ul></div>
+<div><h3 id="como-manter-rapido">Como manter rápido</h3><ul class="plain"><li>Suba o contêiner uma vez e use em todos os testes.</li><li>Desfaça os dados ao fim de cada teste, com um <em>rollback</em>.</li><li>Teste a conversa com o banco. As regras de negócio ficam nos testes de unidade.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="contrato">
 <div class="head"><h2>Contrato: dois times sem se quebrar</h2><p>A loja chama o serviço de frete, que é de outro time. Os testes de cada lado passam, e mesmo assim a compra quebra em produção, porque o frete mudou a resposta.</p></div>
-<div class="lab"><h3>Teste: o time do frete quer mudar a resposta</h3>
+<div class="lab"><h3 id="teste-o-time-do-frete-quer-mudar">Teste: o time do frete quer mudar a resposta</h3>
 <div class="ctl"><button data-c="0" aria-pressed="false">Acrescentar um campo</button><button data-c="1" aria-pressed="true">Renomear “preco”</button><button data-c="2" aria-pressed="false">Número vira texto</button><button data-c="3" aria-pressed="false">Apagar “origem”</button></div>
 <div class="rq"><div><h4>O contrato: o que a loja usa</h4><pre>preco: número
 prazo: número</pre></div><div><h4>A resposta nova do frete</h4><pre id="cj"></pre></div></div>
@@ -211,7 +223,7 @@ prazo: número</pre></div><div><h4>A resposta nova do frete</h4><pre id="cj"></p
 
 <section class="band" id="cobertura">
 <div class="head"><h2>100% de cobertura ainda deixa passar</h2><p>Cobertura diz quais linhas <strong>rodaram</strong> durante os testes. Não diz se alguém <strong>conferiu</strong> o resultado. O teste de mutação responde a essa segunda pergunta: ele estraga o código de propósito e vê se algum teste reclama.</p></div>
-<div class="lab"><h3>Teste: quais valores você testaria?</h3><p>A regra: a partir de 100, desconto de 10%. Ligue e desligue os casos.</p>
+<div class="lab"><h3 id="teste-quais-valores-voce-testaria">Teste: quais valores você testaria?</h3><p>A regra: a partir de 100, desconto de 10%. Ligue e desligue os casos.</p>
 <div class="ctl"><button data-v="50" aria-pressed="true">Compra de 50</button><button data-v="100" aria-pressed="false">Compra de 100</button><button data-v="200" aria-pressed="true">Compra de 200</button></div>
 <div class="two" style="margin-top:4px"><div><div class="cv"><pre id="cc"></pre></div><div class="bars" id="cbar"></div></div><div><div class="ev" id="mu"></div><p id="mt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
 <p>Use a cobertura para achar o que <strong>ninguém testou</strong>, não como meta. Quando vira meta, aparecem testes que rodam o código e não conferem nada.</p>
@@ -230,7 +242,7 @@ prazo: número</pre></div><div><h4>A resposta nova do frete</h4><pre id="cj"></p
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java</h2></div>
 <div class="two">
-<div><h3>1. Unidade, com JUnit</h3><p>Um teste, vários casos. Repare no 100: é na borda que os defeitos moram.</p>
+<div><h3 id="1-unidade-com-junit">1. Unidade, com JUnit</h3><p>Um teste, vários casos. Repare no 100: é na borda que os defeitos moram.</p>
 <pre>@ParameterizedTest
 @CsvSource({
   "50,   50",
@@ -241,7 +253,7 @@ void desconto(int total, int esperado) {
   assertThat(Preco.comDesconto(total))
     .isEqualTo(esperado);
 }</pre>
-<h3 style="margin-top:28px">2. Integração, com banco real</h3><p>O Testcontainers sobe o PostgreSQL, e o <code>@ServiceConnection</code> liga a aplicação a ele.</p>
+<h3 id="2-integracao-com-banco-real" style="margin-top:28px">2. Integração, com banco real</h3><p>O Testcontainers sobe o PostgreSQL, e o <code>@ServiceConnection</code> liga a aplicação a ele.</p>
 <pre>@SpringBootTest
 @Testcontainers
 @Transactional
@@ -261,7 +273,7 @@ class PedidosTest {
       .isEqualTo(90);
   }
 }</pre></div>
-<div><h3>3. Contrato, com Pact</h3><p>A loja declara o que espera do frete. Só os dois campos que ela usa, e o tipo de cada um.</p>
+<div><h3 id="3-contrato-com-pact">3. Contrato, com Pact</h3><p>A loja declara o que espera do frete. Só os dois campos que ela usa, e o tipo de cada um.</p>
 <pre>@Pact(consumer = "loja",
       provider = "frete")
 V4Pact cotacao(PactDslWithProvider p) {
@@ -277,7 +289,7 @@ V4Pact cotacao(PactDslWithProvider p) {
     .toPact(V4Pact.class);
 }</pre>
 <p>O teste da loja roda contra um servidor de mentira que segue esse combinado. Ao passar, ele gera o arquivo que o time do frete vai conferir.</p>
-<h3 style="margin-top:28px">4. O que rodar em cada momento</h3><ul class="plain"><li><strong>Ao salvar:</strong> unidade.</li><li><strong>Antes de juntar o código:</strong> unidade, contrato e integração. Tente ficar abaixo de 10 minutos.</li><li><strong>Depois de publicar em homologação:</strong> alguns de ponta a ponta.</li></ul>
+<h3 id="4-o-que-rodar-em-cada-momento" style="margin-top:28px">4. O que rodar em cada momento</h3><ul class="plain"><li><strong>Ao salvar:</strong> unidade.</li><li><strong>Antes de juntar o código:</strong> unidade, contrato e integração. Tente ficar abaixo de 10 minutos.</li><li><strong>Depois de publicar em homologação:</strong> alguns de ponta a ponta.</li></ul>
 <p class="note" style="margin-top:14px">No Testcontainers 2, a classe fica em <code>org.testcontainers.postgresql</code>. Nas versões 1, o endereço é outro. Os exemplos são resumidos: faltam imports.</p></div>
 </div>
 </section>
@@ -285,22 +297,22 @@ V4Pact cotacao(PactDslWithProvider p) {
 <section class="band zone" id="quando">
 <div class="head"><h2>Onde gastar o seu tempo</h2><p>Teste também é código que alguém precisa manter. Comece por onde um erro custa mais.</p></div>
 <div class="duo">
-<div><h3>Vale a pena testar</h3><ul class="plain"><li>Regras com dinheiro, datas e permissões.</li><li>Todo defeito já encontrado: primeiro o teste que falha, depois a correção.</li><li>Um código antigo, antes de mexer nele.</li></ul></div>
-<div><h3>Pode deixar de fora</h3><ul class="plain"><li>Métodos que só devolvem um campo.</li><li>O próprio framework: alguém já testou o Spring.</li><li>Um protótipo que vai para o lixo na semana que vem.</li></ul></div>
+<div><h3 id="vale-a-pena-testar">Vale a pena testar</h3><ul class="plain"><li>Regras com dinheiro, datas e permissões.</li><li>Todo defeito já encontrado: primeiro o teste que falha, depois a correção.</li><li>Um código antigo, antes de mexer nele.</li></ul></div>
+<div><h3 id="pode-deixar-de-fora">Pode deixar de fora</h3><ul class="plain"><li>Métodos que só devolvem um campo.</li><li>O próprio framework: alguém já testou o Spring.</li><li>Um protótipo que vai para o lixo na semana que vem.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada tipo</h2></div>
 <div class="two tech">
-<div><h3>Java</h3>
+<div><h3 id="java">Java</h3>
 <h4>Unidade</h4><ul><li>JUnit, AssertJ, Mockito</li><li><strong>Mutação:</strong> PIT</li><li><strong>Cobertura:</strong> JaCoCo</li></ul>
 <h4>Integração e contrato</h4><ul><li>Testcontainers, WireMock, Awaitility</li><li>Pact, Spring Cloud Contract</li></ul></div>
-<div><h3>Outras linguagens</h3>
+<div><h3 id="outras-linguagens">Outras linguagens</h3>
 <h4>Unidade</h4><ul><li><strong>JavaScript:</strong> Vitest, Jest, node:test</li><li><strong>Python:</strong> pytest</li><li><strong>.NET:</strong> xUnit, NUnit</li><li><strong>Go:</strong> já vem na linguagem</li></ul>
 <h4>Ponta a ponta</h4><ul><li>Playwright, Cypress, Selenium</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Um teste para o próximo defeito</li><li>Unidade nas regras de dinheiro</li><li>Banco real em um contêiner</li><li>Rodar tudo a cada mudança</li><li>Contrato entre os times</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Um teste para o próximo defeito</li><li>Unidade nas regras de dinheiro</li><li>Banco real em um contêiner</li><li>Rodar tudo a cada mudança</li><li>Contrato entre os times</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

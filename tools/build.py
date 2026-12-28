@@ -7,7 +7,8 @@ Há dois tipos de página:
 - Sem modelo (as primeiras): edite <tema>/index.html em português; a versão em
   inglês usa as traduções de tools/en.json.
 """
-import html as H, json, os, re, sys
+import html as H, json, os, re, sys, unicodedata
+from html.parser import HTMLParser
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from segments import parts, translatable, BLOCK, ATTR
 from themes import TEMAS, CATEGORIAS
@@ -104,6 +105,8 @@ def header(slug, l):
     return ('<style>\n' + ler(TOOLS, 'parts/header.css') + '</style>\n'
             f'<div class="site"><a class="brand" href="{casa}"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a>'
             + lang(f'<nav aria-label="⟦Principal‖Main⟧"><a href="{temas}">⟦Temas‖Topics⟧</a></nav>'
+                   f'<button class="lupa" type="button" data-l="{l}" aria-label="⟦Pesquisar‖Search⟧"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>'
+                   f'<script src="/busca.js" defer></script>'
                    f'<div class="lang" role="group" aria-label="⟦Idioma‖Language⟧">', l) + sw + '</div></div>\n')
 
 def proximo(slug, l):
@@ -140,6 +143,66 @@ def principal(corpo):
     """Põe as seções dentro de <main>, logo depois do bloco de abertura."""
     return corpo.replace('</header>\n', '</header>\n<main>\n', 1).rstrip('\n') + '\n</main>\n'
 
+# --- âncoras dos subtítulos e índice da busca
+def ancoras(corpo, js, ids=None):
+    """Dá um id a cada <h3>. O inglês recebe os mesmos ids, para a troca de idioma manter o lugar."""
+    usados = set(re.findall(r'\bid="([^"]+)"', corpo)) | set(re.findall(r"\$\('([\w-]+)'\)", js))
+    novos = []
+    def por(m):
+        if ids is not None:
+            novo = ids[len(novos)]
+        else:
+            t = unicodedata.normalize('NFD', H.unescape(re.sub('<[^>]+>', '', m[1])).lower())
+            palavras = re.findall('[a-z0-9]+', ''.join(c for c in t if not unicodedata.combining(c)))
+            base = novo = '-'.join(palavras[:7]) or 'trecho'
+            n = 2
+            while novo in usados:
+                novo, n = f'{base}-{n}', n + 1
+            usados.add(novo)
+        novos.append(novo)
+        return f'<h3 id="{novo}"' + m[0][3:]
+    return re.sub(r'<h3(?![^>]*\bid=)[^>]*>(.*?)</h3>', por, corpo, flags=re.S), novos
+
+class Trechos(HTMLParser):
+    """Separa o texto da página por título, com a âncora de cada um."""
+    FORA = {'nav', 'script', 'style', 'svg', 'button', 'head'}
+    COLADO = {'code', 'strong', 'em', 'a', 'b', 'i', 'span', 'abbr', 'sub', 'sup'}
+    def __init__(self):
+        super().__init__()
+        self.fora, self.titulo, self.secao, self.lista = 0, None, '', []
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in self.FORA:
+            self.fora += 1
+        elif tag == 'section':
+            self.secao = a.get('id', self.secao)
+        elif tag in ('h1', 'h2', 'h3'):
+            self.titulo = tag
+            self.lista.append(['' if tag == 'h1' else a.get('id', self.secao), '', ''])
+        elif tag not in self.COLADO:
+            self.handle_data(' ')
+    def handle_endtag(self, tag):
+        if tag in self.FORA:
+            self.fora -= 1
+        elif tag == self.titulo:
+            self.titulo = None
+        elif tag not in self.COLADO:
+            self.handle_data(' ')
+    def handle_data(self, d):
+        if not self.fora and self.lista:
+            self.lista[-1][1 if self.titulo else 2] += d
+
+INDICE = {'pt': [], 'en': []}
+def indexar(slug, l, html):
+    p = Trechos()
+    p.feed(html[html.index('<header'):html.index('</main>')])
+    junto = lambda x: re.sub(r'\s+', ' ', x).strip()
+    # Título preenchido pelo JavaScript fica vazio aqui: o texto dele vai para o trecho anterior.
+    for i in range(len(p.lista) - 1, 0, -1):
+        if not p.lista[i][1].strip():
+            p.lista[i - 1][2] += ' ' + p.lista.pop(i)[2]
+    INDICE[l].append({'t': H.unescape(lang(tema(slug)[3], l)), 'u': url(slug, l), 's': [[a, junto(h), junto(x)] for a, h, x in p.lista]})
+
 # --- páginas com modelo
 def pagina_modelo(t):
     slug = t[0]
@@ -148,10 +211,16 @@ def pagina_modelo(t):
     desc = re.search(r'<!--desc (.*?)-->', corpo, re.S)[1]
     corpo = re.sub(r'<!--(title|desc) .*?-->\n?', '', corpo, flags=re.S)
     js = ler(TOOLS, 'parts/base.js') + ler(TOOLS, f'pages/{slug}.js') + ler(TOOLS, 'parts/tail.js')
+    ids = None
     for l in ('pt', 'en'):
+        texto, novos = ancoras(lang(corpo, l), js, ids)
+        ids = ids or novos
+        if len(ids) != len(novos):
+            erros.append(f'{slug}: português e inglês têm números diferentes de subtítulos')
         html = (cabeca(slug, titulo + ' | engineersnail', desc, l, ler(TOOLS, 'parts/style.css')) + header(slug, l)
-                + principal(lang(corpo, l)) + proximo(slug, l) + lang('<script>\n{\n' + js + '}\n</script>\n</body>\n</html>\n', l))
+                + principal(texto) + proximo(slug, l) + lang('<script>\n{\n' + js + '}\n</script>\n</body>\n</html>\n', l))
         gravar(destino(slug, l), html)
+        indexar(slug, l, html)
 
 # --- páginas antigas: português é a fonte, inglês vem de en.json
 DADOS = json.loads(ler(TOOLS, 'en.json'))
@@ -166,6 +235,8 @@ def pagina_antiga(t):
     pt = re.sub(r'<link rel="(alternate|icon)"[^>]*>\n', '', pt)
     pt = pt.replace('<main>\n', '', 1).replace('</main>\n', '', 1)
     assert pt.count('<body>\n') == 1 and pt.count('<script>\n{') == 1, slug
+    corte = pt.rindex('<script>\n{')
+    pt = ancoras(pt[:corte], pt[corte:])[0] + pt[corte:]
     T, S = DADOS['texts'], DADOS['scripts']
     def tr(x):
         if x not in T:
@@ -193,7 +264,9 @@ def pagina_antiga(t):
         desc = re.search(r'<meta name="description" content="(.*?)">', h)[1]
         h = h.replace('<link href="https://fonts', seo(slug, t[3], desc, l) + '<link href="https://fonts', 1)
         i, j = h.rindex('<script>\n{'), h.index('</header>\n')
-        gravar(destino(slug, l), h[:j] + principal(h[j:i]) + proximo(slug, l) + h[i:])
+        html = h[:j] + principal(h[j:i]) + proximo(slug, l) + h[i:]
+        gravar(destino(slug, l), html)
+        indexar(slug, l, html)
 
 # --- capa
 def capa():
@@ -263,6 +336,9 @@ def busca():
 </html>
 ''')
 busca()
+gravar('busca.js', ler(TOOLS, 'parts/busca.js'))
+for l in INDICE:
+    gravar(f'busca/{l}.json', json.dumps(INDICE[l], ensure_ascii=False, separators=(',', ':')) + '\n')
 if erros:
     sys.exit('Corrija antes de publicar:\n- ' + '\n- '.join(dict.fromkeys(erros)))
 print(f'{len(TEMAS)} temas montados em português e inglês.')

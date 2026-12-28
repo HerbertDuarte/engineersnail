@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/balanceamento" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/balanceamento" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
 </style>
@@ -167,15 +179,15 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>One address in front, several servers behind</h2><p>People using the site know a single address. Behind it, you can add, replace or lose servers without anyone noticing.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: everything on one server</h3><p>Buying a bigger machine works up to a point, and costs more each time. And it is still just one: if it stops, everything stops.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Many calls reach a single overloaded server."></svg></div>
-<div class="fig"><h3>The solution: share</h3><p>Three ordinary servers handle what one couldn't. If one goes down, the other two take over its calls.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="A load balancer shares the calls between three servers."></svg></div>
+<div class="fig"><h3 id="o-problema-tudo-em-um-servidor">The problem: everything on one server</h3><p>Buying a bigger machine works up to a point, and costs more each time. And it is still just one: if it stops, everything stops.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Many calls reach a single overloaded server."></svg></div>
+<div class="fig"><h3 id="a-solucao-dividir">The solution: share</h3><p>Three ordinary servers handle what one couldn't. If one goes down, the other two take over its calls.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="A load balancer shares the calls between three servers."></svg></div>
 </div>
 <ol class="steps sub"><li><b>It shares</b>It chooses a server for each call.</li><li><b>It watches</b>It asks each server, every so often, whether it is well.</li><li><b>It hides</b>Nobody outside needs to know how many servers there are. That is what lets you <a href="/en/deploys">change versions without stopping</a>.</li></ol>
 </section>
 
 <section class="band zone" id="algoritmos">
 <div class="head"><h2>How you share changes the wait</h2><p>When everything is equal, any method will do. In real life, some calls take longer, and some servers are slower.</p></div>
-<div class="lab"><h3>Try it: 2 thousand calls on 4 servers</h3>
+<div class="lab"><h3 id="teste-2-mil-chamadas-em-4-servidores">Try it: 2 thousand calls on 4 servers</h3>
 <div class="ctl"><button data-g="0" aria-pressed="false">All equal</button><button data-g="1" aria-pressed="true">Some heavy calls</button><button data-g="2" aria-pressed="false">One slow server</button></div>
 <p style="margin-top:18px">The time 95% of calls stay under. Lower is better.</p>
 <div class="bars" id="gb"></div><p id="gt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
@@ -189,18 +201,18 @@ pre{overflow-x:auto}
 
 <section class="band" id="saude">
 <div class="head"><h2>Send only to those who are up</h2><p>The balancer knocks on each server's door every few seconds. Whoever doesn't answer leaves the list and returns when it recovers.</p></div>
-<div class="lab"><h3>Try it: what does the check see?</h3>
+<div class="lab"><h3 id="teste-o-que-a-verificacao-enxerga">Try it: what does the check see?</h3>
 <div class="ctl"><button data-h="0" aria-pressed="true">Process crashed</button><button data-h="1" aria-pressed="false">Still starting</button><button data-h="2" aria-pressed="false">Frozen</button><button data-h="3" aria-pressed="false">Database down</button></div>
 <div class="two" style="margin-top:8px"><div class="ev" id="hv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="hb"></p><p id="hp"></p></div></div></div>
 <div class="duo">
-<div><h3>“Is it alive?” (liveness)</h3><p>If the answer is no, the server is <strong>restarted</strong>. Only ask what a restart can fix. Never include the database: if it goes down, every server restarts for nothing.</p></div>
-<div><h3>“Is it ready?” (readiness)</h3><p>If the answer is no, it just <strong>stops receiving calls</strong>. It covers the time spent starting up and shutting down.</p></div>
+<div><h3 id="esta-vivo-liveness">“Is it alive?” (liveness)</h3><p>If the answer is no, the server is <strong>restarted</strong>. Only ask what a restart can fix. Never include the database: if it goes down, every server restarts for nothing.</p></div>
+<div><h3 id="esta-pronto-readiness">“Is it ready?” (readiness)</h3><p>If the answer is no, it just <strong>stops receiving calls</strong>. It covers the time spent starting up and shutting down.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="sessao">
 <div class="head"><h2>“I signed in and the site forgot me”</h2><p>It is the first shock when going from one server to two. The sign-in stayed in server A's memory, and the next call went to B.</p></div>
-<div class="lab"><h3>Try it: where does the session live?</h3>
+<div class="lab"><h3 id="teste-onde-fica-a-sessao">Try it: where does the session live?</h3>
 <div class="ctl"><button data-s="0" aria-pressed="true">In memory</button><button data-s="1" aria-pressed="false">Always the same server</button><button data-s="2" aria-pressed="false">Outside the server</button></div>
 <div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="Drawing of the chosen option"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
 <p style="margin-top:22px">The rule that solves almost everything: <strong>an application server keeps nothing to itself</strong>. Sessions, uploaded files and scheduled tasks live somewhere shared. That way, any server can handle any call.</p>
@@ -213,13 +225,13 @@ pre{overflow-x:auto}
 <tr><td><b>Layer 4 (TCP)</b></td><td>Address and port</td><td>Very fast, and accepts any protocol. Chooses per connection, not per call</td></tr>
 <tr><td><b>Layer 7 (HTTP)</b></td><td>Page address, headers and cookies</td><td><span>Sends <code>/images</code> to one group and <code>/api</code> to another. Takes care of HTTPS and <a href="/en/rate-limiting">rate limiting</a></span></td></tr>
 <tr><td><b>In the client itself</b></td><td>The list of servers</td><td>Between internal services: the caller chooses, with nobody in between</td></tr></tbody></table>
-<div class="sub"><h3>And who protects the balancer?</h3><p>It can go down too. That is why production has at least two, in separate locations, with an address that moves from one to the other. In cloud services, this comes ready-made.</p></div>
+<div class="sub"><h3 id="e-quem-protege-o-balanceador">And who protects the balancer?</h3><p>It can go down too. That is why production has at least two, in separate locations, with an address that moves from one to the other. In cloud services, this comes ready-made.</p></div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>In practice, with NGINX and Java</h2></div>
 <div class="two">
-<div><h3>1. The balancer</h3><p>If a server fails 3 times in 10 seconds, it sits out for 10 seconds. The free version of NGINX learns from real calls, without asking first.</p>
+<div><h3 id="1-o-balanceador">1. The balancer</h3><p>If a server fails 3 times in 10 seconds, it sits out for 10 seconds. The free version of NGINX learns from real calls, without asking first.</p>
 <pre>upstream shop {
   least_conn;
   server 10.0.0.1:8080
@@ -238,13 +250,13 @@ server {
       $proxy_add_x_forwarded_for;
   }
 }</pre></div>
-<div><h3>2. The “I'm ready” answer</h3><p>Spring Boot Actuator already provides both addresses: <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>.</p>
+<div><h3 id="2-a-resposta-estou-pronto">2. The “I'm ready” answer</h3><p>Spring Boot Actuator already provides both addresses: <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>.</p>
 <pre>management:
   endpoint:
     health:
       probes:
         enabled: true</pre>
-<h3 style="margin-top:28px">3. Between services, in the client</h3><p>With Spring Cloud LoadBalancer, you use the service's name instead of its address. It fetches the list of servers and picks one.</p>
+<h3 id="3-entre-servicos-no-cliente" style="margin-top:28px">3. Between services, in the client</h3><p>With Spring Cloud LoadBalancer, you use the service's name instead of its address. It fetches the list of servers and picks one.</p>
 <pre>@Bean
 @LoadBalanced
 RestClient.Builder clients() {
@@ -263,23 +275,23 @@ Item item = clients.build().get()
 <section class="band" id="quando">
 <div class="head"><h2>What it doesn't solve</h2></div>
 <div class="duo">
-<div><h3>It is worth it when</h3><ul class="plain"><li>One server can no longer cope at peak times.</li><li>The site can't go down because of one machine.</li><li>You want to publish new versions in the middle of the day.</li></ul></div>
-<div><h3>Watch out for</h3><ul class="plain"><li><strong>The database is still just one.</strong> Ten application servers can bring it down faster. See <a href="/en/database">how to scale the database</a>.</li><li><strong>Long connections cause imbalance.</strong> With <a href="/en/api-styles#grpc">gRPC</a> and WebSocket, the connection stays open for hours. A layer 4 balancer chooses once, and a new server sits idle.</li><li><strong>The numbers must work with one fewer.</strong> If three servers run at 80%, losing one takes down the other two.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">It is worth it when</h3><ul class="plain"><li>One server can no longer cope at peak times.</li><li>The site can't go down because of one machine.</li><li>You want to publish new versions in the middle of the day.</li></ul></div>
+<div><h3 id="fique-de-olho">Watch out for</h3><ul class="plain"><li><strong>The database is still just one.</strong> Ten application servers can bring it down faster. See <a href="/en/database">how to scale the database</a>.</li><li><strong>Long connections cause imbalance.</strong> With <a href="/en/api-styles#grpc">gRPC</a> and WebSocket, the connection stays open for hours. A layer 4 balancer chooses once, and a new server sits idle.</li><li><strong>The numbers must work with one fewer.</strong> If three servers run at 80%, losing one takes down the other two.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Technologies for each place</h2></div>
 <div class="two tech">
-<div><h3>You run it</h3>
+<div><h3 id="voce-administra">You run it</h3>
 <h4>Proxies</h4><ul><li>NGINX, HAProxy, Envoy, Traefik, Caddy</li></ul>
 <h4>Kubernetes</h4><ul><li><strong>Inside the cluster:</strong> Service</li><li><strong>At the entrance:</strong> Gateway API, with Envoy Gateway, Istio, Cilium or Traefik</li></ul>
 <p class="note">Ingress NGINX, a controller many people still use, was retired in March 2026 and gets no more fixes. The <a href="https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html">recommended path is the Gateway API</a>. The NGINX server itself carries on as normal.</p></div>
-<div><h3>Someone else runs it</h3>
+<div><h3 id="alguem-administra">Someone else runs it</h3>
 <h4>In the cloud</h4><ul><li><strong>AWS:</strong> ALB (layer 7), NLB (layer 4)</li><li><strong>Google Cloud:</strong> Cloud Load Balancing</li><li><strong>Azure:</strong> Load Balancer, Application Gateway, Front Door</li><li>Cloudflare Load Balancing</li></ul>
 <h4>In the code</h4><ul><li><strong>Java:</strong> Spring Cloud LoadBalancer</li><li><strong>gRPC:</strong> has client-side round robin, but you have to turn it on</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>Move the session off the server</li><li>Two servers and a balancer</li><li>Health checks</li><li>Switch one off and see what happens</li><li>Scale automatically with demand</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>Move the session off the server</li><li>Two servers and a balancer</li><li>Health checks</li><li>Switch one off and see what happens</li><li>Scale automatically with demand</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

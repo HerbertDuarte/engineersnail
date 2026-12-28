@@ -38,3 +38,8 @@ O gerador cuida de endereço oficial, idiomas, cartão de compartilhamento, dado
 estruturados, `sitemap.xml`, `robots.txt` e `404.html`. As imagens dos cartões ficam em
 `og/` e saem de `python3 tools/imagens.py`. Rode esse comando antes de `tools/build.py`
 ao criar um tema ou mudar um título.
+
+## Busca
+
+A lupa do cabeçalho usa `tools/parts/busca.js` e um índice por idioma em `busca/`. O
+gerador refaz o índice a cada execução, então um tema novo já entra na busca.

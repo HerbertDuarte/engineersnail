@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/api-styles" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/api-styles" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
 .cl{list-style:none;margin:8px 0 0;padding:10px 12px;background:#191917;color:#f5f3ec;border-radius:6px;font:13px/1.7 ui-monospace,Menlo,monospace;min-height:8.2em;overflow-wrap:anywhere}
@@ -171,14 +183,14 @@ pre{overflow-x:auto}
 <div class="head"><h2>Coisas, ações e perguntas</h2><p>Cada estilo parte de uma ideia diferente sobre o que é uma API.</p></div>
 <ol class="steps"><li><b>REST: coisas</b>Cada coisa tem um endereço, como <code>/pedidos/42</code>. Os verbos do HTTP dizem o que fazer com ela.</li><li><b>gRPC: ações</b>Você chama uma função que roda em outro servidor, como <code>BuscarPedido(42)</code>. Um contrato define a entrada e a saída.</li><li><b>GraphQL: perguntas</b>Há um endereço só. O cliente escreve quais campos quer, e a resposta vem com esse formato.</li></ol>
 <div class="two sub">
-<div class="fig"><h3>O problema: uma resposta para todos</h3><p>O relógio recebe dados que não usa. O painel recebe de menos e precisa chamar de novo. A mesma resposta sobra para um e falta para outro.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="Relógio e painel recebem a mesma resposta: um usa pouco dela, o outro precisa de mais chamadas."></svg></div>
-<div class="fig"><h3>A solução: escolher por quem consome</h3><p>Um arranjo comum: na borda, REST ou GraphQL para telas e parceiros. Por dentro, gRPC entre os serviços. Não é preciso escolher um só.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Telas e parceiros usam GraphQL e REST na borda, e os serviços internos conversam por gRPC."></svg></div>
+<div class="fig"><h3 id="o-problema-uma-resposta-para-todos">O problema: uma resposta para todos</h3><p>O relógio recebe dados que não usa. O painel recebe de menos e precisa chamar de novo. A mesma resposta sobra para um e falta para outro.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="Relógio e painel recebem a mesma resposta: um usa pouco dela, o outro precisa de mais chamadas."></svg></div>
+<div class="fig"><h3 id="a-solucao-escolher-por-quem-consome">A solução: escolher por quem consome</h3><p>Um arranjo comum: na borda, REST ou GraphQL para telas e parceiros. Por dentro, gRPC entre os serviços. Não é preciso escolher um só.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Telas e parceiros usam GraphQL e REST na borda, e os serviços internos conversam por gRPC."></svg></div>
 </div>
 </section>
 
 <section class="band zone" id="lado">
 <div class="head"><h2>O mesmo pedido, três conversas</h2></div>
-<div class="lab"><h3>Teste: troque o estilo e compare o texto</h3>
+<div class="lab"><h3 id="teste-troque-o-estilo-e-compare-o">Teste: troque o estilo e compare o texto</h3>
 <div class="ctl"><button data-l="0" aria-pressed="true">REST</button><button data-l="1" aria-pressed="false">gRPC</button><button data-l="2" aria-pressed="false">GraphQL</button></div>
 <div class="rq"><div><h4>O cliente envia</h4><pre id="lq"></pre></div><div><h4>O servidor devolve</h4><pre id="lr"></pre></div></div>
 <div aria-live="polite"><h3 id="lt" style="margin-top:16px"></h3><p id="lp" style="min-height:4.8em"></p></div></div>
@@ -186,20 +198,20 @@ pre{overflow-x:auto}
 
 <section class="band" id="rest">
 <div class="head"><h2>REST: a web já sabe como funciona</h2><p>Como cada coisa tem um endereço, navegadores, CDNs e proxies conseguem guardar a resposta. Você ganha <a href="/banco#cache">cache</a> quase de graça.</p></div>
-<div class="lab"><h3>Teste: peça de novo o que não mudou</h3>
+<div class="lab"><h3 id="teste-peca-de-novo-o-que-nao">Teste: peça de novo o que não mudou</h3>
 <div class="ctl"><button data-e="0" aria-pressed="true">Primeira vez</button><button data-e="1" aria-pressed="false">30 segundos depois</button><button data-e="2" aria-pressed="false">5 minutos depois</button></div>
 <div class="rq s"><div><h4>O cliente envia</h4><pre id="eq"></pre></div><div><h4>O servidor devolve</h4><pre id="er"></pre></div></div>
 <div aria-live="polite"><p class="big" id="eb"></p><p id="et" style="min-height:3.2em"></p></div></div>
 <div class="duo">
-<div><h3>O que você ganha</h3><ul class="plain"><li>Qualquer linguagem e ferramenta conversa com ele, até o <code>curl</code>.</li><li>Os códigos do HTTP já dizem se deu certo.</li><li>Os verbos dizem o que é <a href="/idempotencia#operacoes">seguro repetir</a>.</li></ul></div>
-<div><h3>O que você paga</h3><ul class="plain"><li>Uma tela complexa pode exigir várias chamadas. Um endpoint feito para ela resolve, mas é mais um para manter.</li><li>O contrato é opcional. Escreva-o com OpenAPI, ou cada time vai adivinhar.</li></ul></div>
+<div><h3 id="o-que-voce-ganha">O que você ganha</h3><ul class="plain"><li>Qualquer linguagem e ferramenta conversa com ele, até o <code>curl</code>.</li><li>Os códigos do HTTP já dizem se deu certo.</li><li>Os verbos dizem o que é <a href="/idempotencia#operacoes">seguro repetir</a>.</li></ul></div>
+<div><h3 id="o-que-voce-paga">O que você paga</h3><ul class="plain"><li>Uma tela complexa pode exigir várias chamadas. Um endpoint feito para ela resolve, mas é mais um para manter.</li><li>O contrato é opcional. Escreva-o com OpenAPI, ou cada time vai adivinhar.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="grpc">
 <div class="head"><h2>gRPC: contrato firme e mensagens pequenas</h2><p>Você escreve o contrato em um arquivo <code>.proto</code>, e uma ferramenta gera o código do cliente e do servidor. Os dados viajam em Protobuf, um formato binário que troca o nome de cada campo por um número.</p></div>
 <div class="two">
-<div><h3>O contrato</h3>
+<div><h3 id="o-contrato">O contrato</h3>
 <pre>service Pedidos {
   rpc Buscar(PedidoId) returns (Pedido);
 }
@@ -215,25 +227,25 @@ message Item {
   int32 quantidade = 2;
 }</pre>
 <p>O número é o que vai na mensagem. Por isso você pode renomear um campo, mas <strong>nunca reaproveitar um número</strong>: quem ainda usa a versão antiga leria o dado errado.</p></div>
-<div class="lab"><h3>Teste: o mesmo pedido em bytes</h3>
+<div class="lab"><h3 id="teste-o-mesmo-pedido-em-bytes">Teste: o mesmo pedido em bytes</h3>
 <div class="ctl"><button data-b="1" aria-pressed="false">1 item</button><button data-b="10" aria-pressed="true">10 itens</button><button data-b="100" aria-pressed="false">100 itens</button></div>
 <div class="bars" id="by"></div><p id="byt" aria-live="polite" style="font-weight:600"></p>
 <p>A diferença vem dos nomes repetidos em cada item. Com compressão ela diminui, e com textos longos também.</p></div>
 </div>
-<div class="sub"><h3>Quatro formas de conversar</h3><p>Uma chamada pode ficar aberta e trocar várias mensagens. É o <em>streaming</em>.</p>
+<div class="sub"><h3 id="quatro-formas-de-conversar">Quatro formas de conversar</h3><p>Uma chamada pode ficar aberta e trocar várias mensagens. É o <em>streaming</em>.</p>
 <ol class="steps" style="--zone:var(--bg)"><li><b>Uma e uma</b>Pergunta e resposta, como de costume.</li><li><b>Servidor envia várias</b>Acompanhar uma entrega em tempo real.</li><li><b>Cliente envia várias</b>Mandar um arquivo em pedaços.</li><li><b>Os dois ao mesmo tempo</b>Um chat, por exemplo.</li></ol>
 <p><strong>Atenção:</strong> o navegador não fala gRPC diretamente. Para telas web, é preciso o gRPC-Web, em geral com um proxy no meio.</p></div>
 </section>
 
 <section class="band" id="graphql">
 <div class="head"><h2>GraphQL: o cliente escolhe os campos</h2><p>Ótimo para muitas telas diferentes sobre os mesmos dados. Em troca, o servidor não sabe de antemão o que vão pedir, e isso traz uma armadilha famosa.</p></div>
-<div class="lab"><h3>Teste: o problema N+1</h3><p>A tela pede uma lista de pedidos, com o nome do cliente em cada um. Quantas consultas vão ao banco?</p>
+<div class="lab"><h3 id="teste-o-problema-n-1">Teste: o problema N+1</h3><p>A tela pede uma lista de pedidos, com o nome do cliente em cada um. Quantas consultas vão ao banco?</p>
 <div class="ctl"><button data-n="5" aria-pressed="false">5 pedidos</button><button data-n="20" aria-pressed="true">20 pedidos</button><button data-n="50" aria-pressed="false">50 pedidos</button></div>
 <div class="ctl"><button data-t="0" aria-pressed="true">Um cliente por vez</button><button data-t="1" aria-pressed="false">Em lote</button></div>
 <div class="nq" id="nq" aria-hidden="true"></div><div aria-live="polite"><p class="big" id="nb"></p><p id="nt" style="min-height:3.2em"></p></div></div>
 <div class="duo">
-<div><h3>Proteja o servidor</h3><ul class="plain"><li><strong>Limite a profundidade e o custo:</strong> uma consulta pode pedir clientes, com pedidos, com clientes, com pedidos…</li><li><strong>Limite por custo, não por chamada:</strong> aqui, uma chamada pode valer por mil. Veja <a href="/rate-limiting#quem">rate limiting</a>.</li><li><strong>Confira a permissão em cada dado:</strong> há vários caminhos até o mesmo campo.</li></ul></div>
-<div><h3>Mude os hábitos do HTTP</h3><ul class="plain"><li><strong>200 não quer dizer sucesso:</strong> a resposta pode trazer dados e erros juntos. Leia o campo <code>errors</code>.</li><li><strong>O cache por endereço não ajuda:</strong> quase tudo é <code>POST</code> no mesmo lugar. O cache fica no cliente ou em consultas registradas.</li></ul></div>
+<div><h3 id="proteja-o-servidor">Proteja o servidor</h3><ul class="plain"><li><strong>Limite a profundidade e o custo:</strong> uma consulta pode pedir clientes, com pedidos, com clientes, com pedidos…</li><li><strong>Limite por custo, não por chamada:</strong> aqui, uma chamada pode valer por mil. Veja <a href="/rate-limiting#quem">rate limiting</a>.</li><li><strong>Confira a permissão em cada dado:</strong> há vários caminhos até o mesmo campo.</li></ul></div>
+<div><h3 id="mude-os-habitos-do-http">Mude os hábitos do HTTP</h3><ul class="plain"><li><strong>200 não quer dizer sucesso:</strong> a resposta pode trazer dados e erros juntos. Leia o campo <code>errors</code>.</li><li><strong>O cache por endereço não ajuda:</strong> quase tudo é <code>POST</code> no mesmo lugar. O cache fica no cliente ou em consultas registradas.</li></ul></div>
 </div>
 </section>
 
@@ -247,16 +259,16 @@ message Item {
 <tr><td><b>Tempo real</b></td><td>À parte: SSE ou WebSocket</td><td>Streaming</td><td>Subscriptions</td></tr>
 <tr><td><b>Ler com os próprios olhos</b></td><td>Fácil</td><td>Precisa de ferramenta</td><td>Fácil</td></tr></tbody></table>
 <div class="duo">
-<div><h3>REST quando</h3><ul class="plain"><li>A API é pública ou para parceiros.</li><li>Os dados são lidos muitas vezes e mudam pouco.</li></ul></div>
-<div><h3>gRPC quando</h3><ul class="plain"><li>Serviços internos conversam muito entre si.</li><li>Há times em linguagens diferentes, ou streaming.</li></ul></div>
-<div><h3>GraphQL quando</h3><ul class="plain"><li>Web, celular e TV mostram os mesmos dados de formas diferentes.</li><li>As telas mudam toda semana, e a API não consegue acompanhar.</li></ul></div>
+<div><h3 id="rest-quando">REST quando</h3><ul class="plain"><li>A API é pública ou para parceiros.</li><li>Os dados são lidos muitas vezes e mudam pouco.</li></ul></div>
+<div><h3 id="grpc-quando">gRPC quando</h3><ul class="plain"><li>Serviços internos conversam muito entre si.</li><li>Há times em linguagens diferentes, ou streaming.</li></ul></div>
+<div><h3 id="graphql-quando">GraphQL quando</h3><ul class="plain"><li>Web, celular e TV mostram os mesmos dados de formas diferentes.</li><li>As telas mudam toda semana, e a API não consegue acompanhar.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring</h2></div>
 <div class="two">
-<div><h3>REST</h3><p>Com a versão no <code>ETag</code>, o Spring responde 304 sozinho quando nada mudou.</p>
+<div><h3 id="rest-2">REST</h3><p>Com a versão no <code>ETag</code>, o Spring responde 304 sozinho quando nada mudou.</p>
 <pre>@GetMapping("/pedidos/{id}")
 ResponseEntity&lt;Pedido&gt; buscar(
     @PathVariable long id) {
@@ -269,7 +281,7 @@ ResponseEntity&lt;Pedido&gt; buscar(
       .cachePrivate())
     .body(p);
 }</pre>
-<h3 style="margin-top:28px">gRPC</h3><p>A classe base é gerada a partir do <code>.proto</code>. O suporte <a href="https://docs.spring.io/spring-boot/reference/io/grpc.html">vem no próprio Spring Boot</a> desde a versão 4.1.</p>
+<h3 id="grpc-2" style="margin-top:28px">gRPC</h3><p>A classe base é gerada a partir do <code>.proto</code>. O suporte <a href="https://docs.spring.io/spring-boot/reference/io/grpc.html">vem no próprio Spring Boot</a> desde a versão 4.1.</p>
 <pre>@GrpcService
 class PedidosServico extends
     PedidosGrpc.PedidosImplBase {
@@ -282,7 +294,7 @@ class PedidosServico extends
     saida.onCompleted();
   }
 }</pre></div>
-<div><h3>GraphQL</h3><p>Primeiro o esquema, que é o contrato:</p>
+<div><h3 id="graphql-2">GraphQL</h3><p>Primeiro o esquema, que é o contrato:</p>
 <pre>type Query {
   pedidos(ultimos: Int!): [Pedido!]!
 }
@@ -304,22 +316,22 @@ Map&lt;Pedido, Cliente&gt; cliente(
   // uma consulta: WHERE id IN (…)
   return clientes.dosPedidos(lista);
 }</pre>
-<h3 style="margin-top:28px">Vale para os três</h3><ul class="plain"><li>Pagine toda lista. “Todos os pedidos” cresce sem parar.</li><li>Acrescente campos, não mude os que existem.</li><li>Ponha um <a href="/resiliencia#timeout">timeout</a> em cada chamada. No gRPC ele se chama <em>deadline</em> e não vem ligado.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes de acesso a dados.</p></div>
+<h3 id="vale-para-os-tres" style="margin-top:28px">Vale para os três</h3><ul class="plain"><li>Pagine toda lista. “Todos os pedidos” cresce sem parar.</li><li>Acrescente campos, não mude os que existem.</li><li>Ponha um <a href="/resiliencia#timeout">timeout</a> em cada chamada. No gRPC ele se chama <em>deadline</em> e não vem ligado.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes de acesso a dados.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada estilo</h2></div>
 <div class="two tech">
-<div><h3>REST</h3>
+<div><h3 id="rest-3">REST</h3>
 <h4>Contrato e testes</h4><ul><li><strong>Contrato:</strong> OpenAPI, Swagger UI, springdoc-openapi</li><li><strong>Testar à mão:</strong> Bruno, Postman, Insomnia</li></ul>
-<h3 style="margin-top:32px">gRPC</h3>
+<h3 id="grpc-3" style="margin-top:32px">gRPC</h3>
 <h4>Ferramentas</h4><ul><li><strong>Contrato:</strong> Protobuf, Buf</li><li><strong>Navegador:</strong> gRPC-Web, Connect, Envoy</li><li><strong>Testar à mão:</strong> grpcurl</li></ul></div>
-<div><h3>GraphQL</h3>
+<div><h3 id="graphql-3">GraphQL</h3>
 <h4>Servidor</h4><ul><li><strong>Java:</strong> Spring for GraphQL, Netflix DGS</li><li><strong>Node:</strong> Apollo Server, GraphQL Yoga</li><li><strong>.NET:</strong> Hot Chocolate</li><li><strong>Python:</strong> Strawberry</li><li><strong>Pronto sobre o banco:</strong> Hasura, PostGraphile</li></ul>
 <h4>Cliente, com cache</h4><ul><li>Apollo Client, urql, Relay</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>REST com contrato OpenAPI</li><li>Paginação e ETag</li><li>Medir quantas chamadas cada tela faz</li><li>gRPC entre serviços que conversam muito</li><li>GraphQL se as telas variam demais</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>REST com contrato OpenAPI</li><li>Paginação e ETag</li><li>Medir quantas chamadas cada tela faz</li><li>gRPC entre serviços que conversam muito</li><li>GraphQL se as telas variam demais</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/oauth" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/oauth" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .sim .stp{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:15px}.sim .cy{display:block;background:#191917;color:#f5f3ec;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.5;margin:10px 0 0;min-height:4.4em;overflow-wrap:anywhere}
 .jwt{font:600 15px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#191917;border-radius:8px;padding:16px 18px;margin:16px 0;color:#cfcabb}.jwt .a{color:#8fc4e0}.jwt .b{color:#f3a183}.jwt .c{color:#f4dc9b}
@@ -171,10 +183,10 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Um crachá em vez da chave</h2><p>No OAuth, quem confere a sua senha é só o <strong>servidor de autorização</strong>. O app recebe um <strong>access token</strong> e o apresenta à API, como um crachá.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: a senha espalhada</h3><p>Cada app guarda a sua senha. Se um deles vazar, todos os lugares ficam abertos. Para cortar o acesso de um, você troca a senha e quebra os outros.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="A mesma senha guardada em três apps."></svg></div>
-<div class="fig"><h3>A solução: um token para cada app</h3><p>Cada token diz para quem é, o que permite e até quando vale. Dá para cancelar um sem mexer nos outros.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Três apps, cada um com um token de permissões diferentes."></svg></div>
+<div class="fig"><h3 id="o-problema-a-senha-espalhada">O problema: a senha espalhada</h3><p>Cada app guarda a sua senha. Se um deles vazar, todos os lugares ficam abertos. Para cortar o acesso de um, você troca a senha e quebra os outros.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="A mesma senha guardada em três apps."></svg></div>
+<div class="fig"><h3 id="a-solucao-um-token-para-cada-app">A solução: um token para cada app</h3><p>Cada token diz para quem é, o que permite e até quando vale. Dá para cancelar um sem mexer nos outros.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Três apps, cada um com um token de permissões diferentes."></svg></div>
 </div>
-<div class="sub"><h3>Três nomes que se confundem</h3>
+<div class="sub"><h3 id="tres-nomes-que-se-confundem">Três nomes que se confundem</h3>
 <table class="stack"><thead><tr><th>Nome</th><th>O que é</th><th>Responde a</th></tr></thead><tbody>
 <tr><td><b>OAuth 2</b></td><td>Um protocolo para dar acesso</td><td>O que este app pode fazer?</td></tr>
 <tr><td><b>OpenID Connect</b></td><td>Uma camada de identidade sobre o OAuth</td><td>Quem é esta pessoa?</td></tr>
@@ -184,7 +196,7 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="pkce">
 <div class="head"><h2>PKCE: um código roubado não serve para nada</h2><p>O código do passo 3 passa pelo navegador, onde pode ser interceptado. O PKCE prova que quem troca o código é o mesmo app que começou o login.</p></div>
-<div class="lab"><h3>Teste: alguém interceptou o código</h3>
+<div class="lab"><h3 id="teste-alguem-interceptou-o-codigo">Teste: alguém interceptou o código</h3>
 <div class="ctl"><button data-p="0" aria-pressed="true">Sem PKCE</button><button data-p="1" aria-pressed="false">Com PKCE</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="pk"></div><div aria-live="polite"><p class="big" id="pkr"></p><p id="pkt"></p></div></div></div>
 <ol class="steps sub" style="--zone:var(--bg)"><li><b>code_verifier</b>Um segredo sorteado pelo app a cada login. Fica guardado com ele.</li><li><b>code_challenge</b>O SHA-256 desse segredo. Vai no começo, e quem o vê não consegue descobrir o original.</li><li><b>Na troca</b>O app mostra o segredo. O servidor calcula o SHA-256 e compara com o que recebeu antes.</li></ol>
@@ -192,7 +204,7 @@ pre{overflow-x:auto}
 
 <section class="band" id="jwt">
 <div class="head"><h2>JWT: três partes separadas por ponto</h2><p>O JWT é um texto assinado. As duas primeiras partes são JSON em Base64, um formato que <strong>qualquer pessoa consegue ler</strong>. A terceira prova que nada foi alterado.</p></div>
-<div class="lab"><h3>Teste: a API aceita este token?</h3>
+<div class="lab"><h3 id="teste-a-api-aceita-este-token">Teste: a API aceita este token?</h3>
 <div class="ctl"><button data-j="0" aria-pressed="true">Original</button><button data-j="1" aria-pressed="false">Trocar ana por admin</button><button data-j="2" aria-pressed="false">Vencido</button><button data-j="3" aria-pressed="false">Feito para outra API</button></div>
 <p class="jwt" id="tok"></p>
 <div class="jp"><div><h4 class="a">Cabeçalho</h4><pre id="jh"></pre></div><div><h4 class="b">Dados</h4><pre id="jd"></pre></div><div><h4 class="c">Assinatura</h4><p style="margin:0;font-size:15px">Calculada com a chave do servidor sobre as duas primeiras partes. Mudou uma letra, não confere mais.</p></div></div>
@@ -204,12 +216,12 @@ pre{overflow-x:auto}
 <section class="band zone" id="validar">
 <div class="head"><h2>Ler o token não é validar</h2><p>Decodificar é fácil, e por isso perigoso: parece que deu certo. A API precisa conferir tudo antes de confiar.</p></div>
 <div class="duo">
-<div><h3>O que conferir</h3><ul class="plain"><li><strong>Assinatura</strong>, com a chave pública do servidor e só com os algoritmos que você espera.</li><li><strong><code>iss</code></strong>: quem emitiu.</li><li><strong><code>aud</code></strong>: se foi feito para a sua API.</li><li><strong><code>exp</code></strong>: se ainda vale.</li><li><strong><code>scope</code></strong>: se permite esta operação.</li></ul></div>
-<div><h3>O que o token não resolve</h3><p>O <code>scope</code> diz que o app pode ler pedidos. Não diz <strong>quais</strong>. A API ainda precisa conferir se o pedido 42 é mesmo da Ana.</p><p>Esquecer essa conferência é uma das falhas mais comuns em APIs: basta trocar o número no endereço para ver o pedido de outra pessoa.</p></div>
+<div><h3 id="o-que-conferir">O que conferir</h3><ul class="plain"><li><strong>Assinatura</strong>, com a chave pública do servidor e só com os algoritmos que você espera.</li><li><strong><code>iss</code></strong>: quem emitiu.</li><li><strong><code>aud</code></strong>: se foi feito para a sua API.</li><li><strong><code>exp</code></strong>: se ainda vale.</li><li><strong><code>scope</code></strong>: se permite esta operação.</li></ul></div>
+<div><h3 id="o-que-o-token-nao-resolve">O que o token não resolve</h3><p>O <code>scope</code> diz que o app pode ler pedidos. Não diz <strong>quais</strong>. A API ainda precisa conferir se o pedido 42 é mesmo da Ana.</p><p>Esquecer essa conferência é uma das falhas mais comuns em APIs: basta trocar o número no endereço para ver o pedido de outra pessoa.</p></div>
 </div>
 <div class="two sub">
-<div><h3>Como cancelar um JWT?</h3><p>Esse é o ponto fraco dele. Como a API confere sozinha, ela não fica sabendo que o token foi cancelado. A saída comum:</p><ul class="plain"><li><strong>Access token curto</strong>, de 5 a 15 minutos.</li><li><strong>Refresh token</strong> mais longo, usado só para pedir outro access token ao servidor, que pode recusar.</li><li><strong>Rotação:</strong> cada refresh token vale uma vez. Se o antigo reaparecer, alguém o copiou, e tudo é cancelado.</li></ul></div>
-<div><h3>JWT ou token opaco?</h3>
+<div><h3 id="como-cancelar-um-jwt">Como cancelar um JWT?</h3><p>Esse é o ponto fraco dele. Como a API confere sozinha, ela não fica sabendo que o token foi cancelado. A saída comum:</p><ul class="plain"><li><strong>Access token curto</strong>, de 5 a 15 minutos.</li><li><strong>Refresh token</strong> mais longo, usado só para pedir outro access token ao servidor, que pode recusar.</li><li><strong>Rotação:</strong> cada refresh token vale uma vez. Se o antigo reaparecer, alguém o copiou, e tudo é cancelado.</li></ul></div>
+<div><h3 id="jwt-ou-token-opaco">JWT ou token opaco?</h3>
 <table class="stack"><thead><tr><th></th><th>JWT</th><th>Opaco</th></tr></thead><tbody>
 <tr><td><b>Conferir</b></td><td>A própria API, sem rede</td><td>Pergunta ao servidor</td></tr>
 <tr><td><b>Cancelar</b></td><td>Só quando vencer</td><td>Na hora</td></tr>
@@ -226,13 +238,13 @@ pre{overflow-x:auto}
 <tr><td><b>Uma TV ou terminal, sem teclado bom</b></td><td>Device authorization</td></tr>
 <tr><td><b>Implicit e senha direta (password)</b></td><td>Não use mais</td></tr></tbody></table>
 <p style="margin-top:20px">A recomendação oficial de segurança, a <a href="https://www.rfc-editor.org/info/rfc9700">RFC 9700</a>, desaconselha o implicit e proíbe o fluxo de senha. O <a href="https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/">OAuth 2.1</a>, que reúne essas regras, ainda era um rascunho em dezembro de 2026.</p>
-<div class="sub"><h3>Cuidados no app</h3><ul class="plain"><li><strong>No navegador, evite guardar tokens no <code>localStorage</code>:</strong> qualquer script da página consegue ler. Prefira um backend que guarda os tokens e entrega um cookie <code>HttpOnly</code>.</li><li><strong>No celular,</strong> use o cofre do sistema: Keychain ou Keystore.</li><li><strong>Endereço de retorno exato:</strong> cadastre a URL completa, sem curingas.</li><li><strong>Peça pouco:</strong> só os escopos que o app usa.</li></ul></div>
+<div class="sub"><h3 id="cuidados-no-app">Cuidados no app</h3><ul class="plain"><li><strong>No navegador, evite guardar tokens no <code>localStorage</code>:</strong> qualquer script da página consegue ler. Prefira um backend que guarda os tokens e entrega um cookie <code>HttpOnly</code>.</li><li><strong>No celular,</strong> use o cofre do sistema: Keychain ou Keystore.</li><li><strong>Endereço de retorno exato:</strong> cadastre a URL completa, sem curingas.</li><li><strong>Peça pouco:</strong> só os escopos que o app usa.</li></ul></div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>Na prática, em Java com Spring Security</h2><p>Não escreva a validação à mão. O Spring busca a chave pública do servidor e confere assinatura, emissor e validade.</p></div>
 <div class="two">
-<div><h3>1. De quem aceitar</h3><p>Informe também a <code>audience</code>: ela não é conferida sem essa linha.</p>
+<div><h3 id="1-de-quem-aceitar">1. De quem aceitar</h3><p>Informe também a <code>audience</code>: ela não é conferida sem essa linha.</p>
 <pre>spring:
   security:
     oauth2:
@@ -240,7 +252,7 @@ pre{overflow-x:auto}
         jwt:
           issuer-uri: https://login.example.com
           audiences: orders-api</pre>
-<h3 style="margin-top:28px">2. O que cada escopo permite</h3>
+<h3 id="2-o-que-cada-escopo-permite" style="margin-top:28px">2. O que cada escopo permite</h3>
 <pre>@Bean
 SecurityFilterChain api(HttpSecurity http)
     throws Exception {
@@ -253,7 +265,7 @@ SecurityFilterChain api(HttpSecurity http)
       .jwt(Customizer.withDefaults()))
     .build();
 }</pre></div>
-<div><h3>3. Conferir o dono</h3><p>A busca já inclui quem está pedindo. Se o pedido for de outra pessoa, a resposta é 404.</p>
+<div><h3 id="3-conferir-o-dono">3. Conferir o dono</h3><p>A busca já inclui quem está pedindo. Se o pedido for de outra pessoa, a resposta é 404.</p>
 <pre>@GetMapping("/orders/{id}")
 Order get(
     @PathVariable UUID id,
@@ -264,20 +276,20 @@ Order get(
       id, token.getSubject())
     .orElseThrow(NotFound::new);
 }</pre>
-<h3 style="margin-top:28px">Erros que aparecem muito</h3><ul class="plain"><li>Usar o ID token para chamar a API.</li><li>Decodificar o JWT sem conferir a assinatura.</li><li>Escrever o token inteiro nos logs.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes de acesso a dados.</p></div>
+<h3 id="erros-que-aparecem-muito" style="margin-top:28px">Erros que aparecem muito</h3><ul class="plain"><li>Usar o ID token para chamar a API.</li><li>Decodificar o JWT sem conferir a assinatura.</li><li>Escrever o token inteiro nos logs.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes de acesso a dados.</p></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada papel</h2><p>Não construa o seu próprio servidor de login. É muito trabalho, e um erro custa caro.</p></div>
 <div class="two tech">
-<div><h3>Servidor de autorização</h3>
+<div><h3 id="servidor-de-autorizacao">Servidor de autorização</h3>
 <h4>Código aberto</h4><ul><li>Keycloak, Ory Hydra, Authentik, Zitadel</li><li>Spring Authorization Server, para montar o seu sobre o Spring</li></ul>
 <h4>Gerenciados</h4><ul><li>Auth0, Okta, Microsoft Entra ID, Amazon Cognito, Firebase Authentication</li></ul></div>
-<div><h3>No app e na API</h3>
+<div><h3 id="no-app-e-na-api">No app e na API</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Security, Quarkus OIDC, Nimbus JOSE + JWT</li><li><strong>Node:</strong> jose, openid-client, Auth.js</li><li><strong>.NET:</strong> ASP.NET Core JwtBearer, Duende IdentityServer</li><li><strong>Python:</strong> Authlib, PyJWT</li><li><strong>Celular:</strong> AppAuth (iOS, Android)</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Escolher um servidor pronto</li><li>Login com code + PKCE</li><li>Validar tudo na API</li><li>Conferir o dono do dado</li><li>Tokens curtos, com rotação</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Escolher um servidor pronto</li><li>Login com code + PKCE</li><li>Validar tudo na API</li><li>Conferir o dono do dado</li><li>Tokens curtos, com rotação</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

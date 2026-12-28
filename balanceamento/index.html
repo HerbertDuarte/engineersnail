@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/load-balancing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/load-balancing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
 </style>
@@ -167,15 +179,15 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Um endereço na frente, vários servidores atrás</h2><p>Quem usa o site conhece um endereço só. Atrás dele, você pode somar, trocar ou perder servidores sem ninguém notar.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: tudo em um servidor</h3><p>Comprar uma máquina maior funciona até certo ponto, e custa cada vez mais. E continua sendo uma só: se ela para, tudo para.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Muitas chamadas chegam a um único servidor sobrecarregado."></svg></div>
-<div class="fig"><h3>A solução: dividir</h3><p>Três servidores comuns dão conta do que um não daria. Se um cai, os outros dois assumem as chamadas dele.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Um balanceador divide as chamadas entre três servidores."></svg></div>
+<div class="fig"><h3 id="o-problema-tudo-em-um-servidor">O problema: tudo em um servidor</h3><p>Comprar uma máquina maior funciona até certo ponto, e custa cada vez mais. E continua sendo uma só: se ela para, tudo para.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Muitas chamadas chegam a um único servidor sobrecarregado."></svg></div>
+<div class="fig"><h3 id="a-solucao-dividir">A solução: dividir</h3><p>Três servidores comuns dão conta do que um não daria. Se um cai, os outros dois assumem as chamadas dele.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Um balanceador divide as chamadas entre três servidores."></svg></div>
 </div>
 <ol class="steps sub"><li><b>Divide</b>Escolhe um servidor para cada chamada.</li><li><b>Vigia</b>Pergunta a cada servidor, de tempos em tempos, se está bem.</li><li><b>Esconde</b>Ninguém de fora precisa saber quantos servidores existem. É isso que permite <a href="/deploy">trocar a versão sem parar</a>.</li></ol>
 </section>
 
 <section class="band zone" id="algoritmos">
 <div class="head"><h2>A forma de dividir muda a espera</h2><p>Quando tudo é igual, qualquer forma serve. Na vida real, algumas chamadas demoram mais, e alguns servidores são mais lentos.</p></div>
-<div class="lab"><h3>Teste: 2 mil chamadas em 4 servidores</h3>
+<div class="lab"><h3 id="teste-2-mil-chamadas-em-4-servidores">Teste: 2 mil chamadas em 4 servidores</h3>
 <div class="ctl"><button data-g="0" aria-pressed="false">Tudo igual</button><button data-g="1" aria-pressed="true">Algumas chamadas pesadas</button><button data-g="2" aria-pressed="false">Um servidor lento</button></div>
 <p style="margin-top:18px">Tempo que 95% das chamadas levam, no máximo. Menor é melhor.</p>
 <div class="bars" id="gb"></div><p id="gt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
@@ -189,18 +201,18 @@ pre{overflow-x:auto}
 
 <section class="band" id="saude">
 <div class="head"><h2>Mandar só para quem está de pé</h2><p>O balanceador bate na porta de cada servidor a cada poucos segundos. Quem não responde sai da lista e volta quando melhorar.</p></div>
-<div class="lab"><h3>Teste: o que a verificação enxerga?</h3>
+<div class="lab"><h3 id="teste-o-que-a-verificacao-enxerga">Teste: o que a verificação enxerga?</h3>
 <div class="ctl"><button data-h="0" aria-pressed="true">Processo caiu</button><button data-h="1" aria-pressed="false">Ainda iniciando</button><button data-h="2" aria-pressed="false">Travado</button><button data-h="3" aria-pressed="false">Banco fora do ar</button></div>
 <div class="two" style="margin-top:8px"><div class="ev" id="hv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="hb"></p><p id="hp"></p></div></div></div>
 <div class="duo">
-<div><h3>“Está vivo?” (liveness)</h3><p>Se a resposta é não, o servidor é <strong>reiniciado</strong>. Pergunte só o que um reinício resolve. Nunca inclua o banco: se ele cair, todos os servidores reiniciam à toa.</p></div>
-<div><h3>“Está pronto?” (readiness)</h3><p>Se a resposta é não, ele só <strong>para de receber chamadas</strong>. Serve para o tempo de iniciar e de desligar.</p></div>
+<div><h3 id="esta-vivo-liveness">“Está vivo?” (liveness)</h3><p>Se a resposta é não, o servidor é <strong>reiniciado</strong>. Pergunte só o que um reinício resolve. Nunca inclua o banco: se ele cair, todos os servidores reiniciam à toa.</p></div>
+<div><h3 id="esta-pronto-readiness">“Está pronto?” (readiness)</h3><p>Se a resposta é não, ele só <strong>para de receber chamadas</strong>. Serve para o tempo de iniciar e de desligar.</p></div>
 </div>
 </section>
 
 <section class="band zone" id="sessao">
 <div class="head"><h2>“Fiz login e o site me esqueceu”</h2><p>É o primeiro susto de quem passa de um servidor para dois. O login ficou na memória do servidor A, e a chamada seguinte caiu no B.</p></div>
-<div class="lab"><h3>Teste: onde fica a sessão?</h3>
+<div class="lab"><h3 id="teste-onde-fica-a-sessao">Teste: onde fica a sessão?</h3>
 <div class="ctl"><button data-s="0" aria-pressed="true">Na memória</button><button data-s="1" aria-pressed="false">Sempre no mesmo servidor</button><button data-s="2" aria-pressed="false">Fora do servidor</button></div>
 <div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="Desenho da opção escolhida"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
 <p style="margin-top:22px">A regra que resolve quase tudo: <strong>servidor de aplicação não guarda nada só dele</strong>. Sessão, arquivos enviados e tarefas agendadas ficam em um lugar comum. Assim, qualquer um pode atender qualquer chamada.</p>
@@ -213,13 +225,13 @@ pre{overflow-x:auto}
 <tr><td><b>Camada 4 (TCP)</b></td><td>Endereço e porta</td><td>É muito rápido e aceita qualquer protocolo. Escolhe por conexão, não por chamada</td></tr>
 <tr><td><b>Camada 7 (HTTP)</b></td><td>Endereço da página, cabeçalhos e cookies</td><td><span>Manda <code>/imagens</code> para um grupo e <code>/api</code> para outro. Cuida do HTTPS e do <a href="/rate-limiting">rate limiting</a></span></td></tr>
 <tr><td><b>No próprio cliente</b></td><td>A lista de servidores</td><td>Entre serviços internos: quem chama escolhe, sem intermediário</td></tr></tbody></table>
-<div class="sub"><h3>E quem protege o balanceador?</h3><p>Ele também pode cair. Por isso, em produção há pelo menos dois, em locais separados, com um endereço que passa de um para o outro. Nos serviços de nuvem, isso já vem pronto.</p></div>
+<div class="sub"><h3 id="e-quem-protege-o-balanceador">E quem protege o balanceador?</h3><p>Ele também pode cair. Por isso, em produção há pelo menos dois, em locais separados, com um endereço que passa de um para o outro. Nos serviços de nuvem, isso já vem pronto.</p></div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>Na prática, com NGINX e Java</h2></div>
 <div class="two">
-<div><h3>1. O balanceador</h3><p>Se um servidor falha 3 vezes em 10 segundos, ele fica 10 segundos de fora. A versão gratuita do NGINX aprende com as chamadas reais, sem perguntar antes.</p>
+<div><h3 id="1-o-balanceador">1. O balanceador</h3><p>Se um servidor falha 3 vezes em 10 segundos, ele fica 10 segundos de fora. A versão gratuita do NGINX aprende com as chamadas reais, sem perguntar antes.</p>
 <pre>upstream loja {
   least_conn;
   server 10.0.0.1:8080
@@ -238,13 +250,13 @@ server {
       $proxy_add_x_forwarded_for;
   }
 }</pre></div>
-<div><h3>2. A resposta “estou pronto”</h3><p>O Spring Boot Actuator já traz os dois endereços: <code>/actuator/health/liveness</code> e <code>/actuator/health/readiness</code>.</p>
+<div><h3 id="2-a-resposta-estou-pronto">2. A resposta “estou pronto”</h3><p>O Spring Boot Actuator já traz os dois endereços: <code>/actuator/health/liveness</code> e <code>/actuator/health/readiness</code>.</p>
 <pre>management:
   endpoint:
     health:
       probes:
         enabled: true</pre>
-<h3 style="margin-top:28px">3. Entre serviços, no cliente</h3><p>Com o Spring Cloud LoadBalancer, você usa o nome do serviço no lugar do endereço. Ele busca a lista de servidores e escolhe um.</p>
+<h3 id="3-entre-servicos-no-cliente" style="margin-top:28px">3. Entre serviços, no cliente</h3><p>Com o Spring Cloud LoadBalancer, você usa o nome do serviço no lugar do endereço. Ele busca a lista de servidores e escolhe um.</p>
 <pre>@Bean
 @LoadBalanced
 RestClient.Builder clientes() {
@@ -263,23 +275,23 @@ Item item = clientes.build().get()
 <section class="band" id="quando">
 <div class="head"><h2>O que ele não resolve</h2></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>Um servidor já não dá conta nos horários de pico.</li><li>O site não pode sair do ar por causa de uma máquina.</li><li>Você quer publicar versões novas no meio do dia.</li></ul></div>
-<div><h3>Fique de olho</h3><ul class="plain"><li><strong>O banco continua sendo um só.</strong> Dez servidores de aplicação podem derrubá-lo mais depressa. Veja <a href="/banco">como escalar o banco</a>.</li><li><strong>Conexões longas desequilibram.</strong> Em <a href="/estilos-de-api#grpc">gRPC</a> e WebSocket, a conexão fica aberta por horas. Um balanceador de camada 4 escolhe uma vez, e o servidor novo fica sem trabalho.</li><li><strong>A conta precisa fechar com um a menos.</strong> Se três servidores trabalham a 80%, a queda de um derruba os outros dois.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">Vale a pena quando</h3><ul class="plain"><li>Um servidor já não dá conta nos horários de pico.</li><li>O site não pode sair do ar por causa de uma máquina.</li><li>Você quer publicar versões novas no meio do dia.</li></ul></div>
+<div><h3 id="fique-de-olho">Fique de olho</h3><ul class="plain"><li><strong>O banco continua sendo um só.</strong> Dez servidores de aplicação podem derrubá-lo mais depressa. Veja <a href="/banco">como escalar o banco</a>.</li><li><strong>Conexões longas desequilibram.</strong> Em <a href="/estilos-de-api#grpc">gRPC</a> e WebSocket, a conexão fica aberta por horas. Um balanceador de camada 4 escolhe uma vez, e o servidor novo fica sem trabalho.</li><li><strong>A conta precisa fechar com um a menos.</strong> Se três servidores trabalham a 80%, a queda de um derruba os outros dois.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada lugar</h2></div>
 <div class="two tech">
-<div><h3>Você administra</h3>
+<div><h3 id="voce-administra">Você administra</h3>
 <h4>Proxies</h4><ul><li>NGINX, HAProxy, Envoy, Traefik, Caddy</li></ul>
 <h4>Kubernetes</h4><ul><li><strong>Dentro do cluster:</strong> Service</li><li><strong>Na entrada:</strong> Gateway API, com Envoy Gateway, Istio, Cilium ou Traefik</li></ul>
 <p class="note">O Ingress NGINX, controlador que muita gente ainda usa, foi aposentado em março de 2026 e não recebe mais correções. O <a href="https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html">caminho indicado é a Gateway API</a>. O servidor NGINX continua normalmente.</p></div>
-<div><h3>Alguém administra</h3>
+<div><h3 id="alguem-administra">Alguém administra</h3>
 <h4>Na nuvem</h4><ul><li><strong>AWS:</strong> ALB (camada 7), NLB (camada 4)</li><li><strong>Google Cloud:</strong> Cloud Load Balancing</li><li><strong>Azure:</strong> Load Balancer, Application Gateway, Front Door</li><li>Cloudflare Load Balancing</li></ul>
 <h4>No código</h4><ul><li><strong>Java:</strong> Spring Cloud LoadBalancer</li><li><strong>gRPC:</strong> traz rodízio no cliente, mas é preciso ligar</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Tirar a sessão do servidor</li><li>Dois servidores e um balanceador</li><li>Verificação de saúde</li><li>Desligar um e ver o que acontece</li><li>Crescer sozinho com a demanda</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Tirar a sessão do servidor</li><li>Dois servidores e um balanceador</li><li>Verificação de saúde</li><li>Desligar um e ver o que acontece</li><li>Crescer sozinho com a demanda</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

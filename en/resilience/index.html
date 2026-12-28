@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/resiliencia" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><button class="lupa" type="button" data-l="en" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Language"><a href="/resiliencia" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
 <style>
 .th{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:6px 0 12px}.th i{height:30px;border-radius:4px;background:#e4dccb;position:relative;overflow:hidden}.th i u{position:absolute;inset:0 auto 0 0;background:var(--blue)}.th i.h u{background:var(--hot)}
 .sm{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin:0}.sm b{font-weight:600}
@@ -174,31 +186,31 @@ pre{overflow-x:auto}
 <section class="band" id="cascata">
 <div class="head"><h2>A slow service takes down whoever depends on it</h2><p>Each call in progress holds a thread, a connection and memory. If calls never finish, those resources run out, even for screens that don't use the faulty service.</p></div>
 <div class="two">
-<div class="fig"><h3>The problem: the failure climbs</h3><p>Payments hangs. Orders waits and hangs. The Shop waits for Orders and hangs. One fault became three.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Shop, orders and payments in sequence, all stuck."></svg></div>
-<div class="fig"><h3>The solution: a barrier in between</h3><p>Orders gives up early and answers with a plan B: “we got your order and will charge it shortly”. The Shop stays up.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="The circuit breaker isolates payments, and shop and orders keep working."></svg></div>
+<div class="fig"><h3 id="o-problema-a-falha-sobe">The problem: the failure climbs</h3><p>Payments hangs. Orders waits and hangs. The Shop waits for Orders and hangs. One fault became three.</p><svg id="f1" viewBox="0 0 380 270" role="img" aria-label="Shop, orders and payments in sequence, all stuck."></svg></div>
+<div class="fig"><h3 id="a-solucao-uma-barreira-no-meio">The solution: a barrier in between</h3><p>Orders gives up early and answers with a plan B: “we got your order and will charge it shortly”. The Shop stays up.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="The circuit breaker isolates payments, and shop and orders keep working."></svg></div>
 </div>
 </section>
 
 <section class="band zone" id="timeout">
 <div class="head"><h2>Timeout: never wait forever</h2><p>It is the first protection, because the others depend on it. Many libraries come with no limit, or one that is far too long: check your library's default.</p></div>
 <div class="duo">
-<div><h3>Two different limits</h3><ul class="plain"><li><strong>Connection:</strong> how long to wait to reach the server. Usually short, under 1 second on the same network.</li><li><strong>Response:</strong> how long to wait once connected. It depends on what the operation does.</li></ul></div>
-<div><h3>How to choose the value</h3><ul class="plain"><li>Measure. If 99% of responses arrive within 400 ms (the <em>p99</em>), a 1 second limit is a good start.</li><li>Add up the chain. The caller has to wait a little longer than the service it calls.</li><li>Think of who is waiting. A screen shouldn't take 30 seconds to say it failed.</li></ul></div>
+<div><h3 id="dois-limites-diferentes">Two different limits</h3><ul class="plain"><li><strong>Connection:</strong> how long to wait to reach the server. Usually short, under 1 second on the same network.</li><li><strong>Response:</strong> how long to wait once connected. It depends on what the operation does.</li></ul></div>
+<div><h3 id="como-escolher-o-valor">How to choose the value</h3><ul class="plain"><li>Measure. If 99% of responses arrive within 400 ms (the <em>p99</em>), a 1 second limit is a good start.</li><li>Add up the chain. The caller has to wait a little longer than the service it calls.</li><li>Think of who is waiting. A screen shouldn't take 30 seconds to say it failed.</li></ul></div>
 </div>
 <p><strong>Careful:</strong> a timeout doesn't tell you whether the operation happened. The charge may have gone through and only the answer was lost. That is why the next step needs care.</p>
 </section>
 
 <section class="band" id="retry">
 <div class="head"><h2>Retry: try again, but not all at once</h2><p>Many failures go away on their own in moments, and trying again solves those. The risk is every client insisting at the same time and knocking down a service that was just recovering.</p></div>
-<div class="lab"><h3>Try it: 100 clients failed at the same instant</h3><p>Each one tries 3 more times. See when those calls reach the service.</p>
+<div class="lab"><h3 id="teste-100-clientes-falharam-no-mesmo-instante">Try it: 100 clients failed at the same instant</h3><p>Each one tries 3 more times. See when those calls reach the service.</p>
 <div class="ctl"><button data-r="0" aria-pressed="true">Fixed wait</button><button data-r="1" aria-pressed="false">Doubling wait</button><button data-r="2" aria-pressed="false">Doubling, randomized</button></div>
 <div class="hist" id="hist" role="img" aria-label="Calls received by the service over 7 seconds"></div><div class="ax"><span>0 s</span><span>time</span><span>7 s</span></div>
 <div aria-live="polite"><p class="big" id="pk"></p><p id="pkt"></p></div></div>
 <div class="two sub">
-<div><h3>Worth retrying</h3><ul class="plain"><li>Connection refused or interrupted.</li><li><code>503</code> (unavailable) and <code>429</code> (too many requests), honoring the <code>Retry-After</code> header.</li><li>A timeout, as long as repeating is safe.</li></ul></div>
-<div><h3>No point insisting</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: the request is wrong and will stay wrong.</li><li>Business rules, such as a declined card.</li><li>Operations that must not be repeated. Send a <a href="/en/idempotency#chave">unique id</a> for the operation, so the other side can recognize a repeat.</li></ul></div>
+<div><h3 id="vale-tentar-de-novo">Worth retrying</h3><ul class="plain"><li>Connection refused or interrupted.</li><li><code>503</code> (unavailable) and <code>429</code> (too many requests), honoring the <code>Retry-After</code> header.</li><li>A timeout, as long as repeating is safe.</li></ul></div>
+<div><h3 id="nao-adianta-insistir">No point insisting</h3><ul class="plain"><li><code>400</code>, <code>401</code>, <code>404</code>: the request is wrong and will stay wrong.</li><li>Business rules, such as a declined card.</li><li>Operations that must not be repeated. Send a <a href="/en/idempotency#chave">unique id</a> for the operation, so the other side can recognize a repeat.</li></ul></div>
 </div>
-<div class="sub"><h3>The surprising effect: retries multiply</h3><p>If three services in a chain make 4 attempts each, a single purchase can become 64 calls to the last one. Choose <strong>one single place</strong> in the chain to retry.</p>
+<div class="sub"><h3 id="o-efeito-que-surpreende-tentativas-se-multiplicam">The surprising effect: retries multiply</h3><p>If three services in a chain make 4 attempts each, a single purchase can become 64 calls to the last one. Choose <strong>one single place</strong> in the chain to retry.</p>
 <ol class="steps"><li><b>4</b>attempts from Shop to Orders</li><li><b>4 × 4 = 16</b>from Orders to Payments</li><li class="bad"><b>4 × 4 × 4 = 64</b>from Payments to the external bank</li></ol></div>
 </section>
 
@@ -206,20 +218,20 @@ pre{overflow-x:auto}
 <div class="head"><h2>Circuit breaker: stop knocking on a closed door</h2><p>It works like the breaker in your home. After too many failures it opens and refuses calls right away, without even trying. You get a fast answer, and the other service gets room to recover.</p></div>
 <div class="lab"><div class="ctl"><button data-c="0" aria-pressed="true">Closed</button><button data-c="1" aria-pressed="false">Open</button><button data-c="2" aria-pressed="false">Half-open</button></div>
 <div class="lv"><svg id="lv" viewBox="0 70 380 160" role="img" aria-label="Drawing of the chosen state"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><dl><dt>Changes when</dt><dd id="lg"></dd></dl></div></div></div>
-<div class="sub"><h3>And what do you answer while the circuit is open?</h3><p>This plan B is called a <em>fallback</em>. It has to be honest: don't pretend it worked.</p>
+<div class="sub"><h3 id="e-o-que-responder-com-o-circuito">And what do you answer while the circuit is open?</h3><p>This plan B is called a <em>fallback</em>. It has to be honest: don't pretend it worked.</p>
 <ul class="plain"><li><strong>Do it later:</strong> put the order in a <a href="/en/messaging">queue</a> and charge when the service is back.</li><li><strong>Show the last known value:</strong> a <a href="/en/database#cache">cached</a> shipping price, marked as an estimate.</li><li><strong>Hide what failed:</strong> the page opens without the recommendations.</li></ul></div>
 </section>
 
 <section class="band" id="outras">
 <div class="head"><h2>Other defenses that add up</h2></div>
 <ol class="steps"><li><b>Bulkhead</b>Separates resources by destination, like the compartments of a ship. Payments uses at most 5 threads, and the rest stay free.</li><li><b><a href="/en/rate-limiting" style="color:inherit">Rate limiting</a></b>Limits how many calls each client can make. It protects you from those who call too much.</li><li><b>Load shedding</b>Under too much load, refuses some calls early so the rest are served well.</li></ol>
-<div class="sub"><h3>The order matters</h3><p>Retry usually sits outside the circuit breaker, and the timeout inside everything. That way, each attempt has its own time limit, counts as a success or failure for the circuit and, if it opens, the next ones stop right away.</p><svg id="f3" viewBox="0 0 380 190" style="max-width:460px" role="img" aria-label="Layers from outside in: retry, circuit breaker, timeout and the call."></svg></div>
+<div class="sub"><h3 id="a-ordem-importa">The order matters</h3><p>Retry usually sits outside the circuit breaker, and the timeout inside everything. That way, each attempt has its own time limit, counts as a success or failure for the circuit and, if it opens, the next ones stop right away.</p><svg id="f3" viewBox="0 0 380 190" style="max-width:460px" role="img" aria-label="Layers from outside in: retry, circuit breaker, timeout and the call."></svg></div>
 </section>
 
 <section class="band zone" id="codigo">
 <div class="head"><h2>In practice, in Java with Spring</h2></div>
 <div class="two">
-<div><h3>1. Timeout on the HTTP client</h3>
+<div><h3 id="1-timeout-no-cliente-http">1. Timeout on the HTTP client</h3>
 <pre>var http = HttpClient.newBuilder()
   .connectTimeout(Duration.ofMillis(500))
   .build();
@@ -232,7 +244,7 @@ var client = RestClient.builder()
   .requestFactory(factory)
   .baseUrl("http://payments")
   .build();</pre></div>
-<div><h3>2. Retry</h3><p>Since Spring Framework 7, <a href="https://docs.spring.io/spring-framework/reference/core/resilience.html">it is built into Spring itself</a>. Turn it on with <code>@EnableResilientMethods</code>.</p>
+<div><h3 id="2-retry">2. Retry</h3><p>Since Spring Framework 7, <a href="https://docs.spring.io/spring-framework/reference/core/resilience.html">it is built into Spring itself</a>. Turn it on with <code>@EnableResilientMethods</code>.</p>
 <pre>@Retryable(
   includes = ServiceUnavailable.class,
   maxRetries = 3,
@@ -244,7 +256,7 @@ Shipping quote(Address destination) {
 }</pre></div>
 </div>
 <div class="two sub">
-<div><h3>3. Circuit breaker</h3><p>This one is still outside Spring's core. The most common choice is Resilience4j.</p>
+<div><h3 id="3-circuit-breaker">3. Circuit breaker</h3><p>This one is still outside Spring's core. The most common choice is Resilience4j.</p>
 <pre>@CircuitBreaker(
   name = "payments",
   fallbackMethod = "chargeLater")
@@ -257,7 +269,7 @@ Receipt chargeLater(Order order,
   queue.send(order);
   return Receipt.pending(order);
 }</pre></div>
-<div><h3>The configuration</h3><p>Opens when half of the last 20 calls fail, and waits 30 seconds before testing again.</p>
+<div><h3 id="a-configuracao">The configuration</h3><p>Opens when half of the last 20 calls fail, and waits 30 seconds before testing again.</p>
 <pre>resilience4j:
   circuitbreaker:
     instances:
@@ -273,14 +285,14 @@ Receipt chargeLater(Order order,
 <section class="band" id="tecnologias">
 <div class="head"><h2>Technologies for each place</h2><p>You can protect in the code or in the network. In code, you can offer a plan B. In the network, it applies to every service at once.</p></div>
 <div class="two tech">
-<div><h3>In the code</h3>
+<div><h3 id="no-codigo">In the code</h3>
 <h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Resilience4j, Spring Framework 7 (retry and concurrency limit), Failsafe</li><li><strong>.NET:</strong> Polly</li><li><strong>Node:</strong> cockatiel, opossum</li><li><strong>Python:</strong> Tenacity, pybreaker</li><li><strong>Go:</strong> gobreaker, failsafe-go</li></ul></div>
-<div><h3>In the network</h3>
+<div><h3 id="na-rede">In the network</h3>
 <h4>Proxies and service mesh</h4><ul><li>Envoy, Istio, Linkerd</li></ul>
 <h4>Gateways, with rate limiting</h4><ul><li>Kong, NGINX, Amazon API Gateway</li></ul>
 <h4>Testing failure on purpose</h4><ul><li>Toxiproxy, Chaos Mesh, AWS Fault Injection Service</li></ul></div>
 </div>
-<div class="sub"><h3>Where to start</h3><ol class="path"><li>A timeout on every external call</li><li>Unique ids on operations</li><li>Retry with waiting and randomness</li><li>Circuit breaker on critical dependencies</li><li>Break it on purpose and watch</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Where to start</h3><ol class="path"><li>A timeout on every external call</li><li>Unique ids on operations</li><li>Retry with waiting and randomness</li><li>Circuit breaker on critical dependencies</li><li>Break it on purpose and watch</li></ol>
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>

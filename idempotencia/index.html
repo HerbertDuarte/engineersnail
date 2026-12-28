@@ -143,8 +143,20 @@ pre{overflow-x:auto}
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/idempotency" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/idempotency" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 <style>
 .led{margin:12px 0 0;border-top:2px solid #191917;font-size:15px}.led div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #d9d1bf;min-height:39px}.led .x{color:#b5401b;font-weight:600}.led .tt{font-weight:600;border:0}
 .op{background:var(--bg);border-radius:8px;padding:18px 20px;margin-top:14px;max-width:620px}.op code{font-size:16px;font-weight:600}.op .big{margin-top:10px}
@@ -169,31 +181,31 @@ pre{overflow-x:auto}
 <section class="band" id="conceito">
 <div class="head"><h2>Quem não recebe resposta não sabe o que aconteceu</h2><p>Todo sistema em rede tem esse limite. A saída não é evitar a repetição. É torná-la inofensiva.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: três falhas com a mesma cara</h3><p>O pedido se perdeu, o serviço caiu no meio, ou só a resposta sumiu. Para o app, os três são um <a href="/resiliencia#timeout">timeout</a>. Só no primeiro caso é certo que nada foi cobrado.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Três chamadas entre app e API: uma se perde na ida, outra para na API e a última se perde na volta."></svg></div>
-<div class="fig"><h3>A solução: dar nome à intenção</h3><p>O app gera um código para <em>este</em> pagamento e o envia em todas as tentativas. A API anota os códigos que já tratou. Se um reaparece, ela devolve a mesma resposta, sem cobrar.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Três tentativas com a mesma chave chegam à API, e só uma cobrança é criada."></svg></div>
+<div class="fig"><h3 id="o-problema-tres-falhas-com-a-mesma">O problema: três falhas com a mesma cara</h3><p>O pedido se perdeu, o serviço caiu no meio, ou só a resposta sumiu. Para o app, os três são um <a href="/resiliencia#timeout">timeout</a>. Só no primeiro caso é certo que nada foi cobrado.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Três chamadas entre app e API: uma se perde na ida, outra para na API e a última se perde na volta."></svg></div>
+<div class="fig"><h3 id="a-solucao-dar-nome-a-intencao">A solução: dar nome à intenção</h3><p>O app gera um código para <em>este</em> pagamento e o envia em todas as tentativas. A API anota os códigos que já tratou. Se um reaparece, ela devolve a mesma resposta, sem cobrar.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Três tentativas com a mesma chave chegam à API, e só uma cobrança é criada."></svg></div>
 </div>
 </section>
 
 <section class="band zone" id="operacoes">
 <div class="head"><h2>Algumas operações já nascem idempotentes</h2><p>O botão do elevador é assim: apertar cinco vezes chama um elevador só. A diferença está entre <strong>definir um estado</strong> e <strong>somar a ele</strong>.</p></div>
-<div class="lab"><h3>Teste: execute mais de uma vez</h3>
+<div class="lab"><h3 id="teste-execute-mais-de-uma-vez">Teste: execute mais de uma vez</h3>
 <div class="ctl"><button data-o="0" aria-pressed="true">Marcar como pago</button><button data-o="1" aria-pressed="false">Descontar do saldo</button><button data-o="2" aria-pressed="false">Apagar um item</button><button data-o="3" aria-pressed="false">Criar um pedido</button></div>
 <div class="op"><code id="oc"></code><p class="big" id="os"></p><p id="ot" aria-live="polite" style="min-height:3.2em"></p><button id="run">Executar</button></div></div>
 <div class="two sub">
-<div><h3>No HTTP, o verbo já promete</h3><p>A <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">norma do HTTP</a> diz quais métodos podem ser repetidos. Cabe a você cumprir a promessa no código.</p>
+<div><h3 id="no-http-o-verbo-ja-promete">No HTTP, o verbo já promete</h3><p>A <a href="https://www.rfc-editor.org/rfc/rfc9110.html#name-idempotent-methods">norma do HTTP</a> diz quais métodos podem ser repetidos. Cabe a você cumprir a promessa no código.</p>
 <table class="stack"><thead><tr><th>Método</th><th>Repetir é seguro?</th></tr></thead><tbody>
 <tr><td><b>GET</b></td><td>Sim, só lê</td></tr>
 <tr><td><b>PUT</b></td><td>Sim, substitui pelo mesmo conteúdo</td></tr>
 <tr><td><b>DELETE</b></td><td>Sim. A segunda resposta pode ser 404, mas o estado é igual</td></tr>
 <tr><td><b>POST</b></td><td>Não, em geral cria algo novo</td></tr>
 <tr><td><b>PATCH</b></td><td>Depende: “preço = 10” sim, “preço + 1” não</td></tr></tbody></table></div>
-<div><h3>Antes da chave, tente o mais simples</h3><ul class="plain"><li><strong>Defina em vez de somar:</strong> grave o valor final.</li><li><strong>Deixe o banco recusar:</strong> uma nota fiscal por pedido, garantida por <code>UNIQUE (pedido_id)</code>.</li><li><strong>Mude só a partir do estado certo:</strong> <code>UPDATE … SET status = 'PAGO' WHERE id = 42 AND status = 'PENDENTE'</code>. Na segunda vez, nenhuma linha muda.</li><li><strong>Deixe o cliente escolher o id:</strong> <code>PUT /pedidos/{uuid}</code> cria na primeira vez e não duplica nas seguintes.</li></ul></div>
+<div><h3 id="antes-da-chave-tente-o-mais-simples">Antes da chave, tente o mais simples</h3><ul class="plain"><li><strong>Defina em vez de somar:</strong> grave o valor final.</li><li><strong>Deixe o banco recusar:</strong> uma nota fiscal por pedido, garantida por <code>UNIQUE (pedido_id)</code>.</li><li><strong>Mude só a partir do estado certo:</strong> <code>UPDATE … SET status = 'PAGO' WHERE id = 42 AND status = 'PENDENTE'</code>. Na segunda vez, nenhuma linha muda.</li><li><strong>Deixe o cliente escolher o id:</strong> <code>PUT /pedidos/{uuid}</code> cria na primeira vez e não duplica nas seguintes.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="chave">
 <div class="head"><h2>A chave de idempotência</h2><p>Quando a operação cria algo ou mexe com dinheiro, o cliente manda uma chave no cabeçalho <code>Idempotency-Key</code>. A API guarda a chave junto com a resposta.</p></div>
-<div class="lab"><h3>Teste: quatro chegadas com a mesma chave</h3>
+<div class="lab"><h3 id="teste-quatro-chegadas-com-a-mesma-chave">Teste: quatro chegadas com a mesma chave</h3>
 <div class="ctl"><button data-k="0" aria-pressed="true">Primeira vez</button><button data-k="1" aria-pressed="false">Repetição</button><button data-k="2" aria-pressed="false">A primeira ainda roda</button><button data-k="3" aria-pressed="false">Mesma chave, outro valor</button></div>
 <div class="rq"><div><h4>Chega à API</h4><pre id="kq"></pre></div><div><h4>A API responde</h4><pre id="kr"></pre></div></div>
 <div aria-live="polite"><p class="big" id="kb"></p><p id="kt" style="min-height:3.2em"></p></div></div>
@@ -203,19 +215,19 @@ pre{overflow-x:auto}
 
 <section class="band zone" id="juntas">
 <div class="head"><h2>O detalhe que quebra: duas chamadas juntas</h2><p>Um clique duplo, ou uma tentativa nova enquanto a antiga ainda roda. As duas perguntam “já vi esta chave?” no mesmo instante.</p></div>
-<div class="lab"><h3>Teste: a ordem das coisas</h3>
+<div class="lab"><h3 id="teste-a-ordem-das-coisas">Teste: a ordem das coisas</h3>
 <div class="ctl"><button data-r="0" aria-pressed="true">Consultar e depois gravar</button><button data-r="1" aria-pressed="false">Gravar primeiro</button></div>
 <div class="two" style="margin-top:12px"><div class="tl" id="rc"></div><div aria-live="polite"><p class="big" id="rr"></p><p id="rt"></p></div></div></div>
 <div class="duo sub">
-<div><h3>Tudo na mesma transação</h3><p>A chave e a cobrança precisam ser gravadas juntas. Se forem separadas e o serviço cair no meio, sobra uma chave sem cobrança ou uma cobrança sem chave. Veja <a href="/transacoes">transações</a>.</p></div>
-<div><h3>E se a cobrança for em outro serviço?</h3><p>A sua transação não alcança o banco externo. Passe adiante <strong>a mesma chave</strong>, ou uma derivada dela, para que ele também reconheça a repetição. Vale para cada passo de uma <a href="/sagas">saga</a>.</p></div>
+<div><h3 id="tudo-na-mesma-transacao">Tudo na mesma transação</h3><p>A chave e a cobrança precisam ser gravadas juntas. Se forem separadas e o serviço cair no meio, sobra uma chave sem cobrança ou uma cobrança sem chave. Veja <a href="/transacoes">transações</a>.</p></div>
+<div><h3 id="e-se-a-cobranca-for-em-outro">E se a cobrança for em outro serviço?</h3><p>A sua transação não alcança o banco externo. Passe adiante <strong>a mesma chave</strong>, ou uma derivada dela, para que ele também reconheça a repetição. Vale para cada passo de uma <a href="/sagas">saga</a>.</p></div>
 </div>
 </section>
 
 <section class="band" id="codigo">
 <div class="head"><h2>Na prática, em Java com PostgreSQL</h2><p>A chave primária faz o trabalho pesado. Não é preciso trava à parte.</p></div>
 <div class="two">
-<div><h3>1. A tabela</h3>
+<div><h3 id="1-a-tabela">1. A tabela</h3>
 <pre>CREATE TABLE chave_idempotente (
   cliente_id uuid,
   chave      text,
@@ -225,7 +237,7 @@ pre{overflow-x:auto}
              DEFAULT now(),
   PRIMARY KEY (cliente_id, chave)
 );</pre>
-<h3 style="margin-top:28px">2. Reservar a chave</h3><p>Se a linha já existe, nada é inserido e o resultado é 0. Se outra chamada está gravando a mesma chave, o PostgreSQL espera ela terminar.</p>
+<h3 id="2-reservar-a-chave" style="margin-top:28px">2. Reservar a chave</h3><p>Se a linha já existe, nada é inserido e o resultado é 0. Se outra chamada está gravando a mesma chave, o PostgreSQL espera ela terminar.</p>
 <pre>boolean reservar(UUID cliente,
     String chave, String hash) {
   return jdbc.sql("""
@@ -236,7 +248,7 @@ pre{overflow-x:auto}
     .params(cliente, chave, hash)
     .update() == 1;
 }</pre></div>
-<div><h3>3. Cobrar uma vez só</h3><p>Se a cobrança falhar, a transação desfaz também a chave, e a próxima tentativa começa do zero.</p>
+<div><h3 id="3-cobrar-uma-vez-so">3. Cobrar uma vez só</h3><p>Se a cobrança falhar, a transação desfaz também a chave, e a próxima tentativa começa do zero.</p>
 <pre>@Transactional
 Recibo pagar(UUID cliente,
     String chave, Pagamento pag) {
@@ -254,7 +266,7 @@ Recibo pagar(UUID cliente,
   chaves.concluir(cliente, chave, recibo);
   return recibo;
 }</pre>
-<h3 style="margin-top:28px">4. Quem chama</h3><p>A chave nasce fora do <a href="/resiliencia#retry">retry</a>. Dentro dele, cada tentativa teria uma chave nova.</p>
+<h3 id="4-quem-chama" style="margin-top:28px">4. Quem chama</h3><p>A chave nasce fora do <a href="/resiliencia#retry">retry</a>. Dentro dele, cada tentativa teria uma chave nova.</p>
 <pre>var chave = UUID.randomUUID().toString();
 
 return retry.execute(() -> cliente.post()
@@ -270,22 +282,22 @@ return retry.execute(() -> cliente.post()
 <section class="band zone" id="quando">
 <div class="head"><h2>Onde a repetição machuca</h2><p>Não é preciso proteger tudo com chave. Pergunte: se isto rodar duas vezes, alguém percebe?</p></div>
 <div class="duo">
-<div><h3>Vale a pena quando</h3><ul class="plain"><li>Há dinheiro: pagamento, estorno, transferência.</li><li>Algo é criado ou enviado: pedido, e-mail, SMS.</li><li>Você consome <a href="/mensageria#garantias">mensagens</a> ou recebe webhooks: os dois podem chegar repetidos.</li></ul></div>
-<div><h3>Evite quando</h3><ul class="plain"><li>A operação só lê dados.</li><li>Um <code>UNIQUE</code> ou um <code>PUT</code> já resolve.</li><li>Repetir é desejado: dois cafés iguais são dois pedidos, com duas chaves.</li></ul></div>
+<div><h3 id="vale-a-pena-quando">Vale a pena quando</h3><ul class="plain"><li>Há dinheiro: pagamento, estorno, transferência.</li><li>Algo é criado ou enviado: pedido, e-mail, SMS.</li><li>Você consome <a href="/mensageria#garantias">mensagens</a> ou recebe webhooks: os dois podem chegar repetidos.</li></ul></div>
+<div><h3 id="evite-quando">Evite quando</h3><ul class="plain"><li>A operação só lê dados.</li><li>Um <code>UNIQUE</code> ou um <code>PUT</code> já resolve.</li><li>Repetir é desejado: dois cafés iguais são dois pedidos, com duas chaves.</li></ul></div>
 </div>
 </section>
 
 <section class="band" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada parte</h2><p>Aqui o banco que você já tem costuma bastar.</p></div>
 <div class="two tech">
-<div><h3>Onde guardar a chave</h3>
+<div><h3 id="onde-guardar-a-chave">Onde guardar a chave</h3>
 <h4>No banco, junto com os dados</h4><ul><li><strong>PostgreSQL:</strong> <code>INSERT … ON CONFLICT</code></li><li><strong>MySQL:</strong> <code>INSERT IGNORE</code> ou <code>ON DUPLICATE KEY</code></li><li><strong>DynamoDB:</strong> gravação com <code>attribute_not_exists</code></li></ul>
 <h4>Em memória, com prazo</h4><ul><li><strong>Redis:</strong> <code>SET chave valor NX EX 86400</code>. Rápido, mas fora da transação do banco</li></ul></div>
-<div><h3>Quem já traz pronto</h3>
+<div><h3 id="quem-ja-traz-pronto">Quem já traz pronto</h3>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring Integration (Idempotent Receiver), Apache Camel (Idempotent Consumer)</li><li><strong>AWS Lambda:</strong> Powertools (Java, Python, TypeScript, .NET)</li><li><strong>Processos longos:</strong> Temporal, com um id por execução</li></ul>
 <h4>APIs que aceitam uma chave</h4><ul><li>Stripe, Adyen, PayPal, Mercado Pago</li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Listar o que não pode repetir</li><li>UNIQUE onde der</li><li>Chave no pagamento</li><li>Chave e dado na mesma transação</li><li>Testar com duas chamadas juntas</li></ol>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3><ol class="path"><li>Listar o que não pode repetir</li><li>UNIQUE onde der</li><li>Chave no pagamento</li><li>Chave e dado na mesma transação</li><li>Testar com duas chamadas juntas</li></ol>
 <p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
 </section>

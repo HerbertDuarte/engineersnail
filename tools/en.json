@@ -531,7 +531,32 @@
   "<strong>Acesso por chave:</strong> Redis, DynamoDB": "<strong>Key access:</strong> Redis, DynamoDB",
   "<strong>Relatórios:</strong> ClickHouse": "<strong>Reports:</strong> ClickHouse",
   "Pausar todas as animações": "Pause all animations",
-  "CQRS: comandos, consultas e outbox | engineersnail": "CQRS: commands, queries and outbox | engineersnail"
+  "CQRS: comandos, consultas e outbox | engineersnail": "CQRS: commands, queries and outbox | engineersnail",
+  "management.metrics.distribution.percentiles-histogram.http.server.requests=true": "management.metrics.distribution.percentiles-histogram.http.server.requests=true",
+  "histogram_quantile(0.99,\n  sum by (le) (\n    rate(http_server_requests_seconds_bucket[5m])\n  )\n)": "histogram_quantile(0.99,\n  sum by (le) (\n    rate(http_server_requests_seconds_bucket[5m])\n  )\n)",
+  "<a href=\"#observabilidade\">Observabilidade</a><a href=\"#percentis\">Percentis</a><a href=\"#traces\">Traces</a><a href=\"#otel\">OpenTelemetry</a><a href=\"#amostragem\">Amostragem</a><a href=\"#tecnologias\">Tecnologias</a>": "<a href=\"#observabilidade\">Observability</a><a href=\"#percentis\">Percentiles</a><a href=\"#traces\">Traces</a><a href=\"#otel\">OpenTelemetry</a><a href=\"#amostragem\">Sampling</a><a href=\"#tecnologias\">Technologies</a>",
+  "p50, p90 e p99: quanto tempo as pessoas esperam": "p50, p90 and p99: how long people wait",
+  "Um <em>percentil</em> diz em quanto tempo uma parte das requisições terminou. Um p90 de 200 ms significa que 90 em cada 100 levaram até 200 ms, e as outras 10 levaram isso ou mais.": "A <em>percentile</em> tells you how long it took for a share of the requests to finish. A p90 of 200 ms means that 90 out of every 100 took up to 200 ms, and the other 10 took that long or longer.",
+  "Teste: 100 requisições em ordem de tempo": "Try it: 100 requests in order of time",
+  "Lento para todos": "Slow for everyone",
+  "Lento para alguns": "Slow for some",
+  "Cem requisições caem em colunas, da mais rápida à mais lenta. Linhas marcam o p50, o p90 e o p99.": "One hundred requests fall into columns, from fastest to slowest. Lines mark p50, p90 and p99.",
+  "Como ler": "How to read them",
+  "<strong>p50:</strong> a mediana. Metade levou até esse tempo. É a experiência típica.": "<strong>p50:</strong> the median. Half took up to this long. It is the typical experience.",
+  "<strong>p90:</strong> 90% levaram até esse tempo. Mostra quando a lentidão deixa de ser rara.": "<strong>p90:</strong> 90% took up to this long. It shows when slowness stops being rare.",
+  "<strong>p99:</strong> só 1 em cada 100 passa daí. É a <em>cauda</em>, onde ficam os piores casos.": "<strong>p99:</strong> only 1 in 100 goes past this. It is the <em>tail</em>, where the worst cases live.",
+  "Por que se importar com 1%?": "Why care about 1%?",
+  "Com 1 milhão de requisições por dia, 1% são 10 mil esperas ruins. E uma tela costuma fazer várias chamadas: com 20 independentes, a chance de pelo menos uma cair nesse 1% é de cerca de 18%.": "With 1 million requests a day, 1% is 10,000 bad waits. And a screen usually makes several calls: with 20 independent ones, the chance of at least one landing in that 1% is about 18%.",
+  "O que cada um denuncia": "What each one gives away",
+  "<strong>O p50 subiu:</strong> ficou lento para todos. Suspeite de algo geral, como banco ou CPU no limite.": "<strong>p50 went up:</strong> it got slow for everyone. Suspect something general, such as a maxed-out database or CPU.",
+  "<strong>Só o p99 subiu:</strong> ficou lento para alguns. Suspeite de lock, pausa de GC, cache vazio ou um cliente com dados demais.": "<strong>Only p99 went up:</strong> it got slow for some. Suspect a lock, a GC pause, a cold cache or a customer with too much data.",
+  "Não tire a média de percentis": "Don't average percentiles",
+  "Se um servidor tem p99 de 100 ms e outro de 900 ms, o p99 do sistema não é 500 ms. Depende de quantas requisições cada um atendeu e de como elas se distribuem.": "If one server has a p99 of 100 ms and another has 900 ms, the system's p99 is not 500 ms. It depends on how many requests each one served and how they are distributed.",
+  "A saída é o <em>histograma</em>: cada servidor conta quantas requisições caíram em cada faixa de tempo. As contagens podem ser somadas, e o percentil sai do total. O valor é uma estimativa, tão precisa quanto as faixas.": "The way out is a <em>histogram</em>: each server counts how many requests fell into each time range. The counts can be added up, and the percentile comes from the total. The value is an estimate, as precise as the ranges.",
+  "Na prática, com Spring e Prometheus": "In practice, with Spring and Prometheus",
+  "Ligue o histograma em <code>application.properties</code>:": "Turn on the histogram in <code>application.properties</code>:",
+  "E calcule o p99 de todos os servidores juntos:": "And compute the p99 of all servers together:",
+  "<strong>Olhe percentis, não só a média.</strong> Os casos ruins aparecem no <a href=\"#percentis\">p99</a>, não nela.": "<strong>Look at percentiles, not just the average.</strong> The bad cases show up in the <a href=\"#percentis\">p99</a>, not there."
  },
  "scripts": {
   "'pt-BR'": "'en-US'",
@@ -670,6 +695,12 @@
   "'Certo: o projetor já tinha visto o id 42 e ignorou a cópia.'": "'Right: the projector had already seen id 42 and ignored the copy.'",
   "'Errado: só houve 2 pedidos, e um foi contado duas vezes.'": "'Wrong: there were only 2 orders, and one was counted twice.'",
   "p?'Animar':'Pausar';": "p?'Play':'Pause';",
-  "p?'Animar tudo':'Pausar todas as animações'": "p?'Play all':'Pause all animations'"
+  "p?'Animar tudo':'Pausar todas as animações'": "p?'Play all':'Pause all animations'",
+  "// Percentis: 100 requisições por cenário, em [tempo em ms, quantidade]. O ciclo de 14 s começa já completo.": "// Percentiles: 100 requests per scenario, as [time in ms, count]. The 14 s cycle starts already complete.",
+  "Quase todo mundo é atendido rápido, e até o p99 é aceitável.": "Almost everyone is served quickly, and even the p99 is acceptable.",
+  "Os três percentis subiram juntos. O problema é geral.": "All three percentiles went up together. The problem is general.",
+  "O p50 e o p90 nem se mexeram, mas 5 pessoas esperaram 5 segundos. E a média, de 339 ms, não foi a espera de ninguém.": "The p50 and p90 did not move, but 5 people waited 5 seconds. And the average, 339 ms, matches no real request.",
+  "'média'": "'average'",
+  "tempo de resposta, em ms": "response time, in ms"
  }
 }

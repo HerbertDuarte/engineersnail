@@ -69,8 +69,20 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;f
 .next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
 .next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
 .next .all{min-height:44px;display:flex;align-items:center}
+.site .lupa{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#faf9f5;cursor:pointer}.site .lupa:hover{background:#45433c}.site .lupa svg{width:22px;height:22px}
+@media(max-width:430px){.site nav{display:none}.site .lupa{margin-left:auto}}
+.busca{width:min(680px,calc(100vw - 24px));max-width:none;height:min(720px,calc(100dvh - 24px));max-height:none;margin:12px auto;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);overflow:hidden}
+.busca[open]{display:flex;flex-direction:column}.busca::backdrop{background:rgb(25 25 23/.6)}@media(min-width:760px){.busca{margin-top:8vh;height:min(720px,84vh)}}
+.busca form{display:flex;gap:8px;padding:14px;border-bottom:1px solid var(--line)}.busca input{flex:1;font:16px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--soft);border-radius:6px;background:var(--node);color:var(--ink)}
+.busca form button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}
+.busca .sum{margin:0;padding:12px 18px 0;font-size:14px;color:var(--soft);max-width:none}.busca .res{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 18px 24px}
+.busca section{padding:14px 0;border-bottom:1px solid var(--line)}.busca h3{font-size:21px;margin:0 0 6px}.busca h3 a{color:var(--ink);text-decoration:none}
+.busca ul{list-style:none;margin:0;padding:0}.busca li a{display:block;padding:9px 12px;margin-inline:-12px;border-radius:6px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere}.busca li a:hover,.busca h3 a:hover{background:var(--zone)}
+.busca li b{font-weight:500}.busca li span{display:block;font-weight:600;color:var(--acc)}.busca small{display:block;font-size:14px;line-height:1.5;color:var(--soft)}
+.busca mark{background:#f4dc9b;color:#191917;border-radius:2px}.busca summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600}
+h3:target{text-decoration:underline;text-decoration-color:#d97757;text-decoration-thickness:3px;text-underline-offset:6px}
 </style>
-<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/database" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><button class="lupa" type="button" data-l="pt" aria-label="Pesquisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><script src="/busca.js" defer></script><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/database" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
 
 <style>
 .hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
@@ -112,11 +124,11 @@ pre i{font-style:normal;color:#b9b5a8}
 <section class="band" id="indices">
 <div class="head"><h2>Índices e queries: faça o banco ler menos</h2><p>Um índice é uma estrutura ordenada que aponta onde cada linha está, como o índice de um livro. É quase sempre o primeiro passo, porque não exige servidor novo.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: ler a tabela inteira</h3><p>Sem índice, o banco confere linha por linha. Isso se chama <em>full table scan</em>, e o custo cresce junto com a tabela.</p><svg id="f5" viewBox="0 0 380 290" role="img" aria-label="Um cursor percorre as 16 linhas da tabela, uma a uma, para achar o cliente 11."></svg></div>
-<div class="fig"><h3>A solução: ir direto ao ponto</h3><p>O índice mais comum é a árvore B-tree. Cada nível descarta a maior parte dos dados, então milhões de linhas costumam exigir poucos níveis.</p><svg id="f6" viewBox="0 0 380 290" role="img" aria-label="A busca desce por uma árvore: da faixa 1 a 16 para a faixa 9 a 12 e então para o cliente 11."></svg></div>
+<div class="fig"><h3 id="o-problema-ler-a-tabela-inteira">O problema: ler a tabela inteira</h3><p>Sem índice, o banco confere linha por linha. Isso se chama <em>full table scan</em>, e o custo cresce junto com a tabela.</p><svg id="f5" viewBox="0 0 380 290" role="img" aria-label="Um cursor percorre as 16 linhas da tabela, uma a uma, para achar o cliente 11."></svg></div>
+<div class="fig"><h3 id="a-solucao-ir-direto-ao-ponto">A solução: ir direto ao ponto</h3><p>O índice mais comum é a árvore B-tree. Cada nível descarta a maior parte dos dados, então milhões de linhas costumam exigir poucos níveis.</p><svg id="f6" viewBox="0 0 380 290" role="img" aria-label="A busca desce por uma árvore: da faixa 1 a 16 para a faixa 9 a 12 e então para o cliente 11."></svg></div>
 </div>
 <div class="two sub">
-<div><h3>Descubra o que está lento</h3><p>O <code>EXPLAIN ANALYZE</code> executa a query e mostra o caminho usado. No PostgreSQL, <code>Seq Scan</code> numa tabela grande com poucos resultados é um sinal de que falta índice.</p>
+<div><h3 id="descubra-o-que-esta-lento">Descubra o que está lento</h3><p>O <code>EXPLAIN ANALYZE</code> executa a query e mostra o caminho usado. No PostgreSQL, <code>Seq Scan</code> numa tabela grande com poucos resultados é um sinal de que falta índice.</p>
 <pre>EXPLAIN ANALYZE
 SELECT id, total FROM pedidos
 WHERE cliente_id = 11;
@@ -124,23 +136,23 @@ WHERE cliente_id = 11;
 CREATE INDEX idx_pedidos_cliente
 ON pedidos (cliente_id);</pre>
 <p>O índice acelera a leitura, mas ocupa espaço e deixa cada escrita um pouco mais lenta. Crie para as queries que existem, não para todas as colunas.</p></div>
-<div><h3>Queries que desperdiçam trabalho</h3><ul class="plain"><li><strong>N+1:</strong> buscar 100 pedidos e fazer mais 100 queries para os clientes. Use um <code>JOIN</code> ou o carregamento antecipado do ORM.</li><li><strong>Função na coluna:</strong> <code>WHERE YEAR(data) = 2026</code> impede o uso do índice comum em <code>data</code>. Filtre por intervalo.</li><li><strong><code>SELECT *</code>:</strong> traz colunas que ninguém usa.</li><li><strong><code>OFFSET</code> alto:</strong> o banco lê e descarta tudo que veio antes. Pagine a partir do último id.</li><li><strong>Índice composto na ordem errada:</strong> um índice em <code>(cliente_id, data)</code> ajuda pouco quem filtra só por <code>data</code>.</li></ul></div>
+<div><h3 id="queries-que-desperdicam-trabalho">Queries que desperdiçam trabalho</h3><ul class="plain"><li><strong>N+1:</strong> buscar 100 pedidos e fazer mais 100 queries para os clientes. Use um <code>JOIN</code> ou o carregamento antecipado do ORM.</li><li><strong>Função na coluna:</strong> <code>WHERE YEAR(data) = 2026</code> impede o uso do índice comum em <code>data</code>. Filtre por intervalo.</li><li><strong><code>SELECT *</code>:</strong> traz colunas que ninguém usa.</li><li><strong><code>OFFSET</code> alto:</strong> o banco lê e descarta tudo que veio antes. Pagine a partir do último id.</li><li><strong>Índice composto na ordem errada:</strong> um índice em <code>(cliente_id, data)</code> ajuda pouco quem filtra só por <code>data</code>.</li></ul></div>
 </div>
 </section>
 
 <section class="band zone" id="cache">
 <div class="head"><h2>Cache: não pergunte a mesma coisa duas vezes</h2><p>O cache guarda em memória respostas já calculadas. Ele poupa o banco quando muita gente pede os mesmos dados.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: trabalho repetido</h3><p>Mil pessoas abrem a mesma página de produto, e o banco calcula mil vezes a mesma resposta.</p><svg id="f7" viewBox="0 0 380 240" role="img" aria-label="Várias cópias da mesma consulta A chegam ao banco."></svg></div>
-<div class="fig"><h3>A solução: guardar a resposta</h3><p>A aplicação olha o cache primeiro. Se achar (<em>hit</em>), responde na hora. Se não achar (<em>miss</em>), consulta o banco e guarda o resultado.</p><svg id="f8" viewBox="0 0 380 240" role="img" aria-label="A maioria das leituras é respondida pelo cache e poucas chegam ao banco."></svg></div>
+<div class="fig"><h3 id="o-problema-trabalho-repetido">O problema: trabalho repetido</h3><p>Mil pessoas abrem a mesma página de produto, e o banco calcula mil vezes a mesma resposta.</p><svg id="f7" viewBox="0 0 380 240" role="img" aria-label="Várias cópias da mesma consulta A chegam ao banco."></svg></div>
+<div class="fig"><h3 id="a-solucao-guardar-a-resposta">A solução: guardar a resposta</h3><p>A aplicação olha o cache primeiro. Se achar (<em>hit</em>), responde na hora. Se não achar (<em>miss</em>), consulta o banco e guarda o resultado.</p><svg id="f8" viewBox="0 0 380 240" role="img" aria-label="A maioria das leituras é respondida pelo cache e poucas chegam ao banco."></svg></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Teste: quanto o cache alivia?</h3><p>Imagine 1.000 leituras por segundo. Escolha quantas o cache consegue responder.</p>
+<div class="lab"><h3 id="teste-quanto-o-cache-alivia">Teste: quanto o cache alivia?</h3><p>Imagine 1.000 leituras por segundo. Escolha quantas o cache consegue responder.</p>
 <div class="ctl"><button data-h="0" aria-pressed="false">0%</button><button data-h="50" aria-pressed="false">50%</button><button data-h="90" aria-pressed="true">90%</button><button data-h="99" aria-pressed="false">99%</button></div>
 <div class="bars" aria-live="polite"><div><span>Cache <b id="hc"></b></span><div id="bc"></div></div><div class="db"><span>Banco <b id="hb"></b></span><div id="bb"></div></div></div>
 <p>De 90% para 99%, a carga no banco cai dez vezes.</p></div>
-<div><h3>O cuidado principal: dado antigo</h3><ul class="plain"><li><strong>Prazo de validade (TTL):</strong> o dado expira sozinho depois de um tempo. É o mais simples.</li><li><strong>Invalidação:</strong> ao gravar no banco, apague a chave correspondente do cache.</li><li><strong><em>Cache stampede</em>:</strong> uma chave popular expira e todas as leituras caem no banco juntas. Deixe só uma recalcular e varie os prazos.</li></ul>
-<h3 style="margin-top:28px">Quando não ajuda</h3><ul class="plain"><li>Cada usuário pede algo diferente, então quase nada se repete.</li><li>O dado precisa estar sempre exato, como o saldo antes de um pagamento.</li><li>O gargalo é a escrita.</li></ul></div>
+<div><h3 id="o-cuidado-principal-dado-antigo">O cuidado principal: dado antigo</h3><ul class="plain"><li><strong>Prazo de validade (TTL):</strong> o dado expira sozinho depois de um tempo. É o mais simples.</li><li><strong>Invalidação:</strong> ao gravar no banco, apague a chave correspondente do cache.</li><li><strong><em>Cache stampede</em>:</strong> uma chave popular expira e todas as leituras caem no banco juntas. Deixe só uma recalcular e varie os prazos.</li></ul>
+<h3 id="quando-nao-ajuda" style="margin-top:28px">Quando não ajuda</h3><ul class="plain"><li>Cada usuário pede algo diferente, então quase nada se repete.</li><li>O dado precisa estar sempre exato, como o saldo antes de um pagamento.</li><li>O gargalo é a escrita.</li></ul></div>
 </div>
 </section>
 
@@ -163,15 +175,15 @@ svg .k{fill:var(--bg);font-size:13px;font-weight:600}
 <section class="band" id="replicas">
 <div class="head"><h2>Read replicas são cópias somente leitura do banco</h2><p>Elas aliviam um banco que precisa atender todas as leituras e escritas sozinho.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: tudo disputa a mesma máquina</h3><p>A maioria dos sistemas lê muito mais do que escreve. Num banco único, um relatório pesado deixa até um <code>INSERT</code> simples esperando na fila.</p><svg id="f1" viewBox="0 0 380 290" role="img" aria-label="Muitas leituras e poucas escritas formam fila diante de um banco único."></svg></div>
-<div class="fig"><h3>A solução: separar os papéis</h3><p>O primário recebe as escritas e envia as mudanças às réplicas, que respondem às leituras. Cresceu a leitura? Adicione outra réplica.</p><svg id="f2" viewBox="0 0 380 290" role="img" aria-label="Escritas vão ao primário, leituras se dividem entre duas réplicas, e o primário copia as mudanças para elas."></svg></div>
+<div class="fig"><h3 id="o-problema-tudo-disputa-a-mesma-maquina">O problema: tudo disputa a mesma máquina</h3><p>A maioria dos sistemas lê muito mais do que escreve. Num banco único, um relatório pesado deixa até um <code>INSERT</code> simples esperando na fila.</p><svg id="f1" viewBox="0 0 380 290" role="img" aria-label="Muitas leituras e poucas escritas formam fila diante de um banco único."></svg></div>
+<div class="fig"><h3 id="a-solucao-separar-os-papeis">A solução: separar os papéis</h3><p>O primário recebe as escritas e envia as mudanças às réplicas, que respondem às leituras. Cresceu a leitura? Adicione outra réplica.</p><svg id="f2" viewBox="0 0 380 290" role="img" aria-label="Escritas vão ao primário, leituras se dividem entre duas réplicas, e o primário copia as mudanças para elas."></svg></div>
 </div>
-<div class="sub"><h3>O cuidado principal: atraso de replicação</h3><p>A cópia costuma ser assíncrona. A réplica pode ficar de milissegundos a segundos atrás do primário, ou mais sob carga.</p>
+<div class="sub"><h3 id="o-cuidado-principal-atraso-de-replicacao">O cuidado principal: atraso de replicação</h3><p>A cópia costuma ser assíncrona. A réplica pode ficar de milissegundos a segundos atrás do primário, ou mais sob carga.</p>
 <ol class="steps"><li><b>Você troca seu nome</b>O primário grava na hora.</li><li class="bad"><b>A tela recarrega</b>A leitura cai numa réplica atrasada e mostra o nome antigo.</li><li><b>A cópia chega</b>A réplica passa a mostrar o nome novo.</li></ol>
 <p>A saída comum é ler do primário logo após uma escrita, ou sempre que o dado precisa estar atualizado, como o saldo antes de um pagamento.</p></div>
 <div class="two sub">
-<div><h3>Quando ajudam</h3><ul class="plain"><li>Há muito mais leitura do que escrita.</li><li>Relatórios e dashboards pesam no banco de produção.</li><li>Usuários em outras regiões podem ler de uma réplica mais próxima.</li></ul></div>
-<div><h3>O que não resolvem</h3><ul class="plain"><li><strong>Excesso de escrita:</strong> tudo passa pelo primário, e cada réplica repete essas escritas.</li><li><strong>Queries ruins:</strong> crie índices e otimize antes. Um cache pode bastar para leituras repetidas.</li><li><strong>Backup:</strong> um <code>DELETE</code> errado também é replicado.</li></ul></div>
+<div><h3 id="quando-ajudam">Quando ajudam</h3><ul class="plain"><li>Há muito mais leitura do que escrita.</li><li>Relatórios e dashboards pesam no banco de produção.</li><li>Usuários em outras regiões podem ler de uma réplica mais próxima.</li></ul></div>
+<div><h3 id="o-que-nao-resolvem">O que não resolvem</h3><ul class="plain"><li><strong>Excesso de escrita:</strong> tudo passa pelo primário, e cada réplica repete essas escritas.</li><li><strong>Queries ruins:</strong> crie índices e otimize antes. Um cache pode bastar para leituras repetidas.</li><li><strong>Backup:</strong> um <code>DELETE</code> errado também é replicado.</li></ul></div>
 </div>
 </section>
 
@@ -187,16 +199,16 @@ svg .k{fill:var(--bg);font-size:13px;font-weight:600}
 <section class="band zone" id="shards">
 <div class="head"><h2>Shards são pedaços do banco, cada um em um servidor</h2><p>Cada shard guarda só uma parte das linhas. Isso resolve o que as réplicas não resolvem: excesso de escrita e dados demais para uma máquina.</p></div>
 <div class="two">
-<div class="fig"><h3>O problema: toda escrita passa pelo primário</h3><p>Cada réplica guarda o banco inteiro e repete as mesmas gravações. Uma máquina maior ajuda, mas tem limite e fica cara.</p><svg id="f3" viewBox="0 0 380 330" role="img" aria-label="Escritas formam fila diante do primário, que as repassa inteiras às duas réplicas."></svg></div>
-<div class="fig"><h3>A solução: dividir pela shard key</h3><p>A shard key é a coluna que decide onde a linha fica. Com <code>cliente_id % 3</code>, o cliente 7 vai para o shard 1, porque 7 dividido por 3 deixa resto 1.</p><svg id="f4" viewBox="0 0 380 330" role="img" aria-label="Um roteador calcula cliente_id módulo 3 e envia cada cliente a um de três shards."></svg></div>
+<div class="fig"><h3 id="o-problema-toda-escrita-passa-pelo-primario">O problema: toda escrita passa pelo primário</h3><p>Cada réplica guarda o banco inteiro e repete as mesmas gravações. Uma máquina maior ajuda, mas tem limite e fica cara.</p><svg id="f3" viewBox="0 0 380 330" role="img" aria-label="Escritas formam fila diante do primário, que as repassa inteiras às duas réplicas."></svg></div>
+<div class="fig"><h3 id="a-solucao-dividir-pela-shard-key">A solução: dividir pela shard key</h3><p>A shard key é a coluna que decide onde a linha fica. Com <code>cliente_id % 3</code>, o cliente 7 vai para o shard 1, porque 7 dividido por 3 deixa resto 1.</p><svg id="f4" viewBox="0 0 380 330" role="img" aria-label="Um roteador calcula cliente_id módulo 3 e envia cada cliente a um de três shards."></svg></div>
 </div>
 <div class="two sub">
-<div class="lab"><h3>Teste: e se você adicionar um shard?</h3><p>Veja em qual shard cada cliente, de 1 a 12, fica guardado.</p>
+<div class="lab"><h3 id="teste-e-se-voce-adicionar-um-shard">Teste: e se você adicionar um shard?</h3><p>Veja em qual shard cada cliente, de 1 a 12, fica guardado.</p>
 <div class="ctl" id="sh"><button data-n="3" aria-pressed="false">3 shards</button><button data-n="4" aria-pressed="true">4 shards</button></div>
 <div class="ids" id="ids"></div><p id="res" aria-live="polite"></p>
 <p>Por isso, sistemas reais costumam usar <em>consistent hashing</em> ou muitas partições lógicas.</p></div>
-<div><h3>A chave é a decisão mais difícil de desfazer</h3><p>Uma boa chave distribui a carga por igual e aparece na maioria das queries. Dividir por país pode mandar quase todo o tráfego para o shard do Brasil, o chamado <em>hot shard</em>.</p>
-<h3 style="margin-top:28px">O que fica mais difícil</h3><ul class="plain"><li><strong>Queries sem a chave:</strong> “total de vendas do mês” consulta todos os shards e junta os resultados.</li><li><strong>Joins e transações entre shards:</strong> ficam lentos, complexos ou nem são suportados.</li><li><strong>Disponibilidade:</strong> sem réplicas, se um shard cair, os dados dele ficam fora do ar.</li></ul></div>
+<div><h3 id="a-chave-e-a-decisao-mais-dificil">A chave é a decisão mais difícil de desfazer</h3><p>Uma boa chave distribui a carga por igual e aparece na maioria das queries. Dividir por país pode mandar quase todo o tráfego para o shard do Brasil, o chamado <em>hot shard</em>.</p>
+<h3 id="o-que-fica-mais-dificil" style="margin-top:28px">O que fica mais difícil</h3><ul class="plain"><li><strong>Queries sem a chave:</strong> “total de vendas do mês” consulta todos os shards e junta os resultados.</li><li><strong>Joins e transações entre shards:</strong> ficam lentos, complexos ou nem são suportados.</li><li><strong>Disponibilidade:</strong> sem réplicas, se um shard cair, os dados dele ficam fora do ar.</li></ul></div>
 </div>
 </section>
 
@@ -214,7 +226,7 @@ thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font
 <tr><td><b>Cache</b></td><td>Reaproveita respostas prontas</td><td>Leituras repetidas</td><td>Dado antigo</td><td>Baixa a média</td></tr>
 <tr><td><b>Read replicas</b></td><td>Copia todos os dados</td><td>Volume de leitura</td><td>Réplica atrasada</td><td>Média</td></tr>
 <tr><td><b>Shards</b></td><td>Divide os dados</td><td>Leitura, escrita e tamanho</td><td>Escolher mal a chave</td><td>Alta</td></tr></tbody></table></div>
-<div class="sub"><h3>Deixe o sharding por último</h3><p>Tente nesta ordem:</p><ol class="path"><li><a href="#indices">Índices e queries</a></li><li><a href="#cache">Cache</a></li><li>Máquina maior</li><li><a href="#replicas">Read replicas</a></li><li><a href="#shards">Shards</a></li></ol><p>Os dois últimos também se combinam: em produção, é comum cada shard ter as próprias réplicas. O desenho da abertura mostra os dois junto com o cache.</p></div>
+<div class="sub"><h3 id="deixe-o-sharding-por-ultimo">Deixe o sharding por último</h3><p>Tente nesta ordem:</p><ol class="path"><li><a href="#indices">Índices e queries</a></li><li><a href="#cache">Cache</a></li><li>Máquina maior</li><li><a href="#replicas">Read replicas</a></li><li><a href="#shards">Shards</a></li></ol><p>Os dois últimos também se combinam: em produção, é comum cada shard ter as próprias réplicas. O desenho da abertura mostra os dois junto com o cache.</p></div>
 </section>
 
 <style>
@@ -225,25 +237,25 @@ thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font
 <section class="band zone" id="tecnologias">
 <div class="head"><h2>Tecnologias para cada conceito</h2><p>A maioria dos projetos começa pelo recurso nativo do banco ou do framework. Proxies e bancos distribuídos entram quando isso não basta.</p></div>
 <div class="two tech">
-<div><h3>Índices e queries</h3>
+<div><h3 id="indices-e-queries">Índices e queries</h3>
 <h4>Tipos de índice</h4><ul><li><strong>B-tree:</strong> o padrão em PostgreSQL e MySQL</li><li><strong>GIN, GiST e BRIN:</strong> no PostgreSQL, para JSON e texto, dados geográficos e tabelas enormes em ordem de data</li></ul>
 <h4>Diagnóstico</h4><ul><li><code>EXPLAIN ANALYZE</code>: PostgreSQL e MySQL 8</li><li><code>pg_stat_statements</code>: queries mais custosas do PostgreSQL</li><li><em>Slow query log</em>: queries lentas do MySQL</li><li>HypoPG: testa um índice no PostgreSQL sem criá-lo de verdade</li></ul></div>
-<div><h3>Cache</h3>
+<div><h3 id="cache-2">Cache</h3>
 <h4>Cache compartilhado</h4><ul><li>Redis, Valkey (derivado open source do Redis), Memcached</li></ul>
 <h4>Dentro da aplicação</h4><ul><li><strong>Java:</strong> Caffeine</li><li><strong>Node:</strong> lru-cache</li><li><strong>Python:</strong> cachetools</li></ul>
 <h4>Na borda (HTTP)</h4><ul><li>Cloudflare, Amazon CloudFront, Varnish</li></ul>
 <h4>Frameworks</h4><ul><li>Spring Cache, cache do Django, do Laravel e do Rails</li></ul></div>
-<div><h3>Read replicas</h3>
+<div><h3 id="read-replicas">Read replicas</h3>
 <h4>Bancos com replicação nativa</h4><ul><li>PostgreSQL (<em>streaming replication</em>), MySQL, MariaDB, SQL Server (Always On), MongoDB (<em>replica sets</em>), Redis</li></ul>
 <h4>Serviços gerenciados</h4><ul><li>Amazon RDS e Aurora, Google Cloud SQL e AlloyDB, Azure Database</li></ul>
 <h4>Proxies que separam leitura e escrita</h4><ul><li><strong><a href="https://proxysql.com/documentation/proxysql-read-write-split-howto">ProxySQL</a></strong>: forte em MySQL, também usado com PostgreSQL. Dispensa mudar a aplicação.</li><li><strong><a href="https://mariadb.com/docs/maxscale/reference/maxscale-routers/maxscale-readwritesplit">MaxScale</a></strong>: feito para MariaDB. Pode evitar réplicas muito atrasadas.</li><li><strong>Pgpool-II e PgCat</strong>: para PostgreSQL.</li><li><strong>PgBouncer não entra aqui</strong>: faz pool de conexões, sem separar leitura de escrita.</li></ul>
 <h4>Frameworks e libs</h4><ul><li><strong>Java:</strong> Spring (<code>AbstractRoutingDataSource</code>)</li><li><strong>Node:</strong> Prisma (extensão <code>read-replicas</code>), TypeORM, Sequelize, Drizzle</li><li><strong>Python:</strong> Django (<em>database routers</em>), SQLAlchemy</li><li><strong>Outros:</strong> Laravel, Rails, EF Core (configuração manual)</li></ul></div>
-<div><h3>Shards</h3>
+<div><h3 id="shards-2">Shards</h3>
 <h4>Bancos com sharding nativo</h4><ul><li><strong>NoSQL e busca:</strong> MongoDB, Cassandra, ScyllaDB, DynamoDB, Redis Cluster, Elasticsearch</li><li><strong>SQL distribuído:</strong> CockroachDB, YugabyteDB, TiDB, Google Spanner</li></ul>
 <h4>Extensões e camadas de sharding</h4><ul><li><strong><a href="https://www.citusdata.com/overview/">Citus</a></strong>: extensão open source do PostgreSQL. A versão 14.1 aceita o PostgreSQL 18.</li><li><strong>Vitess</strong>: referência para MySQL, <a href="https://planetscale.com/neki">usado por Slack e GitHub</a>.</li><li><strong>PgDog</strong>: proxy para PostgreSQL, <a href="https://planetscale.com/blog/the-history-of-postgres-sharding">na linha do PgCat</a>.</li><li><strong><a href="https://planetscale.com/blog/introducing-neki">Neki</a></strong>: PostgreSQL com sharding, da PlanetScale. É recente.</li><li><strong>Aurora Limitless</strong>: opção gerenciada da AWS para PostgreSQL.</li></ul>
 <h4>Frameworks e libs</h4><ul><li><strong><a href="https://shardingsphere.apache.org/">Apache ShardingSphere</a></strong>: faz sharding e separação de leitura e escrita, como biblioteca Java (JDBC) ou servidor proxy.</li><li><strong>Rails:</strong> sharding horizontal no Active Record</li><li><strong>SQLAlchemy:</strong> extensão <code>horizontal_shard</code></li></ul></div>
 </div>
-<div class="sub"><h3>Por onde começar</h3>
+<div class="sub"><h3 id="por-onde-comecar">Por onde começar</h3>
 <table><thead><tr><th>Cenário</th><th>Réplicas</th><th>Shards</th></tr></thead><tbody>
 <tr><th>PostgreSQL</th><td>Réplica gerenciada + ORM</td><td>Citus</td></tr>
 <tr><th>MySQL</th><td>Réplica gerenciada + ProxySQL</td><td>Vitess</td></tr>
