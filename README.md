@@ -31,3 +31,10 @@ O comando refaz o menu, o "próximo tema", a capa e as versões nos dois idiomas
 2. Desenhe `tools/parts/art-<tema>.svg`, usado na capa.
 3. Acrescente o tema em `tools/themes.py`.
 4. Rode `python3 tools/build.py`.
+
+## Compartilhamento e busca
+
+O gerador cuida de endereço oficial, idiomas, cartão de compartilhamento, dados
+estruturados, `sitemap.xml`, `robots.txt` e `404.html`. As imagens dos cartões ficam em
+`og/` e saem de `python3 tools/imagens.py`. Rode esse comando antes de `tools/build.py`
+ao criar um tema ou mudar um título.

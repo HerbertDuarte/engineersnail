@@ -5,9 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Software testing | engineersnail</title>
 <meta name="description" content="Unit, integration and contract tests explained with animated drawings: what each one catches, coverage, mutation, flaky tests and Java examples.">
+<!--seo-->
+<link rel="canonical" href="https://engineersnail.vercel.app/en/testing">
 <link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/testes">
 <link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/testing">
+<link rel="alternate" hreflang="x-default" href="https://engineersnail.vercel.app/en/testing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="engineersnail">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:url" content="https://engineersnail.vercel.app/en/testing">
+<meta property="og:title" content="Testing: the confidence to change code">
+<meta property="og:description" content="Unit, integration and contract tests explained with animated drawings: what each one catches, coverage, mutation, flaky tests and Java examples.">
+<meta property="og:image" content="https://engineersnail.vercel.app/og/en/testes.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art snail next to the title: Testing: the confidence to change code">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191917">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://engineersnail.vercel.app/#site", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "inLanguage": ["pt-BR", "en"]}, {"@type": ["TechArticle", "LearningResource"], "headline": "Testing: the confidence to change code", "description": "Unit, integration and contract tests explained with animated drawings: what each one catches, coverage, mutation, flaky tests and Java examples.", "url": "https://engineersnail.vercel.app/en/testing", "mainEntityOfPage": "https://engineersnail.vercel.app/en/testing", "image": "https://engineersnail.vercel.app/og/en/testes.png", "inLanguage": "en", "articleSection": "Reliability", "learningResourceType": "Interactive explainer", "isAccessibleForFree": true, "isPartOf": {"@id": "https://engineersnail.vercel.app/#site"}, "publisher": {"@type": "Organization", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "logo": "https://engineersnail.vercel.app/icon-512.png"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Topics", "item": "https://engineersnail.vercel.app/en"}, {"@type": "ListItem", "position": 2, "name": "Testing: the confidence to change code", "item": "https://engineersnail.vercel.app/en/testing"}]}]}</script>
+<!--/seo-->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
@@ -143,6 +167,7 @@ pre{overflow-x:auto}
 <p class="cap">Made-up times, for illustration.</p>
 </div>
 </div></header>
+<main>
 
 <section class="band" id="conceito">
 <div class="head"><h2>Four nets, one below the other</h2><p>Each kind of test sees a different piece. The ones at the top are fast and point to the exact place. The ones at the bottom see the whole system, but take time.</p></div>
@@ -279,6 +304,7 @@ V4Pact quote(PactDslWithProvider p) {
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
+</main>
 <nav class="next" aria-label="Next topic"><div><a class="go" href="/en/api-styles"><span>Next topic</span><b>REST, gRPC and GraphQL: three ways to ask for data</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
 <script>
 {

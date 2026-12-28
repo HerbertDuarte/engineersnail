@@ -3,11 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>engineersnail</title>
-<meta name="description" content="Conceitos de engenharia de software explicados com calma, desenhos animados e testes interativos.">
+<title>engineersnail: engenharia de software explicada com calma</title>
+<meta name="description" content="Banco de dados, mensageria, APIs, segurança, deploy e testes, explicados com desenhos animados, exemplos em Java e testes para você mexer.">
+<!--seo-->
+<link rel="canonical" href="https://engineersnail.vercel.app/">
 <link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/">
 <link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en">
+<link rel="alternate" hreflang="x-default" href="https://engineersnail.vercel.app/en">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="engineersnail">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://engineersnail.vercel.app/">
+<meta property="og:title" content="engenharia de software explicada com calma">
+<meta property="og:description" content="Banco de dados, mensageria, APIs, segurança, deploy e testes, explicados com desenhos animados, exemplos em Java e testes para você mexer.">
+<meta property="og:image" content="https://engineersnail.vercel.app/og/pt/capa.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Caracol em pixel art ao lado do título: engenharia de software explicada com calma">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191917">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://engineersnail.vercel.app/#site", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "inLanguage": ["pt-BR", "en"]}, {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Como escalar um banco de dados", "url": "https://engineersnail.vercel.app/banco"}, {"@type": "ListItem", "position": 2, "name": "Transações: duas compras, um item só", "url": "https://engineersnail.vercel.app/transacoes"}, {"@type": "ListItem", "position": 3, "name": "CQRS: um modelo para gravar, outro para ler", "url": "https://engineersnail.vercel.app/cqrs"}, {"@type": "ListItem", "position": 4, "name": "Mensageria: deixe o recado e siga em frente", "url": "https://engineersnail.vercel.app/mensageria"}, {"@type": "ListItem", "position": 5, "name": "Sagas: desfazer quando não dá para voltar no tempo", "url": "https://engineersnail.vercel.app/sagas"}, {"@type": "ListItem", "position": 6, "name": "Retry, timeout e circuit breaker", "url": "https://engineersnail.vercel.app/resiliencia"}, {"@type": "ListItem", "position": 7, "name": "Observabilidade, traces e OpenTelemetry", "url": "https://engineersnail.vercel.app/observabilidade"}, {"@type": "ListItem", "position": 8, "name": "Balanceamento de carga: dividir o trabalho entre servidores", "url": "https://engineersnail.vercel.app/balanceamento"}, {"@type": "ListItem", "position": 9, "name": "Deploy sem parar o site", "url": "https://engineersnail.vercel.app/deploy"}, {"@type": "ListItem", "position": 10, "name": "Testes: confiança para mudar o código", "url": "https://engineersnail.vercel.app/testes"}, {"@type": "ListItem", "position": 11, "name": "REST, gRPC e GraphQL: três jeitos de pedir dados", "url": "https://engineersnail.vercel.app/estilos-de-api"}, {"@type": "ListItem", "position": 12, "name": "Idempotência: repetir sem cobrar duas vezes", "url": "https://engineersnail.vercel.app/idempotencia"}, {"@type": "ListItem", "position": 13, "name": "Rate limiting: quanto cada um pode pedir", "url": "https://engineersnail.vercel.app/rate-limiting"}, {"@type": "ListItem", "position": 14, "name": "OAuth e JWT: dar acesso sem entregar a senha", "url": "https://engineersnail.vercel.app/oauth"}]}]}</script>
+<!--/seo-->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}

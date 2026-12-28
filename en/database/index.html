@@ -5,9 +5,33 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to scale a database | engineersnail</title>
 <meta name="description" content="Indexes, cache, read replicas and shards explained with animated drawings and interactive tests.">
+<!--seo-->
+<link rel="canonical" href="https://engineersnail.vercel.app/en/database">
 <link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/banco">
 <link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/database">
+<link rel="alternate" hreflang="x-default" href="https://engineersnail.vercel.app/en/database">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="engineersnail">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:url" content="https://engineersnail.vercel.app/en/database">
+<meta property="og:title" content="How to scale a database">
+<meta property="og:description" content="Indexes, cache, read replicas and shards explained with animated drawings and interactive tests.">
+<meta property="og:image" content="https://engineersnail.vercel.app/og/en/banco.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art snail next to the title: How to scale a database">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191917">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://engineersnail.vercel.app/#site", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "inLanguage": ["pt-BR", "en"]}, {"@type": ["TechArticle", "LearningResource"], "headline": "How to scale a database", "description": "Indexes, cache, read replicas and shards explained with animated drawings and interactive tests.", "url": "https://engineersnail.vercel.app/en/database", "mainEntityOfPage": "https://engineersnail.vercel.app/en/database", "image": "https://engineersnail.vercel.app/og/en/banco.png", "inLanguage": "en", "articleSection": "Data", "learningResourceType": "Interactive explainer", "isAccessibleForFree": true, "isPartOf": {"@id": "https://engineersnail.vercel.app/#site"}, "publisher": {"@type": "Organization", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "logo": "https://engineersnail.vercel.app/icon-512.png"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Topics", "item": "https://engineersnail.vercel.app/en"}, {"@type": "ListItem", "position": 2, "name": "How to scale a database", "item": "https://engineersnail.vercel.app/en/database"}]}]}</script>
+<!--/seo-->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
@@ -76,6 +100,7 @@ svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;f
 <div class="ctl" id="filter"><button aria-pressed="true" data-f="">All</button><button aria-pressed="false" data-f="only-r">● Reads only</button><button aria-pressed="false" data-f="only-w">■ Writes only</button><button id="pause" aria-pressed="false">Pause</button></div>
 </div>
 </div></header>
+<main>
 
 <style>
 .fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
@@ -227,7 +252,7 @@ thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font
 <p class="note" style="margin-top:18px">List from December 2026. Features change between versions: check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
-
+</main>
 <nav class="next" aria-label="Next topic"><div><a class="go" href="/en/transactions"><span>Next topic</span><b>Transactions: two purchases, one item</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
 <script>
 {

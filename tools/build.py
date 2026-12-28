@@ -7,7 +7,7 @@ Há dois tipos de página:
 - Sem modelo (as primeiras): edite <tema>/index.html em português; a versão em
   inglês usa as traduções de tools/en.json.
 """
-import json, os, re, sys
+import html as H, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from segments import parts, translatable, BLOCK, ATTR
 from themes import TEMAS, CATEGORIAS
@@ -36,6 +36,62 @@ def url(slug, l):
     t = next(t for t in TEMAS if t[0] == slug)
     return f'/{t[0]}' if l == 'pt' else f'/en/{t[1]}'
 
+def seo(slug, titulo, desc, l):
+    """Endereço oficial, idiomas, cartão de compartilhamento e dados estruturados."""
+    e = lambda x: H.escape(H.unescape(lang(x, l)), quote=True)
+    puro = lambda x: H.unescape(lang(x, l))
+    aqui, capa_url = SITE + url(slug, l), SITE + url('capa', l)
+    img = f"{SITE}/og/{l}/{slug}.png"
+    alt = '⟦Caracol em pixel art ao lado do título‖Pixel art snail next to the title⟧: ' + titulo
+    dados = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebSite', '@id': SITE + '/#site', 'name': 'engineersnail', 'url': SITE + '/', 'inLanguage': ['pt-BR', 'en']}]}
+    if slug != 'capa':
+        cat = next(CATEGORIAS[t[2]] for t in TEMAS if t[0] == slug)
+        dados['@graph'] += [
+            {'@type': ['TechArticle', 'LearningResource'], 'headline': puro(titulo), 'description': puro(desc), 'url': aqui,
+             'mainEntityOfPage': aqui, 'image': img, 'inLanguage': puro('⟦pt-BR‖en⟧'), 'articleSection': puro(cat),
+             'learningResourceType': puro('⟦Explicação interativa‖Interactive explainer⟧'), 'isAccessibleForFree': True,
+             'isPartOf': {'@id': SITE + '/#site'}, 'publisher': {'@type': 'Organization', 'name': 'engineersnail', 'url': SITE + '/', 'logo': SITE + '/icon-512.png'}},
+            {'@type': 'BreadcrumbList', 'itemListElement': [
+                {'@type': 'ListItem', 'position': 1, 'name': puro('⟦Temas‖Topics⟧'), 'item': capa_url},
+                {'@type': 'ListItem', 'position': 2, 'name': puro(titulo), 'item': aqui}]}]
+    else:
+        dados['@graph'].append({'@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i + 1, 'name': puro(t[3]), 'url': SITE + url(t[0], l)} for i, t in enumerate(TEMAS)]})
+    if not os.path.exists(os.path.join(ROOT, f'og/{l}/{slug}.png')):
+        erros.append(f'Falta a imagem de compartilhamento og/{l}/{slug}.png: rode python3 tools/imagens.py')
+    return f'''<!--seo-->
+<link rel="canonical" href="{aqui}">
+<link rel="alternate" hreflang="pt-BR" href="{SITE}{url(slug, 'pt')}">
+<link rel="alternate" hreflang="en" href="{SITE}{url(slug, 'en')}">
+<link rel="alternate" hreflang="x-default" href="{SITE}{url(slug, 'en')}">
+<meta property="og:type" content="{'website' if slug == 'capa' else 'article'}">
+<meta property="og:site_name" content="engineersnail">
+<meta property="og:locale" content="{'pt_BR' if l == 'pt' else 'en_US'}">
+<meta property="og:locale:alternate" content="{'en_US' if l == 'pt' else 'pt_BR'}">
+<meta property="og:url" content="{aqui}">
+<meta property="og:title" content="{e(titulo)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{img}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(alt)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191917">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{json.dumps(dados, ensure_ascii=False).replace('<', chr(92) + 'u003c')}</script>
+<!--/seo-->
+'''
+
+def tema(slug):
+    return next(t for t in TEMAS if t[0] == slug)
+
 def header(slug, l):
     pt, en = url(slug, 'pt'), url(slug, 'en')
     a = lambda h, code, nome, txt: (f'<a href="{h}" hreflang="{code}" lang="{code}" aria-label="{nome}" onclick="this.hash=location.hash">{txt}</a>')
@@ -59,7 +115,7 @@ def proximo(slug, l):
         go = f'<a class="go" href="{url(t[0], l)}"><span>⟦Você chegou ao fim da trilha. Recomece por‖You reached the end of the trail. Start again with⟧</span><b>{t[3]}</b></a>'
     return lang(f'<nav class="next" aria-label="⟦Próximo tema‖Next topic⟧"><div>{go}{todos}</div></nav>\n', l)
 
-def cabeca(slug, titulo, desc, l, css):
+def cabeca(slug, titulo, desc, l, css, cartao=None):
     fonte = re.search(r'<link href="https://fonts[^>]+>', ler(ROOT, 'banco/index.html'))[0]
     return lang(f'''<!DOCTYPE html>
 <html lang="⟦pt-BR‖en⟧">
@@ -68,18 +124,19 @@ def cabeca(slug, titulo, desc, l, css):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{titulo}</title>
 <meta name="description" content="{desc}">
-<link rel="alternate" hreflang="pt-BR" href="{SITE}{url(slug, 'pt')}">
-<link rel="alternate" hreflang="en" href="{SITE}{url(slug, 'en')}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-{fonte}
+%SEO%{fonte}
 <style>
 {css}</style>
 </head>
 <body>
-''', l)
+''', l).replace('%SEO%', seo(slug, cartao or tema(slug)[3], desc, l), 1)
 
 def destino(slug, l):
     return url(slug, l).strip('/') + '/index.html' if url(slug, l) != '/' else 'index.html'
+
+def principal(corpo):
+    """Põe as seções dentro de <main>, logo depois do bloco de abertura."""
+    return corpo.replace('</header>\n', '</header>\n<main>\n', 1).rstrip('\n') + '\n</main>\n'
 
 # --- páginas com modelo
 def pagina_modelo(t):
@@ -91,7 +148,7 @@ def pagina_modelo(t):
     js = ler(TOOLS, 'parts/base.js') + ler(TOOLS, f'pages/{slug}.js') + ler(TOOLS, 'parts/tail.js')
     for l in ('pt', 'en'):
         html = (cabeca(slug, titulo + ' | engineersnail', desc, l, ler(TOOLS, 'parts/style.css')) + header(slug, l)
-                + lang(corpo, l) + proximo(slug, l) + lang('<script>\n{\n' + js + '}\n</script>\n</body>\n</html>\n', l))
+                + principal(lang(corpo, l)) + proximo(slug, l) + lang('<script>\n{\n' + js + '}\n</script>\n</body>\n</html>\n', l))
         gravar(destino(slug, l), html)
 
 # --- páginas antigas: português é a fonte, inglês vem de en.json
@@ -103,6 +160,9 @@ def pagina_antiga(t):
     pt = re.sub(r'<style>\n\.site\{.*?</style>\n', '', pt, count=1, flags=re.S)
     pt = re.sub(r'<div class="site">.*?</div></div>\n', '', pt, count=1, flags=re.S)
     pt = re.sub(r'<nav class="next".*?</nav>\n', '', pt, count=1, flags=re.S)
+    pt = re.sub(r'<!--seo-->.*?<!--/seo-->\n', '', pt, count=1, flags=re.S)
+    pt = re.sub(r'<link rel="(alternate|icon)"[^>]*>\n', '', pt)
+    pt = pt.replace('<main>\n', '', 1).replace('</main>\n', '', 1)
     assert pt.count('<body>\n') == 1 and pt.count('<script>\n{') == 1, slug
     T, S = DADOS['texts'], DADOS['scripts']
     def tr(x):
@@ -128,8 +188,10 @@ def pagina_antiga(t):
         en = re.sub(rf'(<a(?: class="\w+")? href="){url(o[0], "pt")}(#[\w-]+)?"', lambda m: m[1] + url(o[0], 'en') + (m[2] or '') + '"', en)
     for l, h in (('pt', pt), ('en', en)):
         h = h.replace('<body>\n', '<body>\n' + header(slug, l), 1)
-        i = h.rindex('<script>\n{')
-        gravar(destino(slug, l), h[:i] + proximo(slug, l) + h[i:])
+        desc = re.search(r'<meta name="description" content="(.*?)">', h)[1]
+        h = h.replace('<link href="https://fonts', seo(slug, t[3], desc, l) + '<link href="https://fonts', 1)
+        i, j = h.rindex('<script>\n{'), h.index('</header>\n')
+        gravar(destino(slug, l), h[:j] + principal(h[j:i]) + proximo(slug, l) + h[i:])
 
 # --- capa
 def capa():
@@ -155,13 +217,50 @@ def capa():
 </body>
 </html>
 '''
-    desc = '⟦Conceitos de engenharia de software explicados com calma, desenhos animados e testes interativos.‖Software engineering concepts explained calmly, with animated drawings and interactive tests.⟧'
+    desc = '⟦Banco de dados, mensageria, APIs, segurança, deploy e testes, explicados com desenhos animados, exemplos em Java e testes para você mexer.‖Databases, messaging, APIs, security, deploys and testing, explained with animated drawings, Java examples and tests you can play with.⟧'
+    frase = '⟦engenharia de software explicada com calma‖software engineering explained calmly⟧'
     for l in ('pt', 'en'):
-        gravar(destino('capa', l), cabeca('capa', 'engineersnail', desc, l, css) + header('capa', l) + lang(corpo, l))
+        gravar(destino('capa', l), cabeca('capa', 'engineersnail: ' + frase, desc, l, css, frase) + header('capa', l) + lang(corpo, l))
 
 for t in TEMAS:
     (pagina_modelo if os.path.exists(os.path.join(TOOLS, f'pages/{t[0]}.html')) else pagina_antiga)(t)
 capa()
+
+# --- arquivos para os mecanismos de busca
+def busca():
+    linhas = []
+    for slug in ['capa'] + [t[0] for t in TEMAS]:
+        alts = ''.join(f'<xhtml:link rel="alternate" hreflang="{c}" href="{SITE}{url(slug, k)}"/>' for c, k in (('pt-BR', 'pt'), ('en', 'en'), ('x-default', 'en')))
+        linhas += [f'<url><loc>{SITE}{url(slug, l)}</loc>{alts}</url>' for l in ('pt', 'en')]
+    gravar('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+           + '\n'.join(linhas) + '\n</urlset>\n')
+    gravar('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
+    gravar('site.webmanifest', json.dumps({'name': 'engineersnail', 'short_name': 'engineersnail', 'start_url': '/', 'display': 'browser',
+           'background_color': '#faf9f5', 'theme_color': '#191917',
+           'icons': [{'src': f'/icon-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png'} for n in (192, 512)]}, indent=1) + '\n')
+    fonte = re.search(r'<link href="https://fonts[^>]+>', ler(ROOT, 'banco/index.html'))[0]
+    gravar('404.html', f'''<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página não encontrada | engineersnail</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{fonte}
+<style>
+{ler(TOOLS, 'parts/style.css')}.perdido{{min-height:78vh;display:grid;align-content:center}}.perdido img{{display:block;width:170px;margin-bottom:24px}}.perdido a{{color:#191917;font-weight:600;display:inline-block;padding:10px 0}}
+</style>
+</head>
+<body>
+{header('capa', 'pt')}<main class="band hero perdido"><div><img src="/favicon.svg" alt="">
+<h1>Este caminho não leva a lugar nenhum</h1>
+<p>O endereço mudou ou nunca existiu. <a href="/">Ver todos os temas</a></p>
+<p lang="en">This page doesn't exist. <a href="/en">See all topics</a></p></div></main>
+</body>
+</html>
+''')
+busca()
 if erros:
     sys.exit('Corrija antes de publicar:\n- ' + '\n- '.join(dict.fromkeys(erros)))
 print(f'{len(TEMAS)} temas montados em português e inglês.')

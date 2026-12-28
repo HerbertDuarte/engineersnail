@@ -3,11 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OAuth and JWT | engineersnail</title>
+<title>OAuth 2, PKCE and JWT explained | engineersnail</title>
 <meta name="description" content="OAuth 2, OpenID Connect and JWT explained with animated drawings: the PKCE flow, token validation, pitfalls and Java examples.">
+<!--seo-->
+<link rel="canonical" href="https://engineersnail.vercel.app/en/oauth">
 <link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/oauth">
 <link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/oauth">
+<link rel="alternate" hreflang="x-default" href="https://engineersnail.vercel.app/en/oauth">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="engineersnail">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:url" content="https://engineersnail.vercel.app/en/oauth">
+<meta property="og:title" content="OAuth and JWT: giving access without handing over the password">
+<meta property="og:description" content="OAuth 2, OpenID Connect and JWT explained with animated drawings: the PKCE flow, token validation, pitfalls and Java examples.">
+<meta property="og:image" content="https://engineersnail.vercel.app/og/en/oauth.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pixel art snail next to the title: OAuth and JWT: giving access without handing over the password">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#191917">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://engineersnail.vercel.app/#site", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "inLanguage": ["pt-BR", "en"]}, {"@type": ["TechArticle", "LearningResource"], "headline": "OAuth and JWT: giving access without handing over the password", "description": "OAuth 2, OpenID Connect and JWT explained with animated drawings: the PKCE flow, token validation, pitfalls and Java examples.", "url": "https://engineersnail.vercel.app/en/oauth", "mainEntityOfPage": "https://engineersnail.vercel.app/en/oauth", "image": "https://engineersnail.vercel.app/og/en/oauth.png", "inLanguage": "en", "articleSection": "APIs and security", "learningResourceType": "Interactive explainer", "isAccessibleForFree": true, "isPartOf": {"@id": "https://engineersnail.vercel.app/#site"}, "publisher": {"@type": "Organization", "name": "engineersnail", "url": "https://engineersnail.vercel.app/", "logo": "https://engineersnail.vercel.app/icon-512.png"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Topics", "item": "https://engineersnail.vercel.app/en"}, {"@type": "ListItem", "position": 2, "name": "OAuth and JWT: giving access without handing over the password", "item": "https://engineersnail.vercel.app/en/oauth"}]}]}</script>
+<!--/seo-->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
@@ -142,6 +166,7 @@ pre{overflow-x:auto}
 <div class="ctl"><button id="nx">Next step</button><button id="again">Start over</button><button id="pause" aria-pressed="false">Pause</button></div>
 </div>
 </div></header>
+<main>
 
 <section class="band" id="conceito">
 <div class="head"><h2>A badge instead of the key</h2><p>In OAuth, only the <strong>authorization server</strong> checks your password. The app gets an <strong>access token</strong> and shows it to the API, like a badge.</p></div>
@@ -256,6 +281,7 @@ Order get(
 <p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
 <div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
 </section>
+</main>
 <nav class="next" aria-label="Next topic"><div><a class="go" href="/en/database"><span>You reached the end of the trail. Start again with</span><b>How to scale a database</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
 <script>
 {

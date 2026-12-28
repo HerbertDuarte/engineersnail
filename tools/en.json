@@ -530,7 +530,8 @@
   "<strong>Busca e filtros:</strong> Elasticsearch, OpenSearch": "<strong>Search and filters:</strong> Elasticsearch, OpenSearch",
   "<strong>Acesso por chave:</strong> Redis, DynamoDB": "<strong>Key access:</strong> Redis, DynamoDB",
   "<strong>Relatórios:</strong> ClickHouse": "<strong>Reports:</strong> ClickHouse",
-  "Pausar todas as animações": "Pause all animations"
+  "Pausar todas as animações": "Pause all animations",
+  "CQRS: comandos, consultas e outbox | engineersnail": "CQRS: commands, queries and outbox | engineersnail"
  },
  "scripts": {
   "'pt-BR'": "'en-US'",
