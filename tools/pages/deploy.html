@@ -1,0 +1,150 @@
+<!--title ⟦Deploy sem parar o site‖Deploying without downtime⟧-->
+<!--desc ⟦Deploy sem parar o site explicado com desenhos animados: rolling, blue-green, canary, feature flags, mudanças no banco e exemplos com Kubernetes e Java.‖Zero-downtime deploys explained with animated drawings: rolling, blue-green, canary, feature flags, database changes and examples with Kubernetes and Java.⟧-->
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.in{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0}.in span{display:grid;place-items:center;height:38px;border-radius:5px;font-weight:600;font-size:14px;border:2px solid #191917;background:#fffefa;color:#191917}.in .n2{background:var(--blue);border-color:var(--blue);color:#faf9f5}.in .id{background:none;border-style:dashed}.in .n2.id{color:var(--blue)}.in .st{border:2px dashed #a39c8a;background:none;color:#5b5850}.in .of{border-color:#e4dccb;background:none}
+.sh{display:flex;height:26px;border-radius:4px;overflow:hidden;margin-top:12px;background:#e4dccb;font-size:13px;font-weight:600}.sh i{font-style:normal;display:grid;place-items:center;white-space:nowrap;overflow:hidden;transition:width .4s}.sh .a{background:#191917;color:#faf9f5}.sh .b{background:var(--blue);color:#faf9f5}.sh .c{background:var(--hot);color:#faf9f5}
+.pp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:460px;margin:18px 0}.pp i{aspect-ratio:1;border-radius:50%;background:var(--zone);border:1px solid var(--line)}.zone .pp i{background:var(--bg)}.pp .y{background:var(--blue);border-color:var(--blue)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Deploy sem parar o site‖Deploying without downtime⟧</h1>
+<p>⟦Publicar uma versão nova não precisa de aviso de manutenção nem de madrugada. O segredo é manter a versão antiga e a nova no ar ao mesmo tempo, e mudar as pessoas de uma para a outra aos poucos.‖Publishing a new version doesn't need a maintenance notice or a late night. The secret is to keep the old and the new version running at the same time, and move people from one to the other gradually.⟧</p>
+<p>⟦Escolha uma estratégia e publique. Depois publique com um defeito.‖Choose a strategy and publish. Then publish one with a bug.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#estrategias">⟦Estratégias‖Strategies⟧</a><a href="#flags">Feature flags</a><a href="#banco">⟦E o banco?‖What about the database?⟧</a><a href="#desligar">⟦Desligar direito‖Shutting down well⟧</a><a href="#codigo">⟦Na prática‖In practice⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Mudar de casa sem sair de dentro dela? É a minha especialidade.‖Moving house without ever leaving it? That's my specialty.⟧</p></div>
+</div>
+<div>
+<div class="sim"><div class="in" id="r1"></div><div class="in" id="r2"></div><div class="sh" id="sh"></div><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-e="0" aria-pressed="false">⟦Tudo de uma vez‖All at once⟧</button><button data-e="1" aria-pressed="true">Rolling</button><button data-e="2" aria-pressed="false">Blue-green</button><button data-e="3" aria-pressed="false">Canary</button></div>
+<div class="ctl"><button id="go">⟦Publicar a versão 2‖Publish version 2⟧</button><button id="bug" aria-pressed="false">⟦Com defeito‖With a bug⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Duas versões no ar ao mesmo tempo‖Two versions running at the same time⟧</h2><p>⟦Parar a antiga para ligar a nova deixa um buraco. Se as duas convivem por alguns minutos, o buraco some, e voltar atrás fica fácil.‖Stopping the old one to start the new one leaves a gap. If the two coexist for a few minutes, the gap disappears, and going back becomes easy.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: trocar de uma vez‖The problem: switching all at once⟧</h3><p>⟦Enquanto a versão nova inicia, ninguém é atendido. E, se ela tiver um defeito, todos descobrem juntos.‖While the new version starts, nobody is served. And if it has a bug, everyone finds out together.⟧</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="⟦As pessoas ficam sem resposta enquanto a versão nova inicia.‖People get no answer while the new version starts.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: mudar aos poucos‖The solution: move gradually⟧</h3><p>⟦O <a href="@balanceamento">balanceador</a> manda uma parte para a versão nova. Se ela vai bem, a parte cresce. Se vai mal, volta a zero.‖The <a href="@balanceamento">load balancer</a> sends a share to the new version. If it does well, the share grows. If it does badly, it goes back to zero.⟧</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="⟦O balanceador manda quase tudo para a versão 1 e um pouco para a versão 2.‖The balancer sends almost everything to version 1 and a little to version 2.⟧"></svg></div>
+</div>
+<div class="sub"><h3>⟦Publicar não é lançar‖Deploying isn't releasing⟧</h3><p>⟦<strong>Publicar</strong> é pôr o código no servidor. <strong>Lançar</strong> é deixar as pessoas usarem. Separar os dois tira o medo da publicação: o código novo pode estar lá há dias, desligado.‖<strong>Deploying</strong> is putting the code on the server. <strong>Releasing</strong> is letting people use it. Separating the two takes the fear out of deploying: the new code can sit there for days, switched off.⟧</p></div>
+</section>
+
+<section class="band zone" id="estrategias">
+<div class="head"><h2>⟦Quatro formas de trocar‖Four ways to switch⟧</h2><p>⟦Todas funcionam quando dá certo. A diferença aparece quando dá errado.‖They all work when things go right. The difference shows when they go wrong.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Estratégia‖Strategy⟧</th><th>⟦Como troca‖How it switches⟧</th><th>⟦Servidores a mais‖Extra servers⟧</th><th>⟦Para voltar‖Going back⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Tudo de uma vez‖All at once⟧</b></td><td>⟦Desliga a 1 e liga a 2‖Turns off 1 and turns on 2⟧</td><td>⟦Nenhum‖None⟧</td><td>⟦Lento, com outra parada‖Slow, with another outage⟧</td></tr>
+<tr><td><b>Rolling</b></td><td>⟦Troca alguns servidores por vez‖Replaces a few servers at a time⟧</td><td>⟦Poucos‖A few⟧</td><td>⟦Alguns minutos: refaz o caminho‖A few minutes: it retraces its steps⟧</td></tr>
+<tr><td><b>Blue-green</b></td><td>⟦Monta um conjunto novo inteiro e vira a chave‖Builds a whole new set and flips the switch⟧</td><td>⟦O dobro, por um tempo‖Double, for a while⟧</td><td>⟦Segundos: vira a chave de volta‖Seconds: flips the switch back⟧</td></tr>
+<tr><td><b>Canary</b></td><td>⟦Manda 5% das pessoas, observa e aumenta‖Sends 5% of people, watches and increases⟧</td><td>⟦Poucos‖A few⟧</td><td>⟦Segundos, e poucos foram afetados‖Seconds, and few were affected⟧</td></tr></tbody></table>
+<div class="duo">
+<div><h3>⟦O que observar no canary‖What to watch in a canary⟧</h3><ul class="plain"><li>⟦Taxa de erro e tempo de resposta, <strong>comparando as duas versões no mesmo momento</strong>.‖Error rate and response time, <strong>comparing the two versions at the same moment</strong>.⟧</li><li>⟦Um número do negócio, como compras concluídas. Um botão que sumiu não gera erro nenhum.‖A business number, such as completed purchases. A button that vanished raises no error at all.⟧</li><li>⟦Tudo isso vem da <a href="@observabilidade">observabilidade</a>. Sem ela, o canary só atrasa a descoberta.‖All of this comes from <a href="@observabilidade">observability</a>. Without it, a canary only delays the discovery.⟧</li></ul></div>
+<div><h3>⟦De onde vem o nome‖Where the names come from⟧</h3><p>⟦Mineiros levavam um canário para a mina: ele sentia o gás antes deles. Aqui, um grupo pequeno sente o defeito antes de todos.‖Miners took a canary down the mine: it felt the gas before they did. Here, a small group feels the bug before everyone else.⟧</p><p>⟦Blue-green são só dois nomes sem ordem, para ninguém achar que um ambiente vale mais que o outro.‖Blue-green are just two names with no order, so nobody thinks one environment matters more than the other.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="flags">
+<div class="head"><h2>⟦Feature flags: ligar sem publicar‖Feature flags: switching on without deploying⟧</h2><p>⟦Uma flag é um <code>if</code> que você controla de fora. O código novo vai junto com o resto, desligado, e você decide quando e para quem ligar.‖A flag is an <code>if</code> you control from outside. The new code ships with the rest, switched off, and you decide when and for whom to turn it on.⟧</p></div>
+<div class="two">
+<div class="lab"><h3>⟦Teste: abra aos poucos para 50 pessoas‖Try it: open gradually to 50 people⟧</h3>
+<div class="ctl"><button data-p="0" aria-pressed="false">0%</button><button data-p="10" aria-pressed="true">10%</button><button data-p="30" aria-pressed="false">30%</button><button data-p="100" aria-pressed="false">100%</button></div>
+<div class="pp" id="pp" aria-hidden="true"></div><p id="pt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<div><h3>⟦Para que servem‖What they are for⟧</h3><ul class="plain"><li>⟦<strong>Lançar aos poucos:</strong> 10% hoje, 100% na sexta.‖<strong>Gradual release:</strong> 10% today, 100% on Friday.⟧</li><li>⟦<strong>Botão de emergência:</strong> desligar uma parte cara ou com defeito em segundos.‖<strong>Emergency switch:</strong> turning off an expensive or faulty part within seconds.⟧</li><li>⟦<strong>Experimento:</strong> metade vê uma tela, metade vê outra.‖<strong>Experiment:</strong> half see one screen, half see another.⟧</li><li>⟦<strong>Permissão:</strong> um recurso só para o plano pago. Essa é a única que fica para sempre.‖<strong>Permission:</strong> a feature only for the paid plan. This is the only kind that stays forever.⟧</li></ul>
+<p style="margin-top:14px">⟦<strong>O preço:</strong> cada flag dobra os caminhos possíveis no código. Marque uma data para apagar cada uma, e apague.‖<strong>The price:</strong> each flag doubles the possible paths in the code. Set a date to delete each one, and delete it.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="banco">
+<div class="head"><h2>⟦O banco é um só para as duas versões‖Both versions share one database⟧</h2><p>⟦Aqui mora o erro mais traiçoeiro. O código volta atrás em segundos. Uma coluna apagada, não.‖This is where the sneakiest mistake lives. Code goes back in seconds. A deleted column doesn't.⟧</p></div>
+<div class="lab"><h3>⟦Teste: mudar a coluna “nome” para “nome_completo”‖Try it: change the column “name” to “full_name”⟧</h3>
+<div class="ctl"><button data-d="0" aria-pressed="true">⟦Renomear direto‖Rename directly⟧</button><button data-d="1" aria-pressed="false">⟦1. Criar a nova‖1. Add the new one⟧</button><button data-d="2" aria-pressed="false">⟦2. Gravar nas duas‖2. Write to both⟧</button><button data-d="3" aria-pressed="false">⟦3. Ler da nova‖3. Read the new one⟧</button><button data-d="4" aria-pressed="false">⟦4. Apagar a antiga‖4. Drop the old one⟧</button></div>
+<div class="two" style="margin-top:8px"><div class="ev" id="dv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="db"></p><p id="dp"></p></div></div></div>
+<p>⟦Essa técnica se chama <strong>expandir e contrair</strong>. Primeiro você só acrescenta. Depois muda o código. E só apaga quando nenhuma versão no ar usa mais o antigo. A regra que resume: <strong>o banco precisa servir à versão atual e à anterior</strong>.‖This technique is called <strong>expand and contract</strong>. First you only add. Then you change the code. And you only delete once no running version uses the old thing. The rule in short: <strong>the database must serve the current version and the previous one</strong>.⟧</p>
+<p>⟦Vale o mesmo para mensagens em uma <a href="@mensageria">fila</a> e para respostas de API: durante a troca, a versão antiga vai ler o que a nova escreveu.‖The same goes for messages in a <a href="@mensageria">queue</a> and for API responses: during the switch, the old version will read what the new one wrote.⟧</p>
+</section>
+
+<section class="band" id="desligar">
+<div class="head"><h2>⟦Desligar direito também faz parte‖Shutting down well is part of it⟧</h2><p>⟦O servidor antigo pode estar no meio de uma compra quando recebe a ordem de sair. Se ele for cortado ali, alguém vê um erro, mesmo com tudo certo na versão nova.‖The old server may be in the middle of a purchase when it is told to leave. If it is cut off there, someone sees an error, even with everything right in the new version.⟧</p></div>
+<ol class="steps"><li><b>1. ⟦Avisa‖Warns⟧</b>⟦O servidor responde “não estou pronto” e sai da lista do balanceador.‖The server answers “not ready” and leaves the balancer's list.⟧</li><li><b>2. ⟦Espera um pouco‖Waits a little⟧</b>⟦Alguns segundos, até o aviso chegar a todos. Ainda podem cair chamadas novas.‖A few seconds, until the notice reaches everyone. New calls may still arrive.⟧</li><li><b>3. ⟦Termina‖Finishes⟧</b>⟦Conclui o que já começou, com um prazo máximo.‖It completes what it has already started, within a time limit.⟧</li><li><b>4. ⟦Sai‖Leaves⟧</b>⟦Fecha as conexões com o banco e encerra.‖It closes its database connections and exits.⟧</li></ol>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>⟦Na prática, com Kubernetes e Java‖In practice, with Kubernetes and Java⟧</h2></div>
+<div class="two">
+<div><h3>⟦1. Rolling, sem perder capacidade‖1. Rolling, without losing capacity⟧</h3><p>⟦O Kubernetes já faz rolling. Por padrão, ele aceita ficar com até <a href="https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/">25% a menos</a>. Com zero, só desliga um antigo quando um novo está pronto.‖Kubernetes already does rolling updates. By default, it accepts running with up to <a href="https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/">25% fewer</a>. With zero, it only turns off an old one when a new one is ready.⟧</p>
+<pre>spec:
+  replicas: 8
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 2
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: ⟦loja‖shop⟧
+          image: ⟦loja‖shop⟧:2.0
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10</pre>
+<h3 style="margin-top:28px">⟦2. Tempo para terminar‖2. Time to finish⟧</h3><p>⟦No Spring Boot atual, o desligamento gradual <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">já vem ligado</a>. Nas versões antigas, era preciso ativar. Aqui você só ajusta o prazo, que deve caber nos 45 segundos acima.‖In current Spring Boot, graceful shutdown <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">is on by default</a>. Older versions needed you to enable it. Here you only set the time limit, which must fit within the 45 seconds above.⟧</p>
+<pre>spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s</pre></div>
+<div><h3>⟦3. Uma feature flag‖3. A feature flag⟧</h3><p>⟦O OpenFeature é um padrão aberto: o código fica igual, e você troca o fornecedor por trás. O <code>false</code> é o valor usado se o serviço de flags estiver fora do ar.‖OpenFeature is an open standard: the code stays the same, and you can change the vendor behind it. The <code>false</code> is the value used if the flag service is down.⟧</p>
+<pre>var ⟦pessoa‖person⟧ =
+  new ImmutableContext(⟦cliente‖customer⟧.id());
+
+if (flags.getBooleanValue(
+    "⟦checkout-novo‖new-checkout⟧", false, ⟦pessoa‖person⟧)) {
+  return ⟦checkoutNovo.abrir(carrinho)‖newCheckout.open(cart)⟧;
+}
+return ⟦checkout.abrir(carrinho)‖checkout.open(cart)⟧;</pre>
+<h3 style="margin-top:28px">⟦4. A mudança no banco‖4. The database change⟧</h3><p>⟦São arquivos do Flyway, publicados em momentos diferentes. O último só vai depois que a versão antiga saiu do ar.‖These are Flyway files, published at different times. The last one only goes out after the old version is gone.⟧</p>
+<pre>-- V12__⟦nova_coluna‖new_column⟧.sql
+ALTER TABLE ⟦cliente‖customer⟧
+  ADD COLUMN ⟦nome_completo‖full_name⟧ text;
+
+-- V13__⟦copia‖copy⟧.sql
+UPDATE ⟦cliente
+  SET nome_completo = nome
+  WHERE nome_completo‖customer
+  SET full_name = name
+  WHERE full_name⟧ IS NULL;
+
+-- V14__⟦remove_antiga‖drop_old⟧.sql
+ALTER TABLE ⟦cliente‖customer⟧
+  DROP COLUMN ⟦nome‖name⟧;</pre>
+<p class="note" style="margin-top:14px">⟦Os exemplos são resumidos. Em uma tabela grande, faça a cópia em lotes, para não travar as outras gravações.‖The examples are shortened. On a large table, copy in batches so you don't block other writes.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>⟦Qual usar‖Which one to use⟧</h2><p>⟦Comece pelo rolling, que quase toda plataforma já oferece. Suba de nível conforme o risco.‖Start with rolling, which almost every platform already offers. Move up as the risk grows.⟧</p></div>
+<div class="duo">
+<div><h3>Rolling</h3><p>⟦O dia a dia da maioria dos times. Precisa só de uma boa verificação de “estou pronto”.‖Everyday work for most teams. It only needs a good “I'm ready” check.⟧</p></div>
+<div><h3>Blue-green</h3><p>⟦Quando voltar atrás na hora é essencial, ou quando você quer testar o ambiente novo inteiro antes de abrir.‖When going back instantly is essential, or when you want to test the whole new environment before opening it.⟧</p></div>
+<div><h3>Canary</h3><p>⟦Quando há muitas pessoas usando e bons gráficos. Com pouco movimento, 5% não mostra nada.‖When many people use it and you have good charts. With little traffic, 5% shows nothing.⟧</p></div>
+<div><h3>⟦Parar mesmo‖Just stopping⟧</h3><p>⟦Um sistema interno que ninguém usa à noite pode parar por dois minutos. Simples também é uma boa escolha.‖An internal system nobody uses at night can stop for two minutes. Simple is a good choice too.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada parte‖Technologies for each part⟧</h2></div>
+<div class="two tech">
+<div><h3>⟦Trocar a versão‖Switching versions⟧</h3>
+<h4>Kubernetes</h4><ul><li>⟦<strong>Rolling:</strong> já incluído no Deployment‖<strong>Rolling:</strong> built into Deployment⟧</li><li>⟦<strong>Canary e blue-green:</strong> Argo Rollouts, Flagger‖<strong>Canary and blue-green:</strong> Argo Rollouts, Flagger⟧</li><li>⟦<strong>Publicar a partir do Git:</strong> Argo CD, Flux‖<strong>Deploying from Git:</strong> Argo CD, Flux⟧</li></ul>
+<h4>⟦Na nuvem‖In the cloud⟧</h4><ul><li>AWS CodeDeploy, Google Cloud Run, Azure App Service, Vercel</li></ul></div>
+<div><h3>⟦Ligar aos poucos‖Switching on gradually⟧</h3>
+<h4>Feature flags</h4><ul><li>⟦<strong>Padrão aberto:</strong> OpenFeature‖<strong>Open standard:</strong> OpenFeature⟧</li><li>⟦<strong>Código aberto:</strong> Unleash, Flagsmith, flagd‖<strong>Open source:</strong> Unleash, Flagsmith, flagd⟧</li><li>⟦<strong>Pagos:</strong> LaunchDarkly, ConfigCat‖<strong>Paid:</strong> LaunchDarkly, ConfigCat⟧</li></ul>
+<h4>⟦Mudanças no banco‖Database changes⟧</h4><ul><li>Flyway, Liquibase</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Dois servidores e um balanceador‖Two servers and a load balancer⟧</li><li>⟦Rolling com “estou pronto”‖Rolling with “I'm ready”⟧</li><li>⟦Desligar com calma‖Shut down gently⟧</li><li>⟦Banco que serve às duas versões‖A database that serves both versions⟧</li><li>⟦Flags e canary no que é arriscado‖Flags and canary for risky changes⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">⟦Pausar todas as animações‖Pause all animations⟧</button></div>
+</section>

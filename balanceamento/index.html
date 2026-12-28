@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balanceamento de carga | engineersnail</title>
+<meta name="description" content="Balanceamento de carga explicado com desenhos animados: algoritmos, verificação de saúde, sessões, camadas 4 e 7 e exemplos com NGINX e Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/balanceamento">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/load-balancing">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto!important}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/load-balancing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Balanceamento de carga: dividir o trabalho entre servidores</h1>
+<p>Um servidor só tem limite e, quando cai, leva o site junto. Com vários, alguém precisa decidir quem atende cada chamada. Esse alguém é o balanceador.</p>
+<p>O servidor C é mais lento que os outros. Troque a forma de dividir e veja a fila dele.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#algoritmos">Como dividir</a><a href="#saude">Quem está de pé</a><a href="#sessao">Sessões</a><a href="#camadas">Onde fica</a><a href="#codigo">Na prática</a><a href="#quando">Cuidados</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Eu carrego a casa inteira sozinho. Não recomendo.</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 262" role="img" aria-label="Um balanceador distribui chamadas entre três servidores, cada um com a sua fila."></svg><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-a="0" aria-pressed="true">Rodízio</button><button data-a="1" aria-pressed="false">Menos ocupado</button><button id="down" aria-pressed="false">Derrubar B</button></div>
+<div class="ctl"><button id="again">Recomeçar</button><button id="pause" aria-pressed="false">Pausar</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Um endereço na frente, vários servidores atrás</h2><p>Quem usa o site conhece um endereço só. Atrás dele, você pode somar, trocar ou perder servidores sem ninguém notar.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: tudo em um servidor</h3><p>Comprar uma máquina maior funciona até certo ponto, e custa cada vez mais. E continua sendo uma só: se ela para, tudo para.</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="Muitas chamadas chegam a um único servidor sobrecarregado."></svg></div>
+<div class="fig"><h3>A solução: dividir</h3><p>Três servidores comuns dão conta do que um não daria. Se um cai, os outros dois assumem as chamadas dele.</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="Um balanceador divide as chamadas entre três servidores."></svg></div>
+</div>
+<ol class="steps sub"><li><b>Divide</b>Escolhe um servidor para cada chamada.</li><li><b>Vigia</b>Pergunta a cada servidor, de tempos em tempos, se está bem.</li><li><b>Esconde</b>Ninguém de fora precisa saber quantos servidores existem. É isso que permite <a href="/deploy">trocar a versão sem parar</a>.</li></ol>
+</section>
+
+<section class="band zone" id="algoritmos">
+<div class="head"><h2>A forma de dividir muda a espera</h2><p>Quando tudo é igual, qualquer forma serve. Na vida real, algumas chamadas demoram mais, e alguns servidores são mais lentos.</p></div>
+<div class="lab"><h3>Teste: 2 mil chamadas em 4 servidores</h3>
+<div class="ctl"><button data-g="0" aria-pressed="false">Tudo igual</button><button data-g="1" aria-pressed="true">Algumas chamadas pesadas</button><button data-g="2" aria-pressed="false">Um servidor lento</button></div>
+<p style="margin-top:18px">Tempo que 95% das chamadas levam, no máximo. Menor é melhor.</p>
+<div class="bars" id="gb"></div><p id="gt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<table class="stack"><thead><tr><th>Forma</th><th>Como escolhe</th><th>Boa para</th></tr></thead><tbody>
+<tr><td><b>Rodízio</b></td><td>Um de cada vez, em ordem</td><td>Chamadas rápidas e parecidas. É o padrão do NGINX</td></tr>
+<tr><td><b>Rodízio com peso</b></td><td>Quem tem peso 3 recebe o triplo</td><td>Máquinas de tamanhos diferentes</td></tr>
+<tr><td><b>Menos ocupado</b></td><td>Quem tem menos chamadas abertas</td><td>Chamadas de duração variada</td></tr>
+<tr><td><b>Sorteio de dois</b></td><td>Sorteia dois e fica com o menos ocupado</td><td>Vários balanceadores ao mesmo tempo, que não enxergam o total</td></tr>
+<tr><td><b>Hash</b></td><td>O mesmo cliente cai sempre no mesmo servidor</td><td>Aproveitar um cache local</td></tr></tbody></table>
+</section>
+
+<section class="band" id="saude">
+<div class="head"><h2>Mandar só para quem está de pé</h2><p>O balanceador bate na porta de cada servidor a cada poucos segundos. Quem não responde sai da lista e volta quando melhorar.</p></div>
+<div class="lab"><h3>Teste: o que a verificação enxerga?</h3>
+<div class="ctl"><button data-h="0" aria-pressed="true">Processo caiu</button><button data-h="1" aria-pressed="false">Ainda iniciando</button><button data-h="2" aria-pressed="false">Travado</button><button data-h="3" aria-pressed="false">Banco fora do ar</button></div>
+<div class="two" style="margin-top:8px"><div class="ev" id="hv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="hb"></p><p id="hp"></p></div></div></div>
+<div class="duo">
+<div><h3>“Está vivo?” (liveness)</h3><p>Se a resposta é não, o servidor é <strong>reiniciado</strong>. Pergunte só o que um reinício resolve. Nunca inclua o banco: se ele cair, todos os servidores reiniciam à toa.</p></div>
+<div><h3>“Está pronto?” (readiness)</h3><p>Se a resposta é não, ele só <strong>para de receber chamadas</strong>. Serve para o tempo de iniciar e de desligar.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="sessao">
+<div class="head"><h2>“Fiz login e o site me esqueceu”</h2><p>É o primeiro susto de quem passa de um servidor para dois. O login ficou na memória do servidor A, e a chamada seguinte caiu no B.</p></div>
+<div class="lab"><h3>Teste: onde fica a sessão?</h3>
+<div class="ctl"><button data-s="0" aria-pressed="true">Na memória</button><button data-s="1" aria-pressed="false">Sempre no mesmo servidor</button><button data-s="2" aria-pressed="false">Fora do servidor</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="Desenho da opção escolhida"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
+<p style="margin-top:22px">A regra que resolve quase tudo: <strong>servidor de aplicação não guarda nada só dele</strong>. Sessão, arquivos enviados e tarefas agendadas ficam em um lugar comum. Assim, qualquer um pode atender qualquer chamada.</p>
+</section>
+
+<section class="band" id="camadas">
+<div class="head"><h2>Onde o balanceador fica</h2><p>Quase sempre há mais de um no caminho, cada um olhando para uma parte da chamada.</p></div>
+<table class="stack"><thead><tr><th>Tipo</th><th>O que enxerga</th><th>O que faz bem</th></tr></thead><tbody>
+<tr><td><b>DNS</b></td><td>Só o nome do site</td><td>Leva cada pessoa à região mais próxima. Demora a reagir a uma queda, porque a resposta fica guardada em cache</td></tr>
+<tr><td><b>Camada 4 (TCP)</b></td><td>Endereço e porta</td><td>É muito rápido e aceita qualquer protocolo. Escolhe por conexão, não por chamada</td></tr>
+<tr><td><b>Camada 7 (HTTP)</b></td><td>Endereço da página, cabeçalhos e cookies</td><td><span>Manda <code>/imagens</code> para um grupo e <code>/api</code> para outro. Cuida do HTTPS e do <a href="/rate-limiting">rate limiting</a></span></td></tr>
+<tr><td><b>No próprio cliente</b></td><td>A lista de servidores</td><td>Entre serviços internos: quem chama escolhe, sem intermediário</td></tr></tbody></table>
+<div class="sub"><h3>E quem protege o balanceador?</h3><p>Ele também pode cair. Por isso, em produção há pelo menos dois, em locais separados, com um endereço que passa de um para o outro. Nos serviços de nuvem, isso já vem pronto.</p></div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>Na prática, com NGINX e Java</h2></div>
+<div class="two">
+<div><h3>1. O balanceador</h3><p>Se um servidor falha 3 vezes em 10 segundos, ele fica 10 segundos de fora. A versão gratuita do NGINX aprende com as chamadas reais, sem perguntar antes.</p>
+<pre>upstream loja {
+  least_conn;
+  server 10.0.0.1:8080
+    max_fails=3 fail_timeout=10s;
+  server 10.0.0.2:8080
+    max_fails=3 fail_timeout=10s;
+  # máquina maior
+  server 10.0.0.3:8080 weight=2;
+}
+
+server {
+  listen 80;
+  location / {
+    proxy_pass http://loja;
+    proxy_set_header X-Forwarded-For
+      $proxy_add_x_forwarded_for;
+  }
+}</pre></div>
+<div><h3>2. A resposta “estou pronto”</h3><p>O Spring Boot Actuator já traz os dois endereços: <code>/actuator/health/liveness</code> e <code>/actuator/health/readiness</code>.</p>
+<pre>management:
+  endpoint:
+    health:
+      probes:
+        enabled: true</pre>
+<h3 style="margin-top:28px">3. Entre serviços, no cliente</h3><p>Com o Spring Cloud LoadBalancer, você usa o nome do serviço no lugar do endereço. Ele busca a lista de servidores e escolhe um.</p>
+<pre>@Bean
+@LoadBalanced
+RestClient.Builder clientes() {
+  return RestClient.builder();
+}
+
+// "estoque" é o nome do serviço
+Item item = clientes.build().get()
+  .uri("http://estoque/itens/{id}", id)
+  .retrieve()
+  .body(Item.class);</pre>
+<p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes em volta.</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>O que ele não resolve</h2></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>Um servidor já não dá conta nos horários de pico.</li><li>O site não pode sair do ar por causa de uma máquina.</li><li>Você quer publicar versões novas no meio do dia.</li></ul></div>
+<div><h3>Fique de olho</h3><ul class="plain"><li><strong>O banco continua sendo um só.</strong> Dez servidores de aplicação podem derrubá-lo mais depressa. Veja <a href="/banco">como escalar o banco</a>.</li><li><strong>Conexões longas desequilibram.</strong> Em <a href="/estilos-de-api#grpc">gRPC</a> e WebSocket, a conexão fica aberta por horas. Um balanceador de camada 4 escolhe uma vez, e o servidor novo fica sem trabalho.</li><li><strong>A conta precisa fechar com um a menos.</strong> Se três servidores trabalham a 80%, a queda de um derruba os outros dois.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada lugar</h2></div>
+<div class="two tech">
+<div><h3>Você administra</h3>
+<h4>Proxies</h4><ul><li>NGINX, HAProxy, Envoy, Traefik, Caddy</li></ul>
+<h4>Kubernetes</h4><ul><li><strong>Dentro do cluster:</strong> Service</li><li><strong>Na entrada:</strong> Gateway API, com Envoy Gateway, Istio, Cilium ou Traefik</li></ul>
+<p class="note">O Ingress NGINX, controlador que muita gente ainda usa, foi aposentado em março de 2026 e não recebe mais correções. O <a href="https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html">caminho indicado é a Gateway API</a>. O servidor NGINX continua normalmente.</p></div>
+<div><h3>Alguém administra</h3>
+<h4>Na nuvem</h4><ul><li><strong>AWS:</strong> ALB (camada 7), NLB (camada 4)</li><li><strong>Google Cloud:</strong> Cloud Load Balancing</li><li><strong>Azure:</strong> Load Balancer, Application Gateway, Front Door</li><li>Cloudflare Load Balancing</li></ul>
+<h4>No código</h4><ul><li><strong>Java:</strong> Spring Cloud LoadBalancer</li><li><strong>gRPC:</strong> traz rodízio no cliente, mas é preciso ligar</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Tirar a sessão do servidor</li><li>Dois servidores e um balanceador</li><li>Verificação de saúde</li><li>Desligar um e ver o que acontece</li><li>Crescer sozinho com a demanda</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/deploy"><span>Próximo tema</span><b>Deploy sem parar o site</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,pausedAll=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const SX=[64,190,316],JOB=[700,700,4000],NM=['A','B','C'];
+let S,alg=0,down=false,rr=0,acc=0,okc=0,err=0,fails=0,out=false,lastSay='';
+const say=t=>{if(t!==lastSay)$('st').textContent=lastSay=t};
+$('sim').innerHTML=SX.map(x=>`<path class="e" d="M190 60L${x} 104"/>`).join('')+'<g id="sv"></g><g id="fx"></g>';
+const load=i=>S[i].q+(S[i].t>0?1:0)+S[i].w;
+const paint=()=>{$('sv').innerHTML=node([110,8,160,'Balanceador',alg?'menos ocupado':'rodízio'])+S.map((s,i)=>{const dead=i===1&&down,x=SX[i],n=s.q;
+return node([x-56,104,112,'Servidor '+NM[i],dead?(out?'fora da lista':'caiu'):i===2?'lento':'rápido',dead?'late':''])+`<rect x="${x-46}" y="164" width="92" height="7" rx="3" fill="#ddd5c2"/><rect class="r" x="${x-46}" y="164" width="${s.t>0?92*(1-s.t/JOB[i]):0}" height="7" rx="3"/>`+Array.from({length:Math.min(n,12)},(_,k)=>`<circle class="w" cx="${x-39+k%4*26}" cy="${190+Math.floor(k/4)*20}" r="7"/>`).join('')+(n>12?label([x,256,'+'+(n-12),'middle']):'')}).join('');
+$('tri').innerHTML=[[okc,'atendidas'],[S.reduce((a,s)=>a+s.q,0),'esperando'],[err,'com erro']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')};
+const choose=()=>{const c=[0,1,2].filter(i=>!(i===1&&out));if(!alg){let i;do i=rr++%3;while(!c.includes(i));return i}return c.reduce((a,b)=>load(b)<load(a)?b:a)};
+const send=()=>{const i=choose();S[i].w++;travel('fx',`M190 60L${SX[i]} 104`,320,()=>{S[i].w--;if(i===1&&down){err++;if(++fails>=3)out=true}else S[i].q++},'r')};
+const tick=()=>{if(paused)return;S.forEach((s,i)=>{if(i===1&&down)return;if(s.t>0){s.t-=100;if(s.t<=0){s.t=0;okc++}}if(!s.t&&s.q){s.q--;s.t=JOB[i]}});acc+=100;if(acc>=600){acc=0;send()}paint();
+const q=S[2].q;say(down?(out?'Três falhas seguidas: B saiu da lista, e os outros assumem. O site continua no ar.':'B caiu. As primeiras chamadas ainda vão para ele e falham.'):alg?'C recebe menos, porque está quase sempre ocupado. Ninguém fica muito tempo na fila.':q>1?'C recebe o mesmo que os outros, mas não dá conta: a fila dele só cresce.':'Uma chamada para cada um, em ordem. Observe a fila do C.')};
+const zero=()=>{RUN++;S=[0,1,2].map(()=>({q:0,t:0,w:0}));rr=acc=okc=err=fails=0;out=false;paint()};
+const setDown=v=>{down=v;fails=0;out=false;if(v){S[1].q=0;S[1].t=0}$('down').setAttribute('aria-pressed',v)};
+press('[data-a]',b=>{alg=+b.dataset.a;paint()});$('down').onclick=()=>{setDown(!down);paint()};$('again').onclick=()=>{zero();setDown(false);tick()};zero();tick();setInterval(tick,100);
+
+draw('f1',{nodes:[[8,8,108,'Pessoas',''],[136,8,108,'Pessoas',''],[264,8,108,'Pessoas',''],[110,150,160,'Servidor','sobrecarregado','hot']],flows:[['M62 48L160 150','w',3,1.6],['M190 48V150','w',3,1.3],['M318 48L220 150','w',3,1.8]]});
+draw('f2',{nodes:[[110,6,160,'Balanceador','','on'],[8,150,112,'Servidor A',''],[134,150,112,'Servidor B',''],[260,150,112,'Servidor C','']],flows:[['M150 46L64 150','r',1,1.5],['M190 46V150','r',1,1.3],['M230 46L316 150','r',1,1.7]]});
+
+const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const simu=(mode,how)=>{const R=rnd(7),R2=rnd(99),end=[[],[],[],[]],free=[0,0,0,0],lat=[];let t=0,k=0;const sp=mode===2?[1,1,1,2.2]:[1,1,1,1];
+for(let n=0;n<2000;n++){t+=-Math.log(1-R())*(mode===2?42:36);const base=mode===1?(R()<.05?1000:60):100,open=i=>{end[i]=end[i].filter(e=>e>t);return end[i].length};let i;
+if(how===0)i=k++%4;else if(how===1)i=Math.floor(R2()*4);else if(how===2){const a=Math.floor(R2()*4),b=(a+1+Math.floor(R2()*3))%4;i=open(b)<open(a)?b:a}else i=[0,1,2,3].reduce((a,b)=>open(b)<open(a)?b:a);
+const f=Math.max(t,free[i])+base*sp[i];free[i]=f;end[i].push(f);lat.push(f-t)}
+lat.sort((a,b)=>a-b);return Math.round(lat[1899])};
+const GN=['Rodízio','Sorteio simples','Sorteio de dois','Menos ocupado'];
+const GT=['Com tudo igual, o rodízio já é bom. O sorteio simples é o pior: às vezes manda três seguidas para o mesmo servidor.','Uma em cada 20 chamadas é pesada. O rodízio não percebe e põe chamadas leves atrás dela. Olhar quem está ocupado evita boa parte disso.','Um servidor leva mais que o dobro do tempo. No rodízio, ele recebe a mesma parte, não dá conta, e a fila só cresce. Sortear dois e escolher o menos ocupado já resolve quase tudo.'];
+const gx=m=>{const v=[0,1,2,3].map(h=>simu(m,h)),M=Math.max(...v);$('gb').innerHTML=v.map((x,i)=>`<div class="${x>M*.6?'db':''}"><span><b>${GN[i]}</b><span>${x>=1000?(x/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' s':x+' ms'}</span></span><div style="width:${x/M*100}%"></div></div>`).join('');$('gt').textContent=GT[m]};
+press('[data-g]',b=>gx(+b.dataset.g));gx(1);
+
+const Y='sim',N='não',HC=[[N,N,'Sai da lista e reinicia','O caso fácil: ninguém responde na porta, e as duas verificações percebem.'],
+[Y,N,'Espera ficar pronto','O processo existe, mas ainda carrega configurações e abre conexões. Sem a segunda pergunta, ele receberia chamadas cedo demais e daria erro.'],
+[N,N,'Sai da lista e reinicia','A porta está aberta, mas ninguém responde. Uma verificação que só testa a porta diria que está tudo bem. Por isso, peça uma página e dê um prazo.'],
+[Y,Y,'Continua na lista','O servidor está bem, e tirá-lo não conserta o banco. Se a verificação incluísse o banco, todos sairiam da lista juntos, e o site inteiro cairia. Mantenha no ar o que não depende dele.']];
+const hc=i=>{const [a,b,t,p]=HC[i];$('hv').innerHTML=[['Está vivo?',a],['Está pronto?',b]].map(([q,r])=>`<div class="${r===N?'dup':''}"><span>${q}</span><b>${r}</b></div>`).join('');$('hb').textContent=t;$('hp').textContent=p};press('[data-h]',b=>hc(+b.dataset.h));hc(0);
+
+const an=[120,4,140,'Ana',''],sv=(a,b,x='',y='')=>[[8,112,150,'Servidor A',a,x],[222,112,150,'Servidor B',b,y]];
+const SS=[[{nodes:[an,...sv('conhece a Ana','não conhece','on','hot')],flows:[['M160 44L83 112','r',1,1.6],['M220 44L297 112','w',1,1.8]]},'Login perdido','Metade das chamadas cai em um servidor que nunca viu a Ana. Para ela, o site pede login sem parar.'],
+[{nodes:[an,...sv('conhece a Ana','livre','on')],flows:[['M160 44L83 112','r',2,1.6]]},'Funciona, com risco','É a sessão fixa, ou sticky session. A Ana vai sempre para o A, por um cookie. Mas, se o A cair ou for trocado, o login some, e a carga fica desigual.'],
+[{nodes:[an,...sv('consulta','consulta'),[110,206,160,'Redis','sessão da Ana','on']],flows:[['M160 44L83 112','r',1,1.6],['M220 44L297 112','r',1,1.8],['M83 164L130 206','r',1,1.2],['M297 164L250 206','r',1,1.4]]},'Qualquer um atende','A sessão fica em um lugar comum, ou viaja em um token assinado. Servidores entram e saem sem ninguém ser desconectado.']];
+const ses=i=>{const [o,t,p]=SS[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p};press('[data-s]',b=>ses(+b.dataset.s));ses(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+// "Pausar" (#pause) afeta só o bloco em que está; "Pausar todas" (#pauseAll) afeta a página.
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one&&one.closest('.hero');
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{paused=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Animar':'Pausar'};
+const setAll=p=>{if(one)setOne(p);paused=pausedAll=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Animar tudo':'Pausar todas as animações'};
+if(one)one.onclick=()=>setOne(!paused);all.onclick=()=>setAll(!pausedAll);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
+}
+</script>
+</body>
+</html>

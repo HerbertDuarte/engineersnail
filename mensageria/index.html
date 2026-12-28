@@ -320,6 +320,13 @@ void aoReceber(PedidoFeito evento) {
 <div><h3>Nas outras nuvens</h3><ul class="plain"><li><strong>Google Pub/Sub:</strong> já nasce como tópico, com uma assinatura por serviço. O prazo para confirmar começa em 10 segundos, e dá para voltar no tempo.</li><li><strong>Azure Service Bus:</strong> o mais parecido com o RabbitMQ. Tem filas, tópicos com filtros, sessões para ordem e envio agendado.</li><li><strong>Kafka e RabbitMQ gerenciados:</strong> Amazon MSK, Amazon MQ e Confluent Cloud, se você quer o broker sem cuidar da máquina.</li></ul>
 <p style="margin-top:14px"><strong>O preço da comodidade:</strong> o código e a operação ficam presos àquela nuvem, e testar no seu computador exige um emulador.</p></div>
 </div>
+<div class="sub"><h3>O SQS é um Kafka hospedado?</h3><p>Não. SQS, Pub/Sub e Service Bus são <strong>gerenciadores de fila próprios</strong>, criados por cada nuvem. Outros serviços hospedam o Kafka ou o RabbitMQ <strong>de verdade</strong>. É como nos bancos: o RDS hospeda um PostgreSQL, e o DynamoDB só existe na AWS.</p>
+<table class="stack"><thead><tr><th></th><th>Próprio da nuvem</th><th>Broker hospedado</th></tr></thead><tbody>
+<tr><td><b>Exemplos</b></td><td>SQS, Google Pub/Sub, Azure Service Bus</td><td>Amazon MSK e Confluent Cloud (Kafka), Amazon MQ e CloudAMQP (RabbitMQ)</td></tr>
+<tr><td><b>No código</b></td><td>Biblioteca daquela nuvem</td><td>O mesmo cliente de sempre, com outro endereço</td></tr>
+<tr><td><b>Para sair</b></td><td>Reescrever a parte de mensagens</td><td>Mudar de endereço e copiar os dados</td></tr>
+<tr><td><b>Trabalho para você</b></td><td>Quase nenhum</td><td>Escolher tamanho, versão e configurações</td></tr></tbody></table>
+<p class="note" style="margin-top:14px">Um caso confunde: o Azure Event Hubs aceita clientes do Kafka, mas é um serviço próprio que fala o mesmo protocolo.</p></div>
 </section>
 
 <section class="band" id="tecnologias">

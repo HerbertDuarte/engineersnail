@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deploying without downtime | engineersnail</title>
+<meta name="description" content="Zero-downtime deploys explained with animated drawings: rolling, blue-green, canary, feature flags, database changes and examples with Kubernetes and Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/deploy">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/deploys">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto!important}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/en"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/deploy" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.in{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:6px 0}.in span{display:grid;place-items:center;height:38px;border-radius:5px;font-weight:600;font-size:14px;border:2px solid #191917;background:#fffefa;color:#191917}.in .n2{background:var(--blue);border-color:var(--blue);color:#faf9f5}.in .id{background:none;border-style:dashed}.in .n2.id{color:var(--blue)}.in .st{border:2px dashed #a39c8a;background:none;color:#5b5850}.in .of{border-color:#e4dccb;background:none}
+.sh{display:flex;height:26px;border-radius:4px;overflow:hidden;margin-top:12px;background:#e4dccb;font-size:13px;font-weight:600}.sh i{font-style:normal;display:grid;place-items:center;white-space:nowrap;overflow:hidden;transition:width .4s}.sh .a{background:#191917;color:#faf9f5}.sh .b{background:var(--blue);color:#faf9f5}.sh .c{background:var(--hot);color:#faf9f5}
+.pp{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;max-width:460px;margin:18px 0}.pp i{aspect-ratio:1;border-radius:50%;background:var(--zone);border:1px solid var(--line)}.zone .pp i{background:var(--bg)}.pp .y{background:var(--blue);border-color:var(--blue)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Deploying without downtime</h1>
+<p>Publishing a new version doesn't need a maintenance notice or a late night. The secret is to keep the old and the new version running at the same time, and move people from one to the other gradually.</p>
+<p>Choose a strategy and publish. Then publish one with a bug.</p>
+<nav aria-label="Sections"><a href="#conceito">Concept</a><a href="#estrategias">Strategies</a><a href="#flags">Feature flags</a><a href="#banco">What about the database?</a><a href="#desligar">Shutting down well</a><a href="#codigo">In practice</a><a href="#quando">When to use it</a><a href="#tecnologias">Technologies</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Pixel art snail with a database for a shell"></svg><p>Moving house without ever leaving it? That's my specialty.</p></div>
+</div>
+<div>
+<div class="sim"><div class="in" id="r1"></div><div class="in" id="r2"></div><div class="sh" id="sh"></div><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-e="0" aria-pressed="false">All at once</button><button data-e="1" aria-pressed="true">Rolling</button><button data-e="2" aria-pressed="false">Blue-green</button><button data-e="3" aria-pressed="false">Canary</button></div>
+<div class="ctl"><button id="go">Publish version 2</button><button id="bug" aria-pressed="false">With a bug</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Two versions running at the same time</h2><p>Stopping the old one to start the new one leaves a gap. If the two coexist for a few minutes, the gap disappears, and going back becomes easy.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: switching all at once</h3><p>While the new version starts, nobody is served. And if it has a bug, everyone finds out together.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="People get no answer while the new version starts."></svg></div>
+<div class="fig"><h3>The solution: move gradually</h3><p>The <a href="/en/load-balancing">load balancer</a> sends a share to the new version. If it does well, the share grows. If it does badly, it goes back to zero.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="The balancer sends almost everything to version 1 and a little to version 2."></svg></div>
+</div>
+<div class="sub"><h3>Deploying isn't releasing</h3><p><strong>Deploying</strong> is putting the code on the server. <strong>Releasing</strong> is letting people use it. Separating the two takes the fear out of deploying: the new code can sit there for days, switched off.</p></div>
+</section>
+
+<section class="band zone" id="estrategias">
+<div class="head"><h2>Four ways to switch</h2><p>They all work when things go right. The difference shows when they go wrong.</p></div>
+<table class="stack"><thead><tr><th>Strategy</th><th>How it switches</th><th>Extra servers</th><th>Going back</th></tr></thead><tbody>
+<tr><td><b>All at once</b></td><td>Turns off 1 and turns on 2</td><td>None</td><td>Slow, with another outage</td></tr>
+<tr><td><b>Rolling</b></td><td>Replaces a few servers at a time</td><td>A few</td><td>A few minutes: it retraces its steps</td></tr>
+<tr><td><b>Blue-green</b></td><td>Builds a whole new set and flips the switch</td><td>Double, for a while</td><td>Seconds: flips the switch back</td></tr>
+<tr><td><b>Canary</b></td><td>Sends 5% of people, watches and increases</td><td>A few</td><td>Seconds, and few were affected</td></tr></tbody></table>
+<div class="duo">
+<div><h3>What to watch in a canary</h3><ul class="plain"><li>Error rate and response time, <strong>comparing the two versions at the same moment</strong>.</li><li>A business number, such as completed purchases. A button that vanished raises no error at all.</li><li>All of this comes from <a href="/en/observability">observability</a>. Without it, a canary only delays the discovery.</li></ul></div>
+<div><h3>Where the names come from</h3><p>Miners took a canary down the mine: it felt the gas before they did. Here, a small group feels the bug before everyone else.</p><p>Blue-green are just two names with no order, so nobody thinks one environment matters more than the other.</p></div>
+</div>
+</section>
+
+<section class="band" id="flags">
+<div class="head"><h2>Feature flags: switching on without deploying</h2><p>A flag is an <code>if</code> you control from outside. The new code ships with the rest, switched off, and you decide when and for whom to turn it on.</p></div>
+<div class="two">
+<div class="lab"><h3>Try it: open gradually to 50 people</h3>
+<div class="ctl"><button data-p="0" aria-pressed="false">0%</button><button data-p="10" aria-pressed="true">10%</button><button data-p="30" aria-pressed="false">30%</button><button data-p="100" aria-pressed="false">100%</button></div>
+<div class="pp" id="pp" aria-hidden="true"></div><p id="pt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<div><h3>What they are for</h3><ul class="plain"><li><strong>Gradual release:</strong> 10% today, 100% on Friday.</li><li><strong>Emergency switch:</strong> turning off an expensive or faulty part within seconds.</li><li><strong>Experiment:</strong> half see one screen, half see another.</li><li><strong>Permission:</strong> a feature only for the paid plan. This is the only kind that stays forever.</li></ul>
+<p style="margin-top:14px"><strong>The price:</strong> each flag doubles the possible paths in the code. Set a date to delete each one, and delete it.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="banco">
+<div class="head"><h2>Both versions share one database</h2><p>This is where the sneakiest mistake lives. Code goes back in seconds. A deleted column doesn't.</p></div>
+<div class="lab"><h3>Try it: change the column “name” to “full_name”</h3>
+<div class="ctl"><button data-d="0" aria-pressed="true">Rename directly</button><button data-d="1" aria-pressed="false">1. Add the new one</button><button data-d="2" aria-pressed="false">2. Write to both</button><button data-d="3" aria-pressed="false">3. Read the new one</button><button data-d="4" aria-pressed="false">4. Drop the old one</button></div>
+<div class="two" style="margin-top:8px"><div class="ev" id="dv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="db"></p><p id="dp"></p></div></div></div>
+<p>This technique is called <strong>expand and contract</strong>. First you only add. Then you change the code. And you only delete once no running version uses the old thing. The rule in short: <strong>the database must serve the current version and the previous one</strong>.</p>
+<p>The same goes for messages in a <a href="/en/messaging">queue</a> and for API responses: during the switch, the old version will read what the new one wrote.</p>
+</section>
+
+<section class="band" id="desligar">
+<div class="head"><h2>Shutting down well is part of it</h2><p>The old server may be in the middle of a purchase when it is told to leave. If it is cut off there, someone sees an error, even with everything right in the new version.</p></div>
+<ol class="steps"><li><b>1. Warns</b>The server answers “not ready” and leaves the balancer's list.</li><li><b>2. Waits a little</b>A few seconds, until the notice reaches everyone. New calls may still arrive.</li><li><b>3. Finishes</b>It completes what it has already started, within a time limit.</li><li><b>4. Leaves</b>It closes its database connections and exits.</li></ol>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>In practice, with Kubernetes and Java</h2></div>
+<div class="two">
+<div><h3>1. Rolling, without losing capacity</h3><p>Kubernetes already does rolling updates. By default, it accepts running with up to <a href="https://kubernetes.io/docs/tasks/run-application/update-deployment-rolling/">25% fewer</a>. With zero, it only turns off an old one when a new one is ready.</p>
+<pre>spec:
+  replicas: 8
+  strategy:
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 2
+  template:
+    spec:
+      terminationGracePeriodSeconds: 45
+      containers:
+        - name: shop
+          image: shop:2.0
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 10</pre>
+<h3 style="margin-top:28px">2. Time to finish</h3><p>In current Spring Boot, graceful shutdown <a href="https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html">is on by default</a>. Older versions needed you to enable it. Here you only set the time limit, which must fit within the 45 seconds above.</p>
+<pre>spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s</pre></div>
+<div><h3>3. A feature flag</h3><p>OpenFeature is an open standard: the code stays the same, and you can change the vendor behind it. The <code>false</code> is the value used if the flag service is down.</p>
+<pre>var person =
+  new ImmutableContext(customer.id());
+
+if (flags.getBooleanValue(
+    "new-checkout", false, person)) {
+  return newCheckout.open(cart);
+}
+return checkout.open(cart);</pre>
+<h3 style="margin-top:28px">4. The database change</h3><p>These are Flyway files, published at different times. The last one only goes out after the old version is gone.</p>
+<pre>-- V12__new_column.sql
+ALTER TABLE customer
+  ADD COLUMN full_name text;
+
+-- V13__copy.sql
+UPDATE customer
+  SET full_name = name
+  WHERE full_name IS NULL;
+
+-- V14__drop_old.sql
+ALTER TABLE customer
+  DROP COLUMN name;</pre>
+<p class="note" style="margin-top:14px">The examples are shortened. On a large table, copy in batches so you don't block other writes.</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>Which one to use</h2><p>Start with rolling, which almost every platform already offers. Move up as the risk grows.</p></div>
+<div class="duo">
+<div><h3>Rolling</h3><p>Everyday work for most teams. It only needs a good “I'm ready” check.</p></div>
+<div><h3>Blue-green</h3><p>When going back instantly is essential, or when you want to test the whole new environment before opening it.</p></div>
+<div><h3>Canary</h3><p>When many people use it and you have good charts. With little traffic, 5% shows nothing.</p></div>
+<div><h3>Just stopping</h3><p>An internal system nobody uses at night can stop for two minutes. Simple is a good choice too.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>Technologies for each part</h2></div>
+<div class="two tech">
+<div><h3>Switching versions</h3>
+<h4>Kubernetes</h4><ul><li><strong>Rolling:</strong> built into Deployment</li><li><strong>Canary and blue-green:</strong> Argo Rollouts, Flagger</li><li><strong>Deploying from Git:</strong> Argo CD, Flux</li></ul>
+<h4>In the cloud</h4><ul><li>AWS CodeDeploy, Google Cloud Run, Azure App Service, Vercel</li></ul></div>
+<div><h3>Switching on gradually</h3>
+<h4>Feature flags</h4><ul><li><strong>Open standard:</strong> OpenFeature</li><li><strong>Open source:</strong> Unleash, Flagsmith, flagd</li><li><strong>Paid:</strong> LaunchDarkly, ConfigCat</li></ul>
+<h4>Database changes</h4><ul><li>Flyway, Liquibase</li></ul></div>
+</div>
+<div class="sub"><h3>Where to start</h3><ol class="path"><li>Two servers and a load balancer</li><li>Rolling with “I'm ready”</li><li>Shut down gently</li><li>A database that serves both versions</li><li>Flags and canary for risky changes</li></ol>
+<p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pause all animations</button></div>
+</section>
+<nav class="next" aria-label="Next topic"><div><a class="go" href="/en/testing"><span>Next topic</span><b>Testing: the confidence to change code</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,pausedAll=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+// instâncias: 1 e 2 = atendendo; a e b = pronta, sem receber chamadas; s = iniciando; . = desligada
+const F=(r1,r2,v2,t,off)=>({r1,r2,v2,t,off});
+const O='11111111',Z='........',T2='22222222';
+const PLAN=[
+{ok:[F(Z,Z,0,'Version 1 was turned off. Nobody is served.',1),F('ssssssss',Z,0,'Version 2 is starting. The site is still down.',1),F(T2,Z,100,'It worked, but the site was down during the switch.')],
+bad:[F(Z,Z,0,'Version 1 was turned off.',1),F('ssssssss',Z,0,'Version 2 is starting.',1),F(T2,Z,100,'Everyone gets the bug at the same time.'),F(T2,Z,100,'The alarm went off. Version 1 has to be deployed again.'),F('ssssssss',Z,0,'The site goes down again to go back.',1),F(O,Z,0,'It is back, after two outages and a bug for everyone.')]},
+{ok:[F(O,'ss......',0,'Two new servers start. The old ones keep serving.'),F('..111111','22ss....',25,'The new ones are ready, and two old ones left.'),F('....1111','2222ss..',50,'Half of each version. Both serve at the same time.'),F('......11','222222ss',75,'Two to go.'),F(Z,T2,100,'Switched with no outage, using only two extra servers at a time.')],
+bad:[F(O,'ss......',0,'Two new servers start.'),F('..111111','22ss....',25,'A quarter of people already see the bug.'),F('....1111','2222....',50,'The alarm went off halfway. The switch stops.'),F('ss..1111','2222....',50,'Old servers have to start again.'),F('111111..','22......',25,'Going back gradually.'),F(O,Z,0,'It is back without going down, but the way back took time too.')]},
+{ok:[F(O,'ssssssss',0,'A whole new set starts alongside.'),F(O,'bbbbbbbb',0,'It is ready and can be tested, but nobody uses it yet.'),F('aaaaaaaa',T2,100,'The switch flipped: everyone moved to version 2. Version 1 stays on standby.'),F(Z,T2,100,'All good: the standby is turned off. It cost twice the servers for a while.')],
+bad:[F(O,'ssssssss',0,'A whole new set starts alongside.'),F(O,'bbbbbbbb',0,'The tests passed. The bug only shows with real use.'),F('aaaaaaaa',T2,100,'The switch flipped, and everyone sees the bug.'),F(O,'bbbbbbbb',0,'The alarm went off, and the switch flipped straight back: version 1 was ready.')]},
+{ok:[F(O,'s.......',0,'One new server starts.'),F(O,'2.......',5,'Only 5% of people go to it. Time to compare the charts.'),F('..111111','22......',25,'All good so far: 25%.'),F('....1111','2222....',50,'Half.'),F(Z,T2,100,'Everyone on version 2, with a pause to check at each step.')],
+bad:[F(O,'s.......',0,'One new server starts.'),F(O,'2.......',5,'Only 5% of people see the bug.'),F(O,'b.......',0,'The alarm went off, and the 5% went straight back to version 1. Hardly anyone noticed.')]}];
+let es=1,bug=false,tm=null,bad=0;
+const box=(id,r)=>{$(id).innerHTML=[...r].map(c=>`<span class="${{1:'',2:'n2',a:'id',b:'n2 id',s:'st','.':'of'}[c]}">${{1:'v1',2:'v2',a:'v1',b:'v2',s:'…','.':''}[c]}</span>`).join('')};
+const show=f=>{box('r1',f.r1);box('r2',f.r2);$('sh').innerHTML=f.off?'<i class="c" style="width:100%">down</i>':`<i class="a" style="width:${100-f.v2}%">${f.v2<80?'v1 '+(100-f.v2)+'%':''}</i><i class="b" style="width:${f.v2}%">${f.v2>=20?'v2 '+f.v2+'%':''}</i>`;
+const on=[...(f.r1+f.r2)].filter(c=>c!=='.').length;$('tri').innerHTML=[[on,'servers on'],[f.off?0:100-(bug?f.v2:0),'% served well'],[bad,'failed calls']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('');$('st').textContent=f.t};
+const rest=()=>{clearInterval(tm);tm=null;bad=0;show(F(O,Z,0,bug?'Eight servers on version 1. Version 2 has a bug the tests missed.':'Eight servers on version 1. The bar shows where calls go.'))};
+$('go').onclick=()=>{rest();const P=PLAN[es][bug?'bad':'ok'];let i=0;const st=()=>{const f=P[i++];bad+=f.off?100:bug?f.v2:0;show(f);if(i>=P.length){clearInterval(tm);tm=null}};st();tm=setInterval(st,1900)};
+press('[data-e]',b=>{es=+b.dataset.e;rest()});$('bug').onclick=()=>{bug=!bug;$('bug').setAttribute('aria-pressed',bug);rest()};rest();
+
+draw('f1',{nodes:[[120,6,140,'People',''],[8,142,150,'Version 1','turned off','hot'],[222,142,150,'Version 2','starting…']],flows:[['M170 46L128 98','w',2,1.2],['M210 46L252 98','w',2,1.4]],queue:[[122,106],[258,106]].map(([x,y])=>`<path d="M${x-7} ${y-7}L${x+7} ${y+7}M${x+7} ${y-7}L${x-7} ${y+7}" stroke="var(--hot)" stroke-width="3.5"/>`).join('')});
+draw('f2',{nodes:[[110,6,160,'Balancer','','on'],[8,142,150,'Version 1','95%'],[222,142,150,'Version 2','5%','on']],flows:[['M160 46L83 142','r',5,1.8],['M220 46L297 142','r',1,2.4]]});
+
+const H=Array.from({length:50},(_,i)=>(i*37+13)%50*2);
+const pf=p=>{$('pp').innerHTML=H.map(h=>`<i class="${h<p?'y':''}"></i>`).join('');const n=H.filter(h=>h<p).length;$('pt').textContent=p===0?'Off for everyone, within seconds and without deploying anything.':p===100?'Open to everyone. Now it is time to delete the flag from the code.':`${n} people see the new feature. As you increase it, those who already saw it still do: the draw uses each person’s id, so it doesn’t change on every visit.`};
+press('[data-p]',b=>pf(+b.dataset.p));pf(10);
+
+const Y='works',N='breaks',DD=[[N,Y,'Version 1 breaks','It is still running and looks for the column “name”, which is gone. And if version 2 fails, there is nothing to go back to.'],
+[Y,Y,'Only adds','The new column starts empty. The running code doesn’t even notice.'],
+[Y,Y,'Both stay in step','Version 2 writes to “name” and “full_name”, and still reads the old one. Once version 1 is gone, a script copies the data that already existed.'],
+[Y,Y,'You can still go back','Version 3 reads the new column and keeps writing to both. If something goes wrong, version 2 comes back without losing anything.'],
+[Y,Y,'Cleanup','First, version 4 stops writing to “name”. Only then, in another deploy, is the column dropped, once nothing uses it.']];
+const DV=[['1','2'],['1','2'],['1','2'],['2','3'],['3','4']];
+const dd=i=>{const [a,b,t,p]=DD[i];$('dv').innerHTML=[[DV[i][0],a],[DV[i][1],b]].map(([v,r])=>`<div class="${r===N?'dup':''}"><span>Version ${v}</span><b>${r}</b></div>`).join('');$('db').textContent=t;$('dp').textContent=p};press('[data-d]',b=>dd(+b.dataset.d));dd(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+// "Pausar" (#pause) afeta só o bloco em que está; "Pausar todas" (#pauseAll) afeta a página.
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one&&one.closest('.hero');
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{paused=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Play':'Pause'};
+const setAll=p=>{if(one)setOne(p);paused=pausedAll=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Play all':'Pause all animations'};
+if(one)one.onclick=()=>setOne(!paused);all.onclick=()=>setAll(!pausedAll);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
+}
+</script>
+</body>
+</html>

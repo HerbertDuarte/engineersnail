@@ -1,0 +1,160 @@
+<!--title ⟦Testes de software‖Software testing⟧-->
+<!--desc ⟦Testes de unidade, integração e contrato explicados com desenhos animados: o que cada um pega, cobertura, mutação, testes instáveis e exemplos em Java.‖Unit, integration and contract tests explained with animated drawings: what each one catches, coverage, mutation, flaky tests and Java examples.⟧-->
+<style>
+.su{display:grid;gap:8px}.su button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;width:100%;background:#fffefa;border:1px solid #a39c8a;color:#191917;padding:8px 12px}
+.hero .su button[aria-pressed=true]{background:#fffefa;color:#191917;border-color:#191917}.su .ck{width:20px;height:20px;border:2px solid #191917;border-radius:4px;display:grid;place-items:center;font-size:14px;line-height:1}.su button[aria-pressed=false]{opacity:.55}
+.su b{font-weight:600}.su em{font-style:normal;font-size:14px;color:#5b5850}.su .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#e4dccb;overflow:hidden}.su .bar i{display:block;height:100%;width:0;background:var(--blue)}.su .bad .bar i{background:var(--hot)}.su .bad em{color:var(--hot);font-weight:600}.su .good em{color:var(--blue);font-weight:600}
+.cv{margin:16px 0}.cv pre{margin:0}.cv .hit{color:#8fc4e0}.cv .mis{color:#f0a284}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:9.6em;white-space:pre-wrap}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Testes: confiança para mudar o código‖Testing: the confidence to change code⟧</h1>
+<p>⟦Teste não prova que o programa é perfeito. Ele avisa, em segundos, quando uma mudança quebrou algo que funcionava. Sem esse aviso, quem descobre é o cliente.‖Tests don't prove a program is perfect. They tell you, within seconds, when a change broke something that used to work. Without that warning, your customer is the one who finds out.⟧</p>
+<p>⟦Escolha um defeito e rode os testes. Depois desligue alguns e veja o que escapa.‖Choose a bug and run the tests. Then switch some off and see what slips through.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#unidade">⟦Unidade‖Unit⟧</a><a href="#integracao">⟦Integração‖Integration⟧</a><a href="#contrato">⟦Contrato‖Contract⟧</a><a href="#cobertura">⟦Cobertura‖Coverage⟧</a><a href="#instaveis">⟦Testes instáveis‖Flaky tests⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Antes de sair do casco, eu testo o chão com as antenas.‖Before I leave my shell, I test the ground with my antennae.⟧</p></div>
+</div>
+<div>
+<div class="sim"><div class="su" id="su"></div><p id="st" aria-live="polite" style="margin-top:14px"></p></div>
+<div class="ctl"><button data-b="0" aria-pressed="true">⟦Desconto errado‖Wrong discount⟧</button><button data-b="1" aria-pressed="false">⟦SQL com erro‖Broken SQL⟧</button><button data-b="2" aria-pressed="false">⟦O frete mudou‖Shipping API changed⟧</button><button data-b="3" aria-pressed="false">⟦Botão sem ação‖Dead button⟧</button></div>
+<div class="ctl"><button id="go">⟦Rodar os testes‖Run the tests⟧</button></div>
+<p class="cap">⟦Tempos fictícios, para ilustrar.‖Made-up times, for illustration.⟧</p>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Quatro redes, uma embaixo da outra‖Four nets, one below the other⟧</h2><p>⟦Cada tipo de teste enxerga um pedaço diferente. Os de cima são rápidos e apontam o lugar exato. Os de baixo veem o sistema inteiro, mas demoram.‖Each kind of test sees a different piece. The ones at the top are fast and point to the exact place. The ones at the bottom see the whole system, but take time.⟧</p></div>
+<ol class="steps"><li><b>⟦Unidade‖Unit⟧</b>⟦Uma regra sozinha, sem banco nem rede. “Compra de R$ 100 ganha 10%?”‖One rule on its own, with no database or network. “Does a $100 purchase get 10% off?”⟧</li><li><b>⟦Contrato‖Contract⟧</b>⟦O combinado entre dois serviços. “O frete ainda devolve o campo preço?”‖What two services agreed on. “Does shipping still return the price field?”⟧</li><li><b>⟦Integração‖Integration⟧</b>⟦O seu código com uma peça de verdade, como o banco. “Este SQL funciona?”‖Your code with a real piece, such as the database. “Does this SQL work?”⟧</li><li><b>⟦Ponta a ponta‖End to end⟧</b>⟦A tela, os serviços e o banco juntos. “Dá para comprar?”‖The screen, the services and the database together. “Can people buy?”⟧</li></ol>
+<div class="two sub">
+<div class="fig"><h3>⟦O problema: só testar pela tela‖The problem: testing only through the screen⟧</h3><p>⟦Muitos testes lentos em cima, quase nada embaixo. A bateria leva uma hora, falha por motivos estranhos, e as pessoas param de olhar.‖Many slow tests on top, almost nothing below. The suite takes an hour, fails for odd reasons, and people stop looking.⟧</p><svg id="f1" viewBox="0 0 380 190" role="img" aria-label="⟦Pirâmide invertida: muitos testes de ponta a ponta e poucos de unidade.‖Inverted pyramid: many end-to-end tests and few unit tests.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: a pirâmide‖The solution: the pyramid⟧</h3><p>⟦Muitos testes rápidos na base, menos no meio e poucos no topo, só para os caminhos mais importantes, como comprar e fazer login.‖Many fast tests at the base, fewer in the middle and a handful at the top, only for the most important paths, such as buying and signing in.⟧</p><svg id="f2" viewBox="0 0 380 190" role="img" aria-label="⟦Pirâmide: muitos testes de unidade, menos de integração e poucos de ponta a ponta.‖Pyramid: many unit tests, fewer integration tests and few end-to-end tests.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="unidade">
+<div class="head"><h2>⟦Teste o resultado, não o caminho‖Test the result, not the path⟧</h2><p>⟦Um bom teste de unidade falha quando o programa está errado, e só então. Se ele quebra a cada arrumação do código, vira um peso.‖A good unit test fails when the program is wrong, and only then. If it breaks every time you tidy the code, it becomes a burden.⟧</p></div>
+<div class="lab"><h3>⟦Teste: dois estilos, duas mudanças‖Try it: two styles, two changes⟧</h3>
+<div class="ctl"><button data-u="0" aria-pressed="true">⟦Confere o resultado‖Checks the result⟧</button><button data-u="1" aria-pressed="false">⟦Confere o caminho‖Checks the path⟧</button></div>
+<div class="rq"><div><pre id="uc"></pre></div><div><div class="ev" id="ue" style="margin-top:0"></div><p id="ut" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
+<h3>⟦Dublês: quem fica no lugar da peça de verdade‖Test doubles: who stands in for the real thing⟧</h3>
+<table class="stack"><thead><tr><th>⟦Nome‖Name⟧</th><th>⟦O que faz‖What it does⟧</th><th>⟦Use para‖Use it for⟧</th></tr></thead><tbody>
+<tr><td><b>Stub</b></td><td>⟦Devolve uma resposta combinada‖Returns a prepared answer⟧</td><td>⟦“Suponha que o frete custa 20”‖“Suppose shipping costs 20”⟧</td></tr>
+<tr><td><b>Fake</b></td><td>⟦Funciona de verdade, mas simples‖Really works, but simply⟧</td><td>⟦Um repositório que guarda em memória‖A repository that stores things in memory⟧</td></tr>
+<tr><td><b>Mock</b></td><td>⟦Confere se foi chamado‖Checks whether it was called⟧</td><td>⟦Quando a chamada é o resultado: “o e-mail foi enviado?”‖When the call is the result: “was the email sent?”⟧</td></tr></tbody></table>
+</section>
+
+<section class="band" id="integracao">
+<div class="head"><h2>⟦Integração: use a peça de verdade‖Integration: use the real thing⟧</h2><p>⟦Um banco de mentira aceita coisas que o verdadeiro recusa. Hoje dá para subir um PostgreSQL real em um contêiner só para o teste e jogá-lo fora depois.‖A pretend database accepts things the real one refuses. Today you can start a real PostgreSQL in a container just for the test and throw it away afterwards.⟧</p></div>
+<div class="duo">
+<div><h3>⟦O que só o banco real mostra‖What only the real database shows⟧</h3><ul class="plain"><li>⟦Um SQL escrito para o PostgreSQL, como <code>ON CONFLICT</code>.‖SQL written for PostgreSQL, such as <code>ON CONFLICT</code>.⟧</li><li>⟦Regras do banco: <code>UNIQUE</code>, chaves, tamanhos.‖Database rules: <code>UNIQUE</code>, keys, sizes.⟧</li><li>⟦Duas <a href="@transacoes">transações</a> ao mesmo tempo.‖Two <a href="@transacoes">transactions</a> at the same time.⟧</li><li>⟦Os arquivos que <a href="@deploy#banco">mudam o banco</a>, rodados do zero.‖The files that <a href="@deploy#banco">change the database</a>, run from scratch.⟧</li></ul></div>
+<div><h3>⟦Como manter rápido‖How to keep it fast⟧</h3><ul class="plain"><li>⟦Suba o contêiner uma vez e use em todos os testes.‖Start the container once and use it in every test.⟧</li><li>⟦Desfaça os dados ao fim de cada teste, com um <em>rollback</em>.‖Undo the data at the end of each test, with a <em>rollback</em>.⟧</li><li>⟦Teste a conversa com o banco. As regras de negócio ficam nos testes de unidade.‖Test the conversation with the database. Business rules belong in unit tests.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="contrato">
+<div class="head"><h2>⟦Contrato: dois times sem se quebrar‖Contract: two teams not breaking each other⟧</h2><p>⟦A loja chama o serviço de frete, que é de outro time. Os testes de cada lado passam, e mesmo assim a compra quebra em produção, porque o frete mudou a resposta.‖The shop calls the shipping service, which belongs to another team. Each side's tests pass, and the purchase still breaks in production, because shipping changed its response.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o time do frete quer mudar a resposta‖Try it: the shipping team wants to change the response⟧</h3>
+<div class="ctl"><button data-c="0" aria-pressed="false">⟦Acrescentar um campo‖Add a field⟧</button><button data-c="1" aria-pressed="true">⟦Renomear “preco”‖Rename “price”⟧</button><button data-c="2" aria-pressed="false">⟦Número vira texto‖Number becomes text⟧</button><button data-c="3" aria-pressed="false">⟦Apagar “origem”‖Delete “origin”⟧</button></div>
+<div class="rq"><div><h4>⟦O contrato: o que a loja usa‖The contract: what the shop uses⟧</h4><pre>⟦preco‖price⟧: ⟦número‖number⟧
+⟦prazo‖days⟧: ⟦número‖number⟧</pre></div><div><h4>⟦A resposta nova do frete‖Shipping's new response⟧</h4><pre id="cj"></pre></div></div>
+<div aria-live="polite"><p class="big" id="cb"></p><p id="ct" style="min-height:3.2em"></p></div></div>
+<ol class="steps" style="--zone:var(--bg)"><li><b>1. ⟦Quem usa escreve‖The consumer writes⟧</b>⟦A loja descreve só os campos que precisa.‖The shop describes only the fields it needs.⟧</li><li><b>2. ⟦O contrato é guardado‖The contract is stored⟧</b>⟦Em um lugar que os dois times enxergam.‖Somewhere both teams can see.⟧</li><li><b>3. ⟦Quem fornece confere‖The provider checks⟧</b>⟦A cada mudança, o frete roda os contratos de todos que o usam. Se um quebra, ele não publica.‖On every change, shipping runs the contracts of everyone who uses it. If one breaks, it doesn't deploy.⟧</li></ol>
+<p>⟦Nenhum dos dois precisa subir o sistema do outro. É isso que faz o contrato ser rápido.‖Neither has to run the other's system. That is what makes contract tests fast.⟧</p>
+</section>
+
+<section class="band" id="cobertura">
+<div class="head"><h2>⟦100% de cobertura ainda deixa passar‖100% coverage still lets bugs through⟧</h2><p>⟦Cobertura diz quais linhas <strong>rodaram</strong> durante os testes. Não diz se alguém <strong>conferiu</strong> o resultado. O teste de mutação responde a essa segunda pergunta: ele estraga o código de propósito e vê se algum teste reclama.‖Coverage tells you which lines <strong>ran</strong> during the tests. It doesn't tell you whether anyone <strong>checked</strong> the result. Mutation testing answers that second question: it breaks the code on purpose and sees whether any test complains.⟧</p></div>
+<div class="lab"><h3>⟦Teste: quais valores você testaria?‖Try it: which values would you test?⟧</h3><p>⟦A regra: a partir de 100, desconto de 10%. Ligue e desligue os casos.‖The rule: from 100 up, a 10% discount. Turn the cases on and off.⟧</p>
+<div class="ctl"><button data-v="50" aria-pressed="true">⟦Compra de 50‖Purchase of 50⟧</button><button data-v="100" aria-pressed="false">⟦Compra de 100‖Purchase of 100⟧</button><button data-v="200" aria-pressed="true">⟦Compra de 200‖Purchase of 200⟧</button></div>
+<div class="two" style="margin-top:4px"><div><div class="cv"><pre id="cc"></pre></div><div class="bars" id="cbar"></div></div><div><div class="ev" id="mu"></div><p id="mt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
+<p>⟦Use a cobertura para achar o que <strong>ninguém testou</strong>, não como meta. Quando vira meta, aparecem testes que rodam o código e não conferem nada.‖Use coverage to find what <strong>nobody tested</strong>, not as a target. When it becomes a target, you get tests that run the code and check nothing.⟧</p>
+</section>
+
+<section class="band zone" id="instaveis">
+<div class="head"><h2>⟦O teste que às vezes falha‖The test that sometimes fails⟧</h2><p>⟦Um teste instável, ou <em>flaky</em>, passa e falha sem ninguém mudar nada. É pior do que não ter o teste, porque ensina o time a ignorar o alarme.‖A flaky test passes and fails with nobody changing anything. It is worse than having no test, because it teaches the team to ignore the alarm.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Causa‖Cause⟧</th><th>⟦Exemplo‖Example⟧</th><th>⟦Correção‖Fix⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Espera fixa‖Fixed wait⟧</b></td><td>⟦Dormir 2 segundos e torcer‖Sleep 2 seconds and hope⟧</td><td>⟦Esperar até a condição acontecer, com um prazo‖Wait until the condition is met, with a time limit⟧</td></tr>
+<tr><td><b>⟦Relógio‖Clock⟧</b></td><td>⟦Falha só à meia-noite ou no fim do mês‖Fails only at midnight or at the end of the month⟧</td><td><span>⟦Passar a hora como parâmetro. Em Java, um <code>Clock</code>‖Pass the time in as a parameter. In Java, a <code>Clock</code>⟧</span></td></tr>
+<tr><td><b>⟦Dados divididos‖Shared data⟧</b></td><td>⟦Um teste depende do que outro deixou‖One test depends on what another left behind⟧</td><td>⟦Cada teste cria e limpa o que usa‖Each test creates and cleans up what it uses⟧</td></tr>
+<tr><td><b>⟦Rede de verdade‖Real network⟧</b></td><td>⟦O serviço de outra empresa saiu do ar‖Another company's service went down⟧</td><td>⟦Um dublê para o teste e um contrato para o combinado‖A double for the test and a contract for the agreement⟧</td></tr></tbody></table>
+<p style="margin-top:20px">⟦Se não der para consertar hoje, tire o teste da bateria principal e marque um responsável. Repetir até passar só esconde o problema.‖If you can't fix it today, take the test out of the main suite and assign someone to it. Retrying until it passes only hides the problem.⟧</p>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java‖In practice, in Java⟧</h2></div>
+<div class="two">
+<div><h3>⟦1. Unidade, com JUnit‖1. Unit, with JUnit⟧</h3><p>⟦Um teste, vários casos. Repare no 100: é na borda que os defeitos moram.‖One test, several cases. Notice the 100: bugs live at the edges.⟧</p>
+<pre>@ParameterizedTest
+@CsvSource({
+  "50,   50",
+  "100,  90",
+  "200, 180"
+})
+void ⟦desconto(int total, int esperado)‖discount(int total, int expected)⟧ {
+  assertThat(⟦Preco.comDesconto(total)‖Price.discounted(total)⟧)
+    .isEqualTo(⟦esperado‖expected⟧);
+}</pre>
+<h3 style="margin-top:28px">⟦2. Integração, com banco real‖2. Integration, with a real database⟧</h3><p>⟦O Testcontainers sobe o PostgreSQL, e o <code>@ServiceConnection</code> liga a aplicação a ele.‖Testcontainers starts PostgreSQL, and <code>@ServiceConnection</code> connects the application to it.⟧</p>
+<pre>@SpringBootTest
+@Testcontainers
+@Transactional
+class ⟦PedidosTest‖OrdersTest⟧ {
+
+  @Container
+  @ServiceConnection
+  static PostgreSQLContainer ⟦banco‖db⟧ =
+    new PostgreSQLContainer("postgres:18");
+
+  @Autowired ⟦Pedidos pedidos‖Orders orders⟧;
+
+  @Test
+  void ⟦guardaELe‖savesAndReads⟧() {
+    var id = ⟦pedidos.criar‖orders.create⟧("Ana", 90);
+    assertThat(⟦pedidos.buscar(id).total‖orders.get(id).total⟧())
+      .isEqualTo(90);
+  }
+}</pre></div>
+<div><h3>⟦3. Contrato, com Pact‖3. Contract, with Pact⟧</h3><p>⟦A loja declara o que espera do frete. Só os dois campos que ela usa, e o tipo de cada um.‖The shop declares what it expects from shipping. Only the two fields it uses, and the type of each.⟧</p>
+<pre>@Pact(consumer = "⟦loja‖shop⟧",
+      provider = "⟦frete‖shipping⟧")
+V4Pact ⟦cotacao‖quote⟧(PactDslWithProvider p) {
+  return p
+    .uponReceiving("⟦cotação‖a quote⟧")
+    .path("/⟦frete‖shipping⟧/40000")
+    .method("GET")
+    .willRespondWith()
+    .status(200)
+    .body(new PactDslJsonBody()
+      .numberType("⟦preco‖price⟧", 20)
+      .integerType("⟦prazo‖days⟧", 3))
+    .toPact(V4Pact.class);
+}</pre>
+<p>⟦O teste da loja roda contra um servidor de mentira que segue esse combinado. Ao passar, ele gera o arquivo que o time do frete vai conferir.‖The shop's test runs against a pretend server that follows this agreement. When it passes, it generates the file the shipping team will check.⟧</p>
+<h3 style="margin-top:28px">⟦4. O que rodar em cada momento‖4. What to run, and when⟧</h3><ul class="plain"><li>⟦<strong>Ao salvar:</strong> unidade.‖<strong>On save:</strong> unit.⟧</li><li>⟦<strong>Antes de juntar o código:</strong> unidade, contrato e integração. Tente ficar abaixo de 10 minutos.‖<strong>Before merging:</strong> unit, contract and integration. Try to stay under 10 minutes.⟧</li><li>⟦<strong>Depois de publicar em homologação:</strong> alguns de ponta a ponta.‖<strong>After deploying to staging:</strong> a few end-to-end tests.⟧</li></ul>
+<p class="note" style="margin-top:14px">⟦No Testcontainers 2, a classe fica em <code>org.testcontainers.postgresql</code>. Nas versões 1, o endereço é outro. Os exemplos são resumidos: faltam imports.‖In Testcontainers 2, the class lives in <code>org.testcontainers.postgresql</code>. In version 1, it is elsewhere. The examples are shortened: imports are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>⟦Onde gastar o seu tempo‖Where to spend your time⟧</h2><p>⟦Teste também é código que alguém precisa manter. Comece por onde um erro custa mais.‖Tests are code someone has to maintain too. Start where a mistake costs the most.⟧</p></div>
+<div class="duo">
+<div><h3>⟦Vale a pena testar‖Worth testing⟧</h3><ul class="plain"><li>⟦Regras com dinheiro, datas e permissões.‖Rules involving money, dates and permissions.⟧</li><li>⟦Todo defeito já encontrado: primeiro o teste que falha, depois a correção.‖Every bug already found: first the failing test, then the fix.⟧</li><li>⟦Um código antigo, antes de mexer nele.‖Old code, before you touch it.⟧</li></ul></div>
+<div><h3>⟦Pode deixar de fora‖You can leave out⟧</h3><ul class="plain"><li>⟦Métodos que só devolvem um campo.‖Methods that only return a field.⟧</li><li>⟦O próprio framework: alguém já testou o Spring.‖The framework itself: someone has already tested Spring.⟧</li><li>⟦Um protótipo que vai para o lixo na semana que vem.‖A prototype that goes in the bin next week.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada tipo‖Technologies for each kind⟧</h2></div>
+<div class="two tech">
+<div><h3>Java</h3>
+<h4>⟦Unidade‖Unit⟧</h4><ul><li>JUnit, AssertJ, Mockito</li><li>⟦<strong>Mutação:</strong> PIT‖<strong>Mutation:</strong> PIT⟧</li><li>⟦<strong>Cobertura:</strong> JaCoCo‖<strong>Coverage:</strong> JaCoCo⟧</li></ul>
+<h4>⟦Integração e contrato‖Integration and contract⟧</h4><ul><li>Testcontainers, WireMock, Awaitility</li><li>Pact, Spring Cloud Contract</li></ul></div>
+<div><h3>⟦Outras linguagens‖Other languages⟧</h3>
+<h4>⟦Unidade‖Unit⟧</h4><ul><li><strong>JavaScript:</strong> Vitest, Jest, node:test</li><li><strong>Python:</strong> pytest</li><li><strong>.NET:</strong> xUnit, NUnit</li><li>⟦<strong>Go:</strong> já vem na linguagem‖<strong>Go:</strong> built into the language⟧</li></ul>
+<h4>⟦Ponta a ponta‖End to end⟧</h4><ul><li>Playwright, Cypress, Selenium</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Um teste para o próximo defeito‖A test for the next bug⟧</li><li>⟦Unidade nas regras de dinheiro‖Unit tests on money rules⟧</li><li>⟦Banco real em um contêiner‖A real database in a container⟧</li><li>⟦Rodar tudo a cada mudança‖Run everything on each change⟧</li><li>⟦Contrato entre os times‖Contracts between teams⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">⟦Pausar todas as animações‖Pause all animations⟧</button></div>
+</section>

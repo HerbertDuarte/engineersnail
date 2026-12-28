@@ -1,0 +1,139 @@
+<!--title ⟦Balanceamento de carga‖Load balancing⟧-->
+<!--desc ⟦Balanceamento de carga explicado com desenhos animados: algoritmos, verificação de saúde, sessões, camadas 4 e 7 e exemplos com NGINX e Java.‖Load balancing explained with animated drawings: algorithms, health checks, sessions, layers 4 and 7 and examples with NGINX and Java.⟧-->
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Balanceamento de carga: dividir o trabalho entre servidores‖Load balancing: sharing the work between servers⟧</h1>
+<p>⟦Um servidor só tem limite e, quando cai, leva o site junto. Com vários, alguém precisa decidir quem atende cada chamada. Esse alguém é o balanceador.‖A single server has a limit, and when it goes down it takes the site with it. With several, someone has to decide who handles each call. That someone is the load balancer.⟧</p>
+<p>⟦O servidor C é mais lento que os outros. Troque a forma de dividir e veja a fila dele.‖Server C is slower than the others. Change how the work is shared and watch its queue.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#algoritmos">⟦Como dividir‖How to share⟧</a><a href="#saude">⟦Quem está de pé‖Who is up⟧</a><a href="#sessao">⟦Sessões‖Sessions⟧</a><a href="#camadas">⟦Onde fica‖Where it sits⟧</a><a href="#codigo">⟦Na prática‖In practice⟧</a><a href="#quando">⟦Cuidados‖Pitfalls⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Eu carrego a casa inteira sozinho. Não recomendo.‖I carry the whole house by myself. I don't recommend it.⟧</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 262" role="img" aria-label="⟦Um balanceador distribui chamadas entre três servidores, cada um com a sua fila.‖A load balancer distributes calls between three servers, each with its own queue.⟧"></svg><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-a="0" aria-pressed="true">⟦Rodízio‖Round robin⟧</button><button data-a="1" aria-pressed="false">⟦Menos ocupado‖Least busy⟧</button><button id="down" aria-pressed="false">⟦Derrubar B‖Take B down⟧</button></div>
+<div class="ctl"><button id="again">⟦Recomeçar‖Start over⟧</button><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Um endereço na frente, vários servidores atrás‖One address in front, several servers behind⟧</h2><p>⟦Quem usa o site conhece um endereço só. Atrás dele, você pode somar, trocar ou perder servidores sem ninguém notar.‖People using the site know a single address. Behind it, you can add, replace or lose servers without anyone noticing.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: tudo em um servidor‖The problem: everything on one server⟧</h3><p>⟦Comprar uma máquina maior funciona até certo ponto, e custa cada vez mais. E continua sendo uma só: se ela para, tudo para.‖Buying a bigger machine works up to a point, and costs more each time. And it is still just one: if it stops, everything stops.⟧</p><svg id="f1" viewBox="0 0 380 220" role="img" aria-label="⟦Muitas chamadas chegam a um único servidor sobrecarregado.‖Many calls reach a single overloaded server.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: dividir‖The solution: share⟧</h3><p>⟦Três servidores comuns dão conta do que um não daria. Se um cai, os outros dois assumem as chamadas dele.‖Three ordinary servers handle what one couldn't. If one goes down, the other two take over its calls.⟧</p><svg id="f2" viewBox="0 0 380 220" role="img" aria-label="⟦Um balanceador divide as chamadas entre três servidores.‖A load balancer shares the calls between three servers.⟧"></svg></div>
+</div>
+<ol class="steps sub"><li><b>⟦Divide‖It shares⟧</b>⟦Escolhe um servidor para cada chamada.‖It chooses a server for each call.⟧</li><li><b>⟦Vigia‖It watches⟧</b>⟦Pergunta a cada servidor, de tempos em tempos, se está bem.‖It asks each server, every so often, whether it is well.⟧</li><li><b>⟦Esconde‖It hides⟧</b>⟦Ninguém de fora precisa saber quantos servidores existem. É isso que permite <a href="@deploy">trocar a versão sem parar</a>.‖Nobody outside needs to know how many servers there are. That is what lets you <a href="@deploy">change versions without stopping</a>.⟧</li></ol>
+</section>
+
+<section class="band zone" id="algoritmos">
+<div class="head"><h2>⟦A forma de dividir muda a espera‖How you share changes the wait⟧</h2><p>⟦Quando tudo é igual, qualquer forma serve. Na vida real, algumas chamadas demoram mais, e alguns servidores são mais lentos.‖When everything is equal, any method will do. In real life, some calls take longer, and some servers are slower.⟧</p></div>
+<div class="lab"><h3>⟦Teste: 2 mil chamadas em 4 servidores‖Try it: 2 thousand calls on 4 servers⟧</h3>
+<div class="ctl"><button data-g="0" aria-pressed="false">⟦Tudo igual‖All equal⟧</button><button data-g="1" aria-pressed="true">⟦Algumas chamadas pesadas‖Some heavy calls⟧</button><button data-g="2" aria-pressed="false">⟦Um servidor lento‖One slow server⟧</button></div>
+<p style="margin-top:18px">⟦Tempo que 95% das chamadas levam, no máximo. Menor é melhor.‖The time 95% of calls stay under. Lower is better.⟧</p>
+<div class="bars" id="gb"></div><p id="gt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div>
+<table class="stack"><thead><tr><th>⟦Forma‖Method⟧</th><th>⟦Como escolhe‖How it chooses⟧</th><th>⟦Boa para‖Good for⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Rodízio‖Round robin⟧</b></td><td>⟦Um de cada vez, em ordem‖One at a time, in order⟧</td><td>⟦Chamadas rápidas e parecidas. É o padrão do NGINX‖Quick, similar calls. It is NGINX's default⟧</td></tr>
+<tr><td><b>⟦Rodízio com peso‖Weighted round robin⟧</b></td><td>⟦Quem tem peso 3 recebe o triplo‖Weight 3 receives three times as much⟧</td><td>⟦Máquinas de tamanhos diferentes‖Machines of different sizes⟧</td></tr>
+<tr><td><b>⟦Menos ocupado‖Least busy⟧</b></td><td>⟦Quem tem menos chamadas abertas‖Whoever has the fewest open calls⟧</td><td>⟦Chamadas de duração variada‖Calls of varying length⟧</td></tr>
+<tr><td><b>⟦Sorteio de dois‖Two random choices⟧</b></td><td>⟦Sorteia dois e fica com o menos ocupado‖Picks two at random and keeps the less busy⟧</td><td>⟦Vários balanceadores ao mesmo tempo, que não enxergam o total‖Several balancers at once, none of which sees the total⟧</td></tr>
+<tr><td><b>⟦Hash‖Hash⟧</b></td><td>⟦O mesmo cliente cai sempre no mesmo servidor‖The same client always lands on the same server⟧</td><td>⟦Aproveitar um cache local‖Making use of a local cache⟧</td></tr></tbody></table>
+</section>
+
+<section class="band" id="saude">
+<div class="head"><h2>⟦Mandar só para quem está de pé‖Send only to those who are up⟧</h2><p>⟦O balanceador bate na porta de cada servidor a cada poucos segundos. Quem não responde sai da lista e volta quando melhorar.‖The balancer knocks on each server's door every few seconds. Whoever doesn't answer leaves the list and returns when it recovers.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o que a verificação enxerga?‖Try it: what does the check see?⟧</h3>
+<div class="ctl"><button data-h="0" aria-pressed="true">⟦Processo caiu‖Process crashed⟧</button><button data-h="1" aria-pressed="false">⟦Ainda iniciando‖Still starting⟧</button><button data-h="2" aria-pressed="false">⟦Travado‖Frozen⟧</button><button data-h="3" aria-pressed="false">⟦Banco fora do ar‖Database down⟧</button></div>
+<div class="two" style="margin-top:8px"><div class="ev" id="hv" style="align-self:start"></div><div aria-live="polite"><p class="big" id="hb"></p><p id="hp"></p></div></div></div>
+<div class="duo">
+<div><h3>⟦“Está vivo?” (liveness)‖“Is it alive?” (liveness)⟧</h3><p>⟦Se a resposta é não, o servidor é <strong>reiniciado</strong>. Pergunte só o que um reinício resolve. Nunca inclua o banco: se ele cair, todos os servidores reiniciam à toa.‖If the answer is no, the server is <strong>restarted</strong>. Only ask what a restart can fix. Never include the database: if it goes down, every server restarts for nothing.⟧</p></div>
+<div><h3>⟦“Está pronto?” (readiness)‖“Is it ready?” (readiness)⟧</h3><p>⟦Se a resposta é não, ele só <strong>para de receber chamadas</strong>. Serve para o tempo de iniciar e de desligar.‖If the answer is no, it just <strong>stops receiving calls</strong>. It covers the time spent starting up and shutting down.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="sessao">
+<div class="head"><h2>⟦“Fiz login e o site me esqueceu”‖“I signed in and the site forgot me”⟧</h2><p>⟦É o primeiro susto de quem passa de um servidor para dois. O login ficou na memória do servidor A, e a chamada seguinte caiu no B.‖It is the first shock when going from one server to two. The sign-in stayed in server A's memory, and the next call went to B.⟧</p></div>
+<div class="lab"><h3>⟦Teste: onde fica a sessão?‖Try it: where does the session live?⟧</h3>
+<div class="ctl"><button data-s="0" aria-pressed="true">⟦Na memória‖In memory⟧</button><button data-s="1" aria-pressed="false">⟦Sempre no mesmo servidor‖Always the same server⟧</button><button data-s="2" aria-pressed="false">⟦Fora do servidor‖Outside the server⟧</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 260" role="img" aria-label="⟦Desenho da opção escolhida‖Drawing of the chosen option⟧"></svg><div aria-live="polite"><p class="big" id="lt"></p><p id="lp"></p></div></div></div>
+<p style="margin-top:22px">⟦A regra que resolve quase tudo: <strong>servidor de aplicação não guarda nada só dele</strong>. Sessão, arquivos enviados e tarefas agendadas ficam em um lugar comum. Assim, qualquer um pode atender qualquer chamada.‖The rule that solves almost everything: <strong>an application server keeps nothing to itself</strong>. Sessions, uploaded files and scheduled tasks live somewhere shared. That way, any server can handle any call.⟧</p>
+</section>
+
+<section class="band" id="camadas">
+<div class="head"><h2>⟦Onde o balanceador fica‖Where the balancer sits⟧</h2><p>⟦Quase sempre há mais de um no caminho, cada um olhando para uma parte da chamada.‖There is almost always more than one along the way, each looking at a different part of the call.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Tipo‖Type⟧</th><th>⟦O que enxerga‖What it sees⟧</th><th>⟦O que faz bem‖What it does well⟧</th></tr></thead><tbody>
+<tr><td><b>DNS</b></td><td>⟦Só o nome do site‖Only the site's name⟧</td><td>⟦Leva cada pessoa à região mais próxima. Demora a reagir a uma queda, porque a resposta fica guardada em cache‖Takes each person to the nearest region. Slow to react to a failure, because the answer is cached⟧</td></tr>
+<tr><td><b>⟦Camada 4 (TCP)‖Layer 4 (TCP)⟧</b></td><td>⟦Endereço e porta‖Address and port⟧</td><td>⟦É muito rápido e aceita qualquer protocolo. Escolhe por conexão, não por chamada‖Very fast, and accepts any protocol. Chooses per connection, not per call⟧</td></tr>
+<tr><td><b>⟦Camada 7 (HTTP)‖Layer 7 (HTTP)⟧</b></td><td>⟦Endereço da página, cabeçalhos e cookies‖Page address, headers and cookies⟧</td><td><span>⟦Manda <code>/imagens</code> para um grupo e <code>/api</code> para outro. Cuida do HTTPS e do <a href="@rate-limiting">rate limiting</a>‖Sends <code>/images</code> to one group and <code>/api</code> to another. Takes care of HTTPS and <a href="@rate-limiting">rate limiting</a>⟧</span></td></tr>
+<tr><td><b>⟦No próprio cliente‖In the client itself⟧</b></td><td>⟦A lista de servidores‖The list of servers⟧</td><td>⟦Entre serviços internos: quem chama escolhe, sem intermediário‖Between internal services: the caller chooses, with nobody in between⟧</td></tr></tbody></table>
+<div class="sub"><h3>⟦E quem protege o balanceador?‖And who protects the balancer?⟧</h3><p>⟦Ele também pode cair. Por isso, em produção há pelo menos dois, em locais separados, com um endereço que passa de um para o outro. Nos serviços de nuvem, isso já vem pronto.‖It can go down too. That is why production has at least two, in separate locations, with an address that moves from one to the other. In cloud services, this comes ready-made.⟧</p></div>
+</section>
+
+<section class="band zone" id="codigo">
+<div class="head"><h2>⟦Na prática, com NGINX e Java‖In practice, with NGINX and Java⟧</h2></div>
+<div class="two">
+<div><h3>⟦1. O balanceador‖1. The balancer⟧</h3><p>⟦Se um servidor falha 3 vezes em 10 segundos, ele fica 10 segundos de fora. A versão gratuita do NGINX aprende com as chamadas reais, sem perguntar antes.‖If a server fails 3 times in 10 seconds, it sits out for 10 seconds. The free version of NGINX learns from real calls, without asking first.⟧</p>
+<pre>upstream ⟦loja‖shop⟧ {
+  least_conn;
+  server 10.0.0.1:8080
+    max_fails=3 fail_timeout=10s;
+  server 10.0.0.2:8080
+    max_fails=3 fail_timeout=10s;
+  # ⟦máquina maior‖bigger machine⟧
+  server 10.0.0.3:8080 weight=2;
+}
+
+server {
+  listen 80;
+  location / {
+    proxy_pass http://⟦loja‖shop⟧;
+    proxy_set_header X-Forwarded-For
+      $proxy_add_x_forwarded_for;
+  }
+}</pre></div>
+<div><h3>⟦2. A resposta “estou pronto”‖2. The “I'm ready” answer⟧</h3><p>⟦O Spring Boot Actuator já traz os dois endereços: <code>/actuator/health/liveness</code> e <code>/actuator/health/readiness</code>.‖Spring Boot Actuator already provides both addresses: <code>/actuator/health/liveness</code> and <code>/actuator/health/readiness</code>.⟧</p>
+<pre>management:
+  endpoint:
+    health:
+      probes:
+        enabled: true</pre>
+<h3 style="margin-top:28px">⟦3. Entre serviços, no cliente‖3. Between services, in the client⟧</h3><p>⟦Com o Spring Cloud LoadBalancer, você usa o nome do serviço no lugar do endereço. Ele busca a lista de servidores e escolhe um.‖With Spring Cloud LoadBalancer, you use the service's name instead of its address. It fetches the list of servers and picks one.⟧</p>
+<pre>@Bean
+@LoadBalanced
+RestClient.Builder ⟦clientes‖clients⟧() {
+  return RestClient.builder();
+}
+
+// ⟦"estoque" é o nome do serviço‖"inventory" is the service name⟧
+⟦Item item‖Item item⟧ = ⟦clientes‖clients⟧.build().get()
+  .uri("http://⟦estoque/itens‖inventory/items⟧/{id}", id)
+  .retrieve()
+  .body(Item.class);</pre>
+<p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports e as classes em volta.‖The examples are shortened: imports and the surrounding classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band" id="quando">
+<div class="head"><h2>⟦O que ele não resolve‖What it doesn't solve⟧</h2></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦Um servidor já não dá conta nos horários de pico.‖One server can no longer cope at peak times.⟧</li><li>⟦O site não pode sair do ar por causa de uma máquina.‖The site can't go down because of one machine.⟧</li><li>⟦Você quer publicar versões novas no meio do dia.‖You want to publish new versions in the middle of the day.⟧</li></ul></div>
+<div><h3>⟦Fique de olho‖Watch out for⟧</h3><ul class="plain"><li>⟦<strong>O banco continua sendo um só.</strong> Dez servidores de aplicação podem derrubá-lo mais depressa. Veja <a href="@banco">como escalar o banco</a>.‖<strong>The database is still just one.</strong> Ten application servers can bring it down faster. See <a href="@banco">how to scale the database</a>.⟧</li><li>⟦<strong>Conexões longas desequilibram.</strong> Em <a href="@estilos-de-api#grpc">gRPC</a> e WebSocket, a conexão fica aberta por horas. Um balanceador de camada 4 escolhe uma vez, e o servidor novo fica sem trabalho.‖<strong>Long connections cause imbalance.</strong> With <a href="@estilos-de-api#grpc">gRPC</a> and WebSocket, the connection stays open for hours. A layer 4 balancer chooses once, and a new server sits idle.⟧</li><li>⟦<strong>A conta precisa fechar com um a menos.</strong> Se três servidores trabalham a 80%, a queda de um derruba os outros dois.‖<strong>The numbers must work with one fewer.</strong> If three servers run at 80%, losing one takes down the other two.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada lugar‖Technologies for each place⟧</h2></div>
+<div class="two tech">
+<div><h3>⟦Você administra‖You run it⟧</h3>
+<h4>⟦Proxies‖Proxies⟧</h4><ul><li>NGINX, HAProxy, Envoy, Traefik, Caddy</li></ul>
+<h4>Kubernetes</h4><ul><li>⟦<strong>Dentro do cluster:</strong> Service‖<strong>Inside the cluster:</strong> Service⟧</li><li>⟦<strong>Na entrada:</strong> Gateway API, com Envoy Gateway, Istio, Cilium ou Traefik‖<strong>At the entrance:</strong> Gateway API, with Envoy Gateway, Istio, Cilium or Traefik⟧</li></ul>
+<p class="note">⟦O Ingress NGINX, controlador que muita gente ainda usa, foi aposentado em março de 2026 e não recebe mais correções. O <a href="https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html">caminho indicado é a Gateway API</a>. O servidor NGINX continua normalmente.‖Ingress NGINX, a controller many people still use, was retired in March 2026 and gets no more fixes. The <a href="https://opensource.googleblog.com/2026/02/the-end-of-an-era-transitioning-away-from-ingress-nginx.html">recommended path is the Gateway API</a>. The NGINX server itself carries on as normal.⟧</p></div>
+<div><h3>⟦Alguém administra‖Someone else runs it⟧</h3>
+<h4>⟦Na nuvem‖In the cloud⟧</h4><ul><li>⟦<strong>AWS:</strong> ALB (camada 7), NLB (camada 4)‖<strong>AWS:</strong> ALB (layer 7), NLB (layer 4)⟧</li><li><strong>Google Cloud:</strong> Cloud Load Balancing</li><li><strong>Azure:</strong> Load Balancer, Application Gateway, Front Door</li><li>Cloudflare Load Balancing</li></ul>
+<h4>⟦No código‖In the code⟧</h4><ul><li><strong>Java:</strong> Spring Cloud LoadBalancer</li><li>⟦<strong>gRPC:</strong> traz rodízio no cliente, mas é preciso ligar‖<strong>gRPC:</strong> has client-side round robin, but you have to turn it on⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Tirar a sessão do servidor‖Move the session off the server⟧</li><li>⟦Dois servidores e um balanceador‖Two servers and a balancer⟧</li><li>⟦Verificação de saúde‖Health checks⟧</li><li>⟦Desligar um e ver o que acontece‖Switch one off and see what happens⟧</li><li>⟦Crescer sozinho com a demanda‖Scale automatically with demand⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">⟦Pausar todas as animações‖Pause all animations⟧</button></div>
+</section>

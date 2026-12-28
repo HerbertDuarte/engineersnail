@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testes de software | engineersnail</title>
+<meta name="description" content="Testes de unidade, integração e contrato explicados com desenhos animados: o que cada um pega, cobertura, mutação, testes instáveis e exemplos em Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/testes">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/testing">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto!important}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/snail-dark.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/testing" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.su{display:grid;gap:8px}.su button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:2px 10px;align-items:center;text-align:left;width:100%;background:#fffefa;border:1px solid #a39c8a;color:#191917;padding:8px 12px}
+.hero .su button[aria-pressed=true]{background:#fffefa;color:#191917;border-color:#191917}.su .ck{width:20px;height:20px;border:2px solid #191917;border-radius:4px;display:grid;place-items:center;font-size:14px;line-height:1}.su button[aria-pressed=false]{opacity:.55}
+.su b{font-weight:600}.su em{font-style:normal;font-size:14px;color:#5b5850}.su .bar{grid-column:1/-1;height:6px;border-radius:3px;background:#e4dccb;overflow:hidden}.su .bar i{display:block;height:100%;width:0;background:var(--blue)}.su .bad .bar i{background:var(--hot)}.su .bad em{color:var(--hot);font-weight:600}.su .good em{color:var(--blue);font-weight:600}
+.cv{margin:16px 0}.cv pre{margin:0}.cv .hit{color:#8fc4e0}.cv .mis{color:#f0a284}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:9.6em;white-space:pre-wrap}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Testes: confiança para mudar o código</h1>
+<p>Teste não prova que o programa é perfeito. Ele avisa, em segundos, quando uma mudança quebrou algo que funcionava. Sem esse aviso, quem descobre é o cliente.</p>
+<p>Escolha um defeito e rode os testes. Depois desligue alguns e veja o que escapa.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#unidade">Unidade</a><a href="#integracao">Integração</a><a href="#contrato">Contrato</a><a href="#cobertura">Cobertura</a><a href="#instaveis">Testes instáveis</a><a href="#codigo">Em Java</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Antes de sair do casco, eu testo o chão com as antenas.</p></div>
+</div>
+<div>
+<div class="sim"><div class="su" id="su"></div><p id="st" aria-live="polite" style="margin-top:14px"></p></div>
+<div class="ctl"><button data-b="0" aria-pressed="true">Desconto errado</button><button data-b="1" aria-pressed="false">SQL com erro</button><button data-b="2" aria-pressed="false">O frete mudou</button><button data-b="3" aria-pressed="false">Botão sem ação</button></div>
+<div class="ctl"><button id="go">Rodar os testes</button></div>
+<p class="cap">Tempos fictícios, para ilustrar.</p>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Quatro redes, uma embaixo da outra</h2><p>Cada tipo de teste enxerga um pedaço diferente. Os de cima são rápidos e apontam o lugar exato. Os de baixo veem o sistema inteiro, mas demoram.</p></div>
+<ol class="steps"><li><b>Unidade</b>Uma regra sozinha, sem banco nem rede. “Compra de R$ 100 ganha 10%?”</li><li><b>Contrato</b>O combinado entre dois serviços. “O frete ainda devolve o campo preço?”</li><li><b>Integração</b>O seu código com uma peça de verdade, como o banco. “Este SQL funciona?”</li><li><b>Ponta a ponta</b>A tela, os serviços e o banco juntos. “Dá para comprar?”</li></ol>
+<div class="two sub">
+<div class="fig"><h3>O problema: só testar pela tela</h3><p>Muitos testes lentos em cima, quase nada embaixo. A bateria leva uma hora, falha por motivos estranhos, e as pessoas param de olhar.</p><svg id="f1" viewBox="0 0 380 190" role="img" aria-label="Pirâmide invertida: muitos testes de ponta a ponta e poucos de unidade."></svg></div>
+<div class="fig"><h3>A solução: a pirâmide</h3><p>Muitos testes rápidos na base, menos no meio e poucos no topo, só para os caminhos mais importantes, como comprar e fazer login.</p><svg id="f2" viewBox="0 0 380 190" role="img" aria-label="Pirâmide: muitos testes de unidade, menos de integração e poucos de ponta a ponta."></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="unidade">
+<div class="head"><h2>Teste o resultado, não o caminho</h2><p>Um bom teste de unidade falha quando o programa está errado, e só então. Se ele quebra a cada arrumação do código, vira um peso.</p></div>
+<div class="lab"><h3>Teste: dois estilos, duas mudanças</h3>
+<div class="ctl"><button data-u="0" aria-pressed="true">Confere o resultado</button><button data-u="1" aria-pressed="false">Confere o caminho</button></div>
+<div class="rq"><div><pre id="uc"></pre></div><div><div class="ev" id="ue" style="margin-top:0"></div><p id="ut" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
+<h3>Dublês: quem fica no lugar da peça de verdade</h3>
+<table class="stack"><thead><tr><th>Nome</th><th>O que faz</th><th>Use para</th></tr></thead><tbody>
+<tr><td><b>Stub</b></td><td>Devolve uma resposta combinada</td><td>“Suponha que o frete custa 20”</td></tr>
+<tr><td><b>Fake</b></td><td>Funciona de verdade, mas simples</td><td>Um repositório que guarda em memória</td></tr>
+<tr><td><b>Mock</b></td><td>Confere se foi chamado</td><td>Quando a chamada é o resultado: “o e-mail foi enviado?”</td></tr></tbody></table>
+</section>
+
+<section class="band" id="integracao">
+<div class="head"><h2>Integração: use a peça de verdade</h2><p>Um banco de mentira aceita coisas que o verdadeiro recusa. Hoje dá para subir um PostgreSQL real em um contêiner só para o teste e jogá-lo fora depois.</p></div>
+<div class="duo">
+<div><h3>O que só o banco real mostra</h3><ul class="plain"><li>Um SQL escrito para o PostgreSQL, como <code>ON CONFLICT</code>.</li><li>Regras do banco: <code>UNIQUE</code>, chaves, tamanhos.</li><li>Duas <a href="/transacoes">transações</a> ao mesmo tempo.</li><li>Os arquivos que <a href="/deploy#banco">mudam o banco</a>, rodados do zero.</li></ul></div>
+<div><h3>Como manter rápido</h3><ul class="plain"><li>Suba o contêiner uma vez e use em todos os testes.</li><li>Desfaça os dados ao fim de cada teste, com um <em>rollback</em>.</li><li>Teste a conversa com o banco. As regras de negócio ficam nos testes de unidade.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="contrato">
+<div class="head"><h2>Contrato: dois times sem se quebrar</h2><p>A loja chama o serviço de frete, que é de outro time. Os testes de cada lado passam, e mesmo assim a compra quebra em produção, porque o frete mudou a resposta.</p></div>
+<div class="lab"><h3>Teste: o time do frete quer mudar a resposta</h3>
+<div class="ctl"><button data-c="0" aria-pressed="false">Acrescentar um campo</button><button data-c="1" aria-pressed="true">Renomear “preco”</button><button data-c="2" aria-pressed="false">Número vira texto</button><button data-c="3" aria-pressed="false">Apagar “origem”</button></div>
+<div class="rq"><div><h4>O contrato: o que a loja usa</h4><pre>preco: número
+prazo: número</pre></div><div><h4>A resposta nova do frete</h4><pre id="cj"></pre></div></div>
+<div aria-live="polite"><p class="big" id="cb"></p><p id="ct" style="min-height:3.2em"></p></div></div>
+<ol class="steps" style="--zone:var(--bg)"><li><b>1. Quem usa escreve</b>A loja descreve só os campos que precisa.</li><li><b>2. O contrato é guardado</b>Em um lugar que os dois times enxergam.</li><li><b>3. Quem fornece confere</b>A cada mudança, o frete roda os contratos de todos que o usam. Se um quebra, ele não publica.</li></ol>
+<p>Nenhum dos dois precisa subir o sistema do outro. É isso que faz o contrato ser rápido.</p>
+</section>
+
+<section class="band" id="cobertura">
+<div class="head"><h2>100% de cobertura ainda deixa passar</h2><p>Cobertura diz quais linhas <strong>rodaram</strong> durante os testes. Não diz se alguém <strong>conferiu</strong> o resultado. O teste de mutação responde a essa segunda pergunta: ele estraga o código de propósito e vê se algum teste reclama.</p></div>
+<div class="lab"><h3>Teste: quais valores você testaria?</h3><p>A regra: a partir de 100, desconto de 10%. Ligue e desligue os casos.</p>
+<div class="ctl"><button data-v="50" aria-pressed="true">Compra de 50</button><button data-v="100" aria-pressed="false">Compra de 100</button><button data-v="200" aria-pressed="true">Compra de 200</button></div>
+<div class="two" style="margin-top:4px"><div><div class="cv"><pre id="cc"></pre></div><div class="bars" id="cbar"></div></div><div><div class="ev" id="mu"></div><p id="mt" aria-live="polite" style="font-weight:600;min-height:4.8em"></p></div></div></div>
+<p>Use a cobertura para achar o que <strong>ninguém testou</strong>, não como meta. Quando vira meta, aparecem testes que rodam o código e não conferem nada.</p>
+</section>
+
+<section class="band zone" id="instaveis">
+<div class="head"><h2>O teste que às vezes falha</h2><p>Um teste instável, ou <em>flaky</em>, passa e falha sem ninguém mudar nada. É pior do que não ter o teste, porque ensina o time a ignorar o alarme.</p></div>
+<table class="stack"><thead><tr><th>Causa</th><th>Exemplo</th><th>Correção</th></tr></thead><tbody>
+<tr><td><b>Espera fixa</b></td><td>Dormir 2 segundos e torcer</td><td>Esperar até a condição acontecer, com um prazo</td></tr>
+<tr><td><b>Relógio</b></td><td>Falha só à meia-noite ou no fim do mês</td><td><span>Passar a hora como parâmetro. Em Java, um <code>Clock</code></span></td></tr>
+<tr><td><b>Dados divididos</b></td><td>Um teste depende do que outro deixou</td><td>Cada teste cria e limpa o que usa</td></tr>
+<tr><td><b>Rede de verdade</b></td><td>O serviço de outra empresa saiu do ar</td><td>Um dublê para o teste e um contrato para o combinado</td></tr></tbody></table>
+<p style="margin-top:20px">Se não der para consertar hoje, tire o teste da bateria principal e marque um responsável. Repetir até passar só esconde o problema.</p>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java</h2></div>
+<div class="two">
+<div><h3>1. Unidade, com JUnit</h3><p>Um teste, vários casos. Repare no 100: é na borda que os defeitos moram.</p>
+<pre>@ParameterizedTest
+@CsvSource({
+  "50,   50",
+  "100,  90",
+  "200, 180"
+})
+void desconto(int total, int esperado) {
+  assertThat(Preco.comDesconto(total))
+    .isEqualTo(esperado);
+}</pre>
+<h3 style="margin-top:28px">2. Integração, com banco real</h3><p>O Testcontainers sobe o PostgreSQL, e o <code>@ServiceConnection</code> liga a aplicação a ele.</p>
+<pre>@SpringBootTest
+@Testcontainers
+@Transactional
+class PedidosTest {
+
+  @Container
+  @ServiceConnection
+  static PostgreSQLContainer banco =
+    new PostgreSQLContainer("postgres:18");
+
+  @Autowired Pedidos pedidos;
+
+  @Test
+  void guardaELe() {
+    var id = pedidos.criar("Ana", 90);
+    assertThat(pedidos.buscar(id).total())
+      .isEqualTo(90);
+  }
+}</pre></div>
+<div><h3>3. Contrato, com Pact</h3><p>A loja declara o que espera do frete. Só os dois campos que ela usa, e o tipo de cada um.</p>
+<pre>@Pact(consumer = "loja",
+      provider = "frete")
+V4Pact cotacao(PactDslWithProvider p) {
+  return p
+    .uponReceiving("cotação")
+    .path("/frete/40000")
+    .method("GET")
+    .willRespondWith()
+    .status(200)
+    .body(new PactDslJsonBody()
+      .numberType("preco", 20)
+      .integerType("prazo", 3))
+    .toPact(V4Pact.class);
+}</pre>
+<p>O teste da loja roda contra um servidor de mentira que segue esse combinado. Ao passar, ele gera o arquivo que o time do frete vai conferir.</p>
+<h3 style="margin-top:28px">4. O que rodar em cada momento</h3><ul class="plain"><li><strong>Ao salvar:</strong> unidade.</li><li><strong>Antes de juntar o código:</strong> unidade, contrato e integração. Tente ficar abaixo de 10 minutos.</li><li><strong>Depois de publicar em homologação:</strong> alguns de ponta a ponta.</li></ul>
+<p class="note" style="margin-top:14px">No Testcontainers 2, a classe fica em <code>org.testcontainers.postgresql</code>. Nas versões 1, o endereço é outro. Os exemplos são resumidos: faltam imports.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>Onde gastar o seu tempo</h2><p>Teste também é código que alguém precisa manter. Comece por onde um erro custa mais.</p></div>
+<div class="duo">
+<div><h3>Vale a pena testar</h3><ul class="plain"><li>Regras com dinheiro, datas e permissões.</li><li>Todo defeito já encontrado: primeiro o teste que falha, depois a correção.</li><li>Um código antigo, antes de mexer nele.</li></ul></div>
+<div><h3>Pode deixar de fora</h3><ul class="plain"><li>Métodos que só devolvem um campo.</li><li>O próprio framework: alguém já testou o Spring.</li><li>Um protótipo que vai para o lixo na semana que vem.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada tipo</h2></div>
+<div class="two tech">
+<div><h3>Java</h3>
+<h4>Unidade</h4><ul><li>JUnit, AssertJ, Mockito</li><li><strong>Mutação:</strong> PIT</li><li><strong>Cobertura:</strong> JaCoCo</li></ul>
+<h4>Integração e contrato</h4><ul><li>Testcontainers, WireMock, Awaitility</li><li>Pact, Spring Cloud Contract</li></ul></div>
+<div><h3>Outras linguagens</h3>
+<h4>Unidade</h4><ul><li><strong>JavaScript:</strong> Vitest, Jest, node:test</li><li><strong>Python:</strong> pytest</li><li><strong>.NET:</strong> xUnit, NUnit</li><li><strong>Go:</strong> já vem na linguagem</li></ul>
+<h4>Ponta a ponta</h4><ul><li>Playwright, Cypress, Selenium</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Um teste para o próximo defeito</li><li>Unidade nas regras de dinheiro</li><li>Banco real em um contêiner</li><li>Rodar tudo a cada mudança</li><li>Contrato entre os times</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="ctl lab"><button id="pauseAll" aria-pressed="false">Pausar todas as animações</button></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/estilos-de-api"><span>Próximo tema</span><b>REST, gRPC e GraphQL: três jeitos de pedir dados</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,pausedAll=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+// [nome, quantidade, segundos fictícios, duração da animação, defeitos que pega]
+const SU=[['Unidade',400,4,500,[0]],['Contrato',20,8,700,[2]],['Integração',60,45,1300,[1]],['Ponta a ponta',10,360,2600,[0,1,2,3]]];
+const secs=s=>s<60?s+' s':Math.floor(s/60)+' min'+(s%60?' '+s%60+' s':'');
+let on=[1,1,1,1],bugI=0,res=[],pr=[0,0,0,0],tk=0;
+const rows=()=>{$('su').innerHTML=SU.map(([n,q,s],i)=>`<button data-i="${i}" aria-pressed="${!!on[i]}" class="${res[i]||''}"><span class="ck" aria-hidden="true">${on[i]?'✓':''}</span><b>${n}</b><em>${res[i]==='bad'?'falhou':res[i]==='good'?'passou':q+' testes, '+secs(s)}</em><span class="bar"><i style="width:${pr[i]*100}%"></i></span></button>`).join('')};
+const BN=['O desconto está sendo calculado errado.','Uma consulta usa uma coluna que não existe.','O outro time mudou a resposta do frete.','O botão Comprar não chama nada.'];
+const FIX=['O aviso aponta a regra exata.','O aviso mostra o SQL que falhou.','O aviso diz qual campo mudou.'];
+const clear=()=>{cancelAnimationFrame(tk);res=[];pr=[0,0,0,0]};
+const intro=()=>{clear();rows();$('st').textContent=BN[bugI]+' Rode os testes para ver quem percebe.'};
+$('su').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;on[i]=on[i]?0:1;intro();$('su').children[i].focus()};
+$('go').onclick=()=>{clear();rows();const L=[0,1,2,3].filter(i=>on[i]);let total=0;$('st').textContent='Rodando, do mais rápido ao mais lento…';
+const next=k=>{if(k===L.length){$('st').textContent=L.length?`Tudo passou em ${secs(total)}, e o defeito foi para produção. Quem vai avisar é o cliente.`:'Nenhum teste ligado. O defeito foi direto para produção.';return}
+const i=L[k],[,,s,ms,c]=SU[i],t0=performance.now();const st=()=>{const f=still()?1:Math.min(1,(performance.now()-t0)/ms);$('su').children[i].querySelector('.bar i').style.width=f*100+'%';if(f<1){tk=requestAnimationFrame(st);return}pr[i]=1;total+=s;const hit=c.includes(bugI);res[i]=hit?'bad':'good';rows();
+if(!hit)return next(k+1);$('st').textContent=`Descoberto em ${secs(total)}, antes de publicar. `+(i<3?FIX[bugI]:bugI===3?'Só um teste que usa a tela pega este.':'Mas o aviso só diz “a compra falhou”. Achar o motivo fica com você.')};st()};next(0)};
+press('[data-b]',b=>{bugI=+b.dataset.b;intro()});intro();
+
+const pyr=(id,w,c)=>{$(id).innerHTML=[['Ponta a ponta',w[0]],['Integração e contrato',w[1]],['Unidade',w[2]]].map(([t,x],i)=>`<g class="n ${c[i]}"><rect x="${190-x/2}" y="${10+i*58}" width="${x}" height="48" rx="5"/><text class="t" x="190" y="${39+i*58}" text-anchor="middle">${t}</text></g>`).join('')};
+pyr('f1',[360,230,120],['hot','','']);pyr('f2',[130,230,360],['','','on']);
+
+const OKS='passa',FL='falha';
+const UU=[['// a compra de 100 custa 90\nassert precoFinal(100) == 90',[[OKS,0],[FL,0]],'Você arruma o código à vontade, e ele só reclama quando a conta sai errada.'],
+['// a calculadora foi chamada?\nverify(calculadora)\n  .aplicar(100, 10)',[[FL,1],[OKS,1]],'O contrário do que você quer: alarme falso ao arrumar, e silêncio diante do defeito, porque a calculadora de mentira nunca faz a conta.']];
+const un=i=>{const [c,r,t]=UU[i];$('uc').textContent=c;$('ue').innerHTML=['Reorganizei o código','Criei um defeito na conta'].map((q,k)=>`<div class="${r[k][1]?'dup':''}"><span>${q}</span><b>${r[k][0]}</b></div>`).join('');$('ut').textContent=t};press('[data-u]',b=>un(+b.dataset.u));un(0);
+
+const need={preco:'number',prazo:'number'};
+const RS=[[{preco:20,prazo:3,origem:'BA',seguro:2},'Campo a mais não atrapalha ninguém. A loja ignora o que não conhece.'],[{valor:20,prazo:3,origem:'BA'},'A loja procura “preco” e não acha. O time do frete descobre isso no próprio teste, antes de publicar.'],[{preco:'20,00',prazo:3,origem:'BA'},'O nome é o mesmo, mas a loja não consegue somar um texto. O contrato confere também o tipo.'],[{preco:20,prazo:3},'Ninguém usa “origem”, então pode sair. Sem o contrato, o time ficaria com medo de mexer.']];
+const con=i=>{const [r,t]=RS[i],bad=Object.keys(need).filter(k=>typeof r[k]!==need[k]);$('cj').textContent=JSON.stringify(r,null,2);$('cb').textContent=bad.length?'Quebra o contrato':'Pode publicar';$('ct').textContent=t};press('[data-c]',b=>con(+b.dataset.c));con(1);
+
+const rule=t=>t>=100?t*.9:t;
+const MU=[['>= vira >',t=>t>100?t*.9:t],['>= vira <',t=>t<100?t*.9:t],['* 0,9 vira / 0,9',t=>t>=100?t/.9:t],['devolve sempre 0 abaixo de 100',t=>t>=100?t*.9:0]];
+const vb=[...document.querySelectorAll('[data-v]')];
+const mut=()=>{const V=vb.filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>+b.dataset.v),hi=V.some(v=>v>=100),lo=V.some(v=>v<100),cov=!V.length?0:Math.round((1+hi+lo)/3*100);
+const ln=(h,t)=>`<span class="${h?'hit':'mis'}">${h?'●':'○'} ${t}</span>`;$('cc').innerHTML=[ln(V.length,'if (total &gt;= 100)'),ln(hi,'  return total * 0.9;'),ln(lo,'return total;')].join('\n');
+const k=MU.map(([,f])=>V.some(v=>f(v)!==rule(v))),n=k.filter(Boolean).length;
+$('cbar').innerHTML=[['Linhas que rodaram',cov],['Estragos percebidos',n*25]].map(([t,v])=>`<div class="${v<100?'db':''}"><span><b>${t}</b><span>${v}%</span></span><div style="width:${v}%"></div></div>`).join('');
+$('mu').innerHTML=MU.map(([t],i)=>`<div class="${k[i]?'':'dup'}"><span>${t}</span><b>${k[i]?'pego':'escapou'}</b></div>`).join('');
+$('mt').textContent=!V.length?'Sem nenhum caso, qualquer estrago passa.':n===4?'Todos os estragos foram pegos. O caso do 100, bem na borda, fez a diferença.':cov===100&&!k[0]?'100% das linhas rodaram, e mesmo assim um estrago escapou: ninguém testou exatamente o 100.':'Ainda há linhas que nenhum caso alcança, e estragos que ninguém percebe.'};
+vb.forEach(b=>b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');mut()});mut();
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+// "Pausar" (#pause) afeta só o bloco em que está; "Pausar todas" (#pauseAll) afeta a página.
+const svgs=[...document.querySelectorAll('svg')],one=$('pause'),all=$('pauseAll'),block=one&&one.closest('.hero');
+const freeze=(l,p)=>l.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());
+const setOne=p=>{paused=p;freeze(svgs.filter(s=>block.contains(s)),p);one.setAttribute('aria-pressed',p);one.textContent=p?'Animar':'Pausar'};
+const setAll=p=>{if(one)setOne(p);paused=pausedAll=p;freeze(svgs,p);document.querySelectorAll('.snail').forEach(s=>s.style.animationPlayState=p?'paused':'');all.setAttribute('aria-pressed',p);all.textContent=p?'Animar tudo':'Pausar todas as animações'};
+if(one)one.onclick=()=>setOne(!paused);all.onclick=()=>setAll(!pausedAll);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setAll(true);
+}
+</script>
+</body>
+</html>
