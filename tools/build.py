@@ -138,11 +138,11 @@ def capa():
         itens = [t for t in TEMAS if t[2] == c]
         if not itens:
             continue
-        grupos += f'<section class="cat"><h2>{nome}</h2>\n'
+        grupos += f'<section class="cat"><h2>{nome}<span>{len(itens)} ⟦temas‖topics⟧</span></h2><div>\n'
         for t in itens:
             grupos += (f'<a class="tema" href="@{t[0]}"><div><h3>{t[3]}</h3><p>{t[4]}</p><p class="go2">⟦Abrir tema‖Open topic⟧</p></div>\n'
                        + ler(TOOLS, f'parts/art-{t[0]}.svg').strip() + '</a>\n')
-        grupos += '</section>\n'
+        grupos += '</div></section>\n'
     base = re.match(r'.*?prefers-reduced-motion:reduce.*?\n', ler(TOOLS, 'parts/style.css'), re.S)[0]
     css = base + ler(TOOLS, 'parts/home.css')
     corpo = f'''<header class="band hero"><div>
