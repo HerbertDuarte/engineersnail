@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REST, gRPC e GraphQL | engineersnail</title>
+<meta name="description" content="REST, gRPC e GraphQL comparados com desenhos animados: o mesmo pedido nos três, cache, Protobuf, problema N+1 e exemplos em Java com Spring.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/estilos-de-api">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/api-styles">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/api-styles" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.cl{list-style:none;margin:8px 0 0;padding:10px 12px;background:#191917;color:#f5f3ec;border-radius:6px;font:13px/1.7 ui-monospace,Menlo,monospace;min-height:8.2em;overflow-wrap:anywhere}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:16.5em;white-space:pre-wrap;overflow-wrap:anywhere}.rq.s pre{min-height:9.8em}
+.nq{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 6px;min-height:84px;align-content:flex-start}.nq i{width:22px;height:16px;border-radius:3px;background:var(--hot)}.nq .a{background:var(--blue)}
+.sim #st{min-height:6.4em}@media(max-width:600px){.rq pre{min-height:11em}.rq.s pre{min-height:6.4em}}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>REST, gRPC e GraphQL: três jeitos de pedir dados</h1>
+<p>Uma tela precisa do status de um pedido, do nome do cliente e dos nomes dos produtos. Os três estilos chegam lá. O que muda é quantas viagens fazem e quem decide o formato da resposta.</p>
+<p>Carregue a mesma tela com cada um e compare.</p>
+<nav aria-label="Seções"><a href="#conceito">Conceito</a><a href="#lado">Lado a lado</a><a href="#rest">REST</a><a href="#grpc">gRPC</a><a href="#graphql">GraphQL</a><a href="#escolher">Como escolher</a><a href="#codigo">Em Java</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Prefiro uma viagem só. Imagina ir e voltar quatro vezes!</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 84" role="img" aria-label="O app e a API trocam mensagens para montar a tela."></svg><ol class="cl" id="cl"></ol><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-m="0" aria-pressed="true">REST</button><button data-m="1" aria-pressed="false">gRPC</button><button data-m="2" aria-pressed="false">GraphQL</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>Coisas, ações e perguntas</h2><p>Cada estilo parte de uma ideia diferente sobre o que é uma API.</p></div>
+<ol class="steps"><li><b>REST: coisas</b>Cada coisa tem um endereço, como <code>/pedidos/42</code>. Os verbos do HTTP dizem o que fazer com ela.</li><li><b>gRPC: ações</b>Você chama uma função que roda em outro servidor, como <code>BuscarPedido(42)</code>. Um contrato define a entrada e a saída.</li><li><b>GraphQL: perguntas</b>Há um endereço só. O cliente escreve quais campos quer, e a resposta vem com esse formato.</li></ol>
+<div class="two sub">
+<div class="fig"><h3>O problema: uma resposta para todos</h3><p>O relógio recebe dados que não usa. O painel recebe de menos e precisa chamar de novo. A mesma resposta sobra para um e falta para outro.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="Relógio e painel recebem a mesma resposta: um usa pouco dela, o outro precisa de mais chamadas."></svg></div>
+<div class="fig"><h3>A solução: escolher por quem consome</h3><p>Um arranjo comum: na borda, REST ou GraphQL para telas e parceiros. Por dentro, gRPC entre os serviços. Não é preciso escolher um só.</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="Telas e parceiros usam GraphQL e REST na borda, e os serviços internos conversam por gRPC."></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="lado">
+<div class="head"><h2>O mesmo pedido, três conversas</h2></div>
+<div class="lab"><h3>Teste: troque o estilo e compare o texto</h3>
+<div class="ctl"><button data-l="0" aria-pressed="true">REST</button><button data-l="1" aria-pressed="false">gRPC</button><button data-l="2" aria-pressed="false">GraphQL</button></div>
+<div class="rq"><div><h4>O cliente envia</h4><pre id="lq"></pre></div><div><h4>O servidor devolve</h4><pre id="lr"></pre></div></div>
+<div aria-live="polite"><h3 id="lt" style="margin-top:16px"></h3><p id="lp" style="min-height:4.8em"></p></div></div>
+</section>
+
+<section class="band" id="rest">
+<div class="head"><h2>REST: a web já sabe como funciona</h2><p>Como cada coisa tem um endereço, navegadores, CDNs e proxies conseguem guardar a resposta. Você ganha <a href="/banco#cache">cache</a> quase de graça.</p></div>
+<div class="lab"><h3>Teste: peça de novo o que não mudou</h3>
+<div class="ctl"><button data-e="0" aria-pressed="true">Primeira vez</button><button data-e="1" aria-pressed="false">30 segundos depois</button><button data-e="2" aria-pressed="false">5 minutos depois</button></div>
+<div class="rq s"><div><h4>O cliente envia</h4><pre id="eq"></pre></div><div><h4>O servidor devolve</h4><pre id="er"></pre></div></div>
+<div aria-live="polite"><p class="big" id="eb"></p><p id="et" style="min-height:3.2em"></p></div></div>
+<div class="duo">
+<div><h3>O que você ganha</h3><ul class="plain"><li>Qualquer linguagem e ferramenta conversa com ele, até o <code>curl</code>.</li><li>Os códigos do HTTP já dizem se deu certo.</li><li>Os verbos dizem o que é <a href="/idempotencia#operacoes">seguro repetir</a>.</li></ul></div>
+<div><h3>O que você paga</h3><ul class="plain"><li>Uma tela complexa pode exigir várias chamadas. Um endpoint feito para ela resolve, mas é mais um para manter.</li><li>O contrato é opcional. Escreva-o com OpenAPI, ou cada time vai adivinhar.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="grpc">
+<div class="head"><h2>gRPC: contrato firme e mensagens pequenas</h2><p>Você escreve o contrato em um arquivo <code>.proto</code>, e uma ferramenta gera o código do cliente e do servidor. Os dados viajam em Protobuf, um formato binário que troca o nome de cada campo por um número.</p></div>
+<div class="two">
+<div><h3>O contrato</h3>
+<pre>service Pedidos {
+  rpc Buscar(PedidoId) returns (Pedido);
+}
+
+message Pedido {
+  int32 id = 1;
+  string cliente = 2;
+  repeated Item itens = 3;
+}
+
+message Item {
+  string nome = 1;
+  int32 quantidade = 2;
+}</pre>
+<p>O número é o que vai na mensagem. Por isso você pode renomear um campo, mas <strong>nunca reaproveitar um número</strong>: quem ainda usa a versão antiga leria o dado errado.</p></div>
+<div class="lab"><h3>Teste: o mesmo pedido em bytes</h3>
+<div class="ctl"><button data-b="1" aria-pressed="false">1 item</button><button data-b="10" aria-pressed="true">10 itens</button><button data-b="100" aria-pressed="false">100 itens</button></div>
+<div class="bars" id="by"></div><p id="byt" aria-live="polite" style="font-weight:600"></p>
+<p>A diferença vem dos nomes repetidos em cada item. Com compressão ela diminui, e com textos longos também.</p></div>
+</div>
+<div class="sub"><h3>Quatro formas de conversar</h3><p>Uma chamada pode ficar aberta e trocar várias mensagens. É o <em>streaming</em>.</p>
+<ol class="steps" style="--zone:var(--bg)"><li><b>Uma e uma</b>Pergunta e resposta, como de costume.</li><li><b>Servidor envia várias</b>Acompanhar uma entrega em tempo real.</li><li><b>Cliente envia várias</b>Mandar um arquivo em pedaços.</li><li><b>Os dois ao mesmo tempo</b>Um chat, por exemplo.</li></ol>
+<p><strong>Atenção:</strong> o navegador não fala gRPC diretamente. Para telas web, é preciso o gRPC-Web, em geral com um proxy no meio.</p></div>
+</section>
+
+<section class="band" id="graphql">
+<div class="head"><h2>GraphQL: o cliente escolhe os campos</h2><p>Ótimo para muitas telas diferentes sobre os mesmos dados. Em troca, o servidor não sabe de antemão o que vão pedir, e isso traz uma armadilha famosa.</p></div>
+<div class="lab"><h3>Teste: o problema N+1</h3><p>A tela pede uma lista de pedidos, com o nome do cliente em cada um. Quantas consultas vão ao banco?</p>
+<div class="ctl"><button data-n="5" aria-pressed="false">5 pedidos</button><button data-n="20" aria-pressed="true">20 pedidos</button><button data-n="50" aria-pressed="false">50 pedidos</button></div>
+<div class="ctl"><button data-t="0" aria-pressed="true">Um cliente por vez</button><button data-t="1" aria-pressed="false">Em lote</button></div>
+<div class="nq" id="nq" aria-hidden="true"></div><div aria-live="polite"><p class="big" id="nb"></p><p id="nt" style="min-height:3.2em"></p></div></div>
+<div class="duo">
+<div><h3>Proteja o servidor</h3><ul class="plain"><li><strong>Limite a profundidade e o custo:</strong> uma consulta pode pedir clientes, com pedidos, com clientes, com pedidos…</li><li><strong>Limite por custo, não por chamada:</strong> aqui, uma chamada pode valer por mil. Veja <a href="/rate-limiting#quem">rate limiting</a>.</li><li><strong>Confira a permissão em cada dado:</strong> há vários caminhos até o mesmo campo.</li></ul></div>
+<div><h3>Mude os hábitos do HTTP</h3><ul class="plain"><li><strong>200 não quer dizer sucesso:</strong> a resposta pode trazer dados e erros juntos. Leia o campo <code>errors</code>.</li><li><strong>O cache por endereço não ajuda:</strong> quase tudo é <code>POST</code> no mesmo lugar. O cache fica no cliente ou em consultas registradas.</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="escolher">
+<div class="head"><h2>Como escolher</h2><p>Na dúvida, comece com REST. Troque quando um problema concreto pedir.</p></div>
+<table class="stack"><thead><tr><th>Pergunta</th><th>REST</th><th>gRPC</th><th>GraphQL</th></tr></thead><tbody>
+<tr><td><b>Quem define a resposta</b></td><td>O servidor</td><td>O contrato</td><td>O cliente</td></tr>
+<tr><td><b>Formato</b></td><td>JSON, em geral</td><td>Protobuf, binário</td><td>JSON</td></tr>
+<tr><td><b>Cache do HTTP</b></td><td>Pronto para usar</td><td>Não</td><td>Difícil</td></tr>
+<tr><td><b>No navegador</b></td><td>Direto</td><td>Com gRPC-Web</td><td>Direto</td></tr>
+<tr><td><b>Tempo real</b></td><td>À parte: SSE ou WebSocket</td><td>Streaming</td><td>Subscriptions</td></tr>
+<tr><td><b>Ler com os próprios olhos</b></td><td>Fácil</td><td>Precisa de ferramenta</td><td>Fácil</td></tr></tbody></table>
+<div class="duo">
+<div><h3>REST quando</h3><ul class="plain"><li>A API é pública ou para parceiros.</li><li>Os dados são lidos muitas vezes e mudam pouco.</li></ul></div>
+<div><h3>gRPC quando</h3><ul class="plain"><li>Serviços internos conversam muito entre si.</li><li>Há times em linguagens diferentes, ou streaming.</li></ul></div>
+<div><h3>GraphQL quando</h3><ul class="plain"><li>Web, celular e TV mostram os mesmos dados de formas diferentes.</li><li>As telas mudam toda semana, e a API não consegue acompanhar.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java com Spring</h2></div>
+<div class="two">
+<div><h3>REST</h3><p>Com a versão no <code>ETag</code>, o Spring responde 304 sozinho quando nada mudou.</p>
+<pre>@GetMapping("/pedidos/{id}")
+ResponseEntity&lt;Pedido&gt; buscar(
+    @PathVariable long id) {
+
+  var p = pedidos.buscar(id);
+  return ResponseEntity.ok()
+    .eTag("v" + p.versao())
+    .cacheControl(CacheControl
+      .maxAge(Duration.ofMinutes(1))
+      .cachePrivate())
+    .body(p);
+}</pre>
+<h3 style="margin-top:28px">gRPC</h3><p>A classe base é gerada a partir do <code>.proto</code>. O suporte <a href="https://docs.spring.io/spring-boot/reference/io/grpc.html">vem no próprio Spring Boot</a> desde a versão 4.1.</p>
+<pre>@GrpcService
+class PedidosServico extends
+    PedidosGrpc.PedidosImplBase {
+
+  @Override
+  public void buscar(PedidoId req,
+      StreamObserver&lt;Pedido&gt; saida) {
+    saida.onNext(
+      pedidos.buscar(req.getId()));
+    saida.onCompleted();
+  }
+}</pre></div>
+<div><h3>GraphQL</h3><p>Primeiro o esquema, que é o contrato:</p>
+<pre>type Query {
+  pedidos(ultimos: Int!): [Pedido!]!
+}
+type Pedido {
+  id: ID!
+  status: String!
+  cliente: Cliente!
+}</pre>
+<p>Depois o código. O <code>@BatchMapping</code> recebe todos os pedidos de uma vez, e resolve o N+1.</p>
+<pre>@QueryMapping
+List&lt;Pedido&gt; pedidos(
+    @Argument int ultimos) {
+  return pedidos.ultimos(ultimos);
+}
+
+@BatchMapping
+Map&lt;Pedido, Cliente&gt; cliente(
+    List&lt;Pedido&gt; lista) {
+  // uma consulta: WHERE id IN (…)
+  return clientes.dosPedidos(lista);
+}</pre>
+<h3 style="margin-top:28px">Vale para os três</h3><ul class="plain"><li>Pagine toda lista. “Todos os pedidos” cresce sem parar.</li><li>Acrescente campos, não mude os que existem.</li><li>Ponha um <a href="/resiliencia#timeout">timeout</a> em cada chamada. No gRPC ele se chama <em>deadline</em> e não vem ligado.</li></ul><p class="note" style="margin-top:14px">Os exemplos são resumidos: faltam imports e as classes de acesso a dados.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada estilo</h2></div>
+<div class="two tech">
+<div><h3>REST</h3>
+<h4>Contrato e testes</h4><ul><li><strong>Contrato:</strong> OpenAPI, Swagger UI, springdoc-openapi</li><li><strong>Testar à mão:</strong> Bruno, Postman, Insomnia</li></ul>
+<h3 style="margin-top:32px">gRPC</h3>
+<h4>Ferramentas</h4><ul><li><strong>Contrato:</strong> Protobuf, Buf</li><li><strong>Navegador:</strong> gRPC-Web, Connect, Envoy</li><li><strong>Testar à mão:</strong> grpcurl</li></ul></div>
+<div><h3>GraphQL</h3>
+<h4>Servidor</h4><ul><li><strong>Java:</strong> Spring for GraphQL, Netflix DGS</li><li><strong>Node:</strong> Apollo Server, GraphQL Yoga</li><li><strong>.NET:</strong> Hot Chocolate</li><li><strong>Python:</strong> Strawberry</li><li><strong>Pronto sobre o banco:</strong> Hasura, PostGraphile</li></ul>
+<h4>Cliente, com cache</h4><ul><li>Apollo Client, urql, Relay</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>REST com contrato OpenAPI</li><li>Paginação e ETag</li><li>Medir quantas chamadas cada tela faz</li><li>gRPC entre serviços que conversam muito</li><li>GraphQL se as telas variam demais</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">Pausar</button></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/idempotencia"><span>Próximo tema</span><b>Idempotência: repetir sem cobrar duas vezes</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const U8=s=>new TextEncoder().encode(s).length,BJ=o=>U8(JSON.stringify(o)),fmt=n=>n.toLocaleString('pt-BR');
+const vi=n=>{let k=1;while(n>127){n=Math.floor(n/128);k++}return k},ps=s=>1+vi(U8(s))+U8(s),pm=n=>1+vi(n)+n,pn=n=>1+vi(n);
+const names=['Caneca','Caderno'];
+const R0={id:42,status:'ENVIADO',criado_em:'2026-12-20T14:03:00Z',cliente_id:7,endereco_id:19,itens:[{produto_id:1,quantidade:1,preco:39.9},{produto_id:2,quantidade:2,preco:24.5}],frete:12.5,total:101.4,cupom:null},
+R1={id:7,nome:'Ana Souza',email:'ana@example.com',telefone:'+55 71 5555-0100',cidade:'Salvador',desde:'2021-04-11',aceita_ofertas:false},
+RP=names.map((n,i)=>({id:i+1,nome:n,descricao:['Caneca de cerâmica, 300 ml','Caderno pautado, 96 folhas'][i],preco:[39.9,24.5][i],estoque:[120,58][i],peso_g:[340,210][i]}));
+const GQ={data:{pedido:{status:'ENVIADO',cliente:{nome:'Ana Souza'},itens:names.map(n=>({produto:{nome:n}}))}}};
+const PB=ps('ENVIADO')+ps('Ana Souza')+names.reduce((a,n)=>a+ps(n),0);
+const MD=[
+{r:[[['GET /pedidos/42',BJ(R0)]],[['GET /clientes/7',BJ(R1)],['GET /produtos/1',BJ(RP[0])],['GET /produtos/2',BJ(RP[1])]]],t:'A segunda viagem só começa depois da primeira, que traz os ids. Muitos campos chegam sem uso. Um endpoint feito para esta tela evitaria isso.'},
+{r:[[['Pedidos/BuscarParaTela { id: 42 }',PB]]],t:'Uma viagem e a menor mensagem, porque alguém escreveu um método para esta tela. A resposta é binária.'},
+{r:[[['POST /graphql { pedido(id: 42) {…} }',BJ(GQ)]]],t:'Uma viagem, só com os campos pedidos. O servidor não precisou de nada novo para esta tela.'}];
+const D1='M100 28H276',D2='M276 54H100';
+const scene=on=>{$('sim').innerHTML=`<path class="e" d="${D1}"/><path class="e" d="${D2}"/><g id="fx"></g>`+node([8,16,92,'App','a tela',on?'on':''])+node([276,16,92,'API',''])};
+const cnt=(v,c,b)=>{$('tri').innerHTML=[[v,v===1?'viagem':'viagens'],[c,c===1?'chamada':'chamadas'],[fmt(b),'bytes recebidos']].map(([n,t])=>`<div><b>${n}</b>${t}</div>`).join('')};
+const load=m=>{RUN++;const run=RUN,M=MD[m];let v=0,c=0,b=0;scene();$('cl').innerHTML='';cnt(0,0,0);$('st').textContent='Carregando a tela…';
+const round=i=>{if(run!==RUN)return;if(i===M.r.length){scene(1);$('st').textContent=M.t;return}v++;let left=M.r[i].length;M.r[i].forEach(([n,z],j)=>setTimeout(()=>{if(run!==RUN)return;c++;cnt(v,c,b);$('cl').insertAdjacentHTML('beforeend',`<li>${n}</li>`);
+travel('fx',D1,800,()=>travel('fx',D2,800,()=>{b+=z;cnt(v,c,b);if(!--left)setTimeout(()=>round(i+1),300)},'r'),'w')},j*180))};round(0)};
+press('[data-m]',x=>load(+x.dataset.m));load(0);
+
+draw('f1',{nodes:[[8,8,124,'Relógio','usa 2 campos'],[8,136,124,'Painel','chama 3 vezes','hot'],[266,72,106,'API','resposta única']],flows:[['M266 88L132 34','r',4,1.9],['M132 156L266 100','w',2,1.8],['M266 112L132 170','r',2,1.8]]});
+draw('f2',{nodes:[[8,6,110,'Web e celular',''],[262,6,110,'Parceiros',''],[110,104,160,'Borda da API','','on'],[8,216,110,'Pedidos',''],[135,216,110,'Clientes',''],[262,216,110,'Produtos','']],flows:[['M63 46L150 104','r',1,1.6],['M317 46L230 104','r',1,1.8],['M150 144L63 216','w',1,1.5],['M190 144V216','w',1,1.2],['M230 144L317 216','w',1,1.7]],labels:[[84,84,'GraphQL','end'],[296,84,'REST'],[84,186,'gRPC','end']]});
+
+const LL=[['GET /pedidos/42 HTTP/1.1\nAccept: application/json','HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\n  "id": 42,\n  "status": "ENVIADO",\n  "cliente_id": 7,\n  "total": 101.4,\n  …\n}','O endereço diz o que você quer','O servidor decide os campos. O cliente vem como um id: para ter o nome, é outra chamada. Tudo se lê a olho nu.'],
+['// código gerado a partir do .proto\nvar pedido = pedidos.buscar(\n  PedidoId.newBuilder()\n    .setId(42)\n    .build());','08 2A 12 09 41 6E 61 20\n53 6F 75 7A 61 1A …\n\n// 08 = campo 1, número\n// 2A = 42\n// 12 = campo 2, texto\n// 09 = 9 letras: Ana Souza','Parece uma chamada comum de método','Mas passa pela rede: pode demorar e falhar. Os bytes só fazem sentido para quem tem o contrato, que é conferido ao compilar.'],
+['POST /graphql HTTP/1.1\n\nquery {\n  pedido(id: 42) {\n    status\n    cliente { nome }\n    itens { produto { nome } }\n  }\n}',JSON.stringify(GQ,null,2),'A resposta tem o formato da pergunta','Só vem o que foi pedido, já com o cliente e os produtos dentro. O esquema diz o que existe, e o editor completa os campos para você.']];
+const lado=i=>{['lq','lr','lt','lp'].forEach((k,j)=>$(k).textContent=LL[i][j])};press('[data-l]',b=>lado(+b.dataset.l));lado(0);
+
+const GET='GET /produtos/1';
+const ET=[[GET,'200 OK\nCache-Control: max-age=60\nETag: "v8"\n\n{ "id": 1,\n  "nome": "Caneca", … }','Resposta inteira','Ela vale por 60 segundos e tem uma etiqueta de versão, a ETag.'],
+['(nada)','(nada)','Nem saiu do aparelho','Ainda está no prazo. O navegador usa a cópia guardada, em zero viagens.'],
+[GET+'\nIf-None-Match: "v8"','304 Not Modified\nETag: "v8"','Só uma confirmação','O prazo venceu, e o cliente pergunta se a versão v8 ainda serve. Serve: a resposta vem sem corpo, e a cópia volta a valer.']];
+const etag=i=>{['eq','er','eb','et'].forEach((k,j)=>$(k).textContent=ET[i][j])};press('[data-e]',b=>etag(+b.dataset.e));etag(0);
+
+const IT=['Caneca','Caderno','Caneta','Mochila','Garrafa'];
+const bytes=n=>{const L=Array.from({length:n},(_,i)=>({nome:IT[i%5],quantidade:i%3+1})),j=BJ({id:42,cliente:'Ana Souza',itens:L}),p=pn(42)+ps('Ana Souza')+L.reduce((a,x)=>a+pm(ps(x.nome)+pn(x.quantidade)),0);
+$('by').innerHTML=[['JSON',j,'db'],['Protobuf',p,'']].map(([t,v,c])=>`<div class="${c}"><span><b>${t}</b><span>${fmt(v)} bytes</span></span><div style="width:${v/j*100}%"></div></div>`).join('');$('byt').textContent=`O JSON é ${fmt(Math.round(j/p*10)/10)} vezes maior neste exemplo.`};
+press('[data-b]',b=>bytes(+b.dataset.b));bytes(10);
+
+let nn=20,nt=0;
+const n1=()=>{const q=nt?2:nn+1;$('nq').innerHTML='<i class="a"></i>'+`<i class="${nt?'a':''}"></i>`.repeat(q-1);$('nb').textContent=q+' consultas';$('nt').textContent=nt?'Uma para os pedidos e uma para todos os clientes. O número não muda quando a lista cresce.':`Uma para os pedidos e mais ${nn}, uma para o cliente de cada pedido. A lista cresce, e o banco sofre junto.`};
+press('[data-n]',b=>{nn=+b.dataset.n;n1()});press('[data-t]',b=>{nt=+b.dataset.t;n1()});n1();
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

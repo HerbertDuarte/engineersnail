@@ -21,6 +21,8 @@ TEMAS = [
      '⟦Como impedir que um serviço fora do ar derrube todos os outros.‖How to stop one service that is down from taking all the others with it.⟧'),
     ('observabilidade', 'observability', 'conf', '⟦Observabilidade, traces e OpenTelemetry‖Observability, traces and OpenTelemetry⟧',
      '⟦Como descobrir qual serviço deixou a compra lenta e configurar isso na prática.‖How to find out which service made a purchase slow, and how to set that up in practice.⟧'),
+    ('estilos-de-api', 'api-styles', 'api', '⟦REST, gRPC e GraphQL: três jeitos de pedir dados‖REST, gRPC and GraphQL: three ways to ask for data⟧',
+     '⟦O mesmo pedido nos três estilos, o que cada um ganha, o que cada um paga e quando usar.‖The same request in all three styles, what each one gains, what each one costs and when to use it.⟧'),
     ('idempotencia', 'idempotency', 'api', '⟦Idempotência: repetir sem cobrar duas vezes‖Idempotency: repeating without charging twice⟧',
      '⟦O que fazer quando a resposta se perde e ninguém sabe se a operação aconteceu.‖What to do when a response is lost and nobody knows whether the operation happened.⟧'),
     ('rate-limiting', 'rate-limiting', 'api', '⟦Rate limiting: quanto cada um pode pedir‖Rate limiting: how much each one can ask for⟧',

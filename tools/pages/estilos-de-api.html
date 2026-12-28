@@ -1,0 +1,183 @@
+<!--title ⟦REST, gRPC e GraphQL‖REST, gRPC and GraphQL⟧-->
+<!--desc ⟦REST, gRPC e GraphQL comparados com desenhos animados: o mesmo pedido nos três, cache, Protobuf, problema N+1 e exemplos em Java com Spring.‖REST, gRPC and GraphQL compared with animated drawings: the same request in all three, caching, Protobuf, the N+1 problem and Java examples with Spring.⟧-->
+<style>
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tri div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;line-height:1.35}.tri b{display:block;font:600 28px/1.1 "Source Serif 4",Georgia,serif}
+.cl{list-style:none;margin:8px 0 0;padding:10px 12px;background:#191917;color:#f5f3ec;border-radius:6px;font:13px/1.7 ui-monospace,Menlo,monospace;min-height:8.2em;overflow-wrap:anywhere}
+.rq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px 24px;margin-top:16px}.rq h4{margin:0 0 6px;font-size:15px;color:var(--soft)}.rq pre{min-height:16.5em;white-space:pre-wrap;overflow-wrap:anywhere}.rq.s pre{min-height:9.8em}
+.nq{display:flex;flex-wrap:wrap;gap:5px;margin:18px 0 6px;min-height:84px;align-content:flex-start}.nq i{width:22px;height:16px;border-radius:3px;background:var(--hot)}.nq .a{background:var(--blue)}
+.sim #st{min-height:6.4em}@media(max-width:600px){.rq pre{min-height:11em}.rq.s pre{min-height:6.4em}}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦REST, gRPC e GraphQL: três jeitos de pedir dados‖REST, gRPC and GraphQL: three ways to ask for data⟧</h1>
+<p>⟦Uma tela precisa do status de um pedido, do nome do cliente e dos nomes dos produtos. Os três estilos chegam lá. O que muda é quantas viagens fazem e quem decide o formato da resposta.‖A screen needs an order's status, the customer's name and the product names. All three styles get there. What changes is how many trips they make and who decides the shape of the response.⟧</p>
+<p>⟦Carregue a mesma tela com cada um e compare.‖Load the same screen with each one and compare.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#conceito">⟦Conceito‖Concept⟧</a><a href="#lado">⟦Lado a lado‖Side by side⟧</a><a href="#rest">REST</a><a href="#grpc">gRPC</a><a href="#graphql">GraphQL</a><a href="#escolher">⟦Como escolher‖How to choose⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Prefiro uma viagem só. Imagina ir e voltar quatro vezes!‖I'd rather make a single trip. Imagine going back and forth four times!⟧</p></div>
+</div>
+<div>
+<div class="sim"><svg id="sim" viewBox="0 0 380 84" role="img" aria-label="⟦O app e a API trocam mensagens para montar a tela.‖The app and the API exchange messages to build the screen.⟧"></svg><ol class="cl" id="cl"></ol><div class="tri" id="tri"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button data-m="0" aria-pressed="true">REST</button><button data-m="1" aria-pressed="false">gRPC</button><button data-m="2" aria-pressed="false">GraphQL</button></div>
+</div>
+</div></header>
+
+<section class="band" id="conceito">
+<div class="head"><h2>⟦Coisas, ações e perguntas‖Things, actions and questions⟧</h2><p>⟦Cada estilo parte de uma ideia diferente sobre o que é uma API.‖Each style starts from a different idea of what an API is.⟧</p></div>
+<ol class="steps"><li><b>⟦REST: coisas‖REST: things⟧</b>⟦Cada coisa tem um endereço, como <code>/pedidos/42</code>. Os verbos do HTTP dizem o que fazer com ela.‖Each thing has an address, such as <code>/orders/42</code>. HTTP verbs say what to do with it.⟧</li><li><b>⟦gRPC: ações‖gRPC: actions⟧</b>⟦Você chama uma função que roda em outro servidor, como <code>BuscarPedido(42)</code>. Um contrato define a entrada e a saída.‖You call a function that runs on another server, such as <code>GetOrder(42)</code>. A contract defines the input and output.⟧</li><li><b>⟦GraphQL: perguntas‖GraphQL: questions⟧</b>⟦Há um endereço só. O cliente escreve quais campos quer, e a resposta vem com esse formato.‖There is a single address. The client writes which fields it wants, and the response comes in that shape.⟧</li></ol>
+<div class="two sub">
+<div class="fig"><h3>⟦O problema: uma resposta para todos‖The problem: one response for everyone⟧</h3><p>⟦O relógio recebe dados que não usa. O painel recebe de menos e precisa chamar de novo. A mesma resposta sobra para um e falta para outro.‖The watch receives data it doesn't use. The dashboard gets too little and has to call again. The same response is too much for one and too little for the other.⟧</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="⟦Relógio e painel recebem a mesma resposta: um usa pouco dela, o outro precisa de mais chamadas.‖A watch and a dashboard get the same response: one uses little of it, the other needs more calls.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: escolher por quem consome‖The solution: choose by who consumes it⟧</h3><p>⟦Um arranjo comum: na borda, REST ou GraphQL para telas e parceiros. Por dentro, gRPC entre os serviços. Não é preciso escolher um só.‖A common arrangement: at the edge, REST or GraphQL for screens and partners. Inside, gRPC between services. You don't have to pick just one.⟧</p><svg id="f2" viewBox="0 0 380 270" role="img" aria-label="⟦Telas e parceiros usam GraphQL e REST na borda, e os serviços internos conversam por gRPC.‖Screens and partners use GraphQL and REST at the edge, and internal services talk over gRPC.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="lado">
+<div class="head"><h2>⟦O mesmo pedido, três conversas‖The same order, three conversations⟧</h2></div>
+<div class="lab"><h3>⟦Teste: troque o estilo e compare o texto‖Try it: switch styles and compare the text⟧</h3>
+<div class="ctl"><button data-l="0" aria-pressed="true">REST</button><button data-l="1" aria-pressed="false">gRPC</button><button data-l="2" aria-pressed="false">GraphQL</button></div>
+<div class="rq"><div><h4>⟦O cliente envia‖The client sends⟧</h4><pre id="lq"></pre></div><div><h4>⟦O servidor devolve‖The server returns⟧</h4><pre id="lr"></pre></div></div>
+<div aria-live="polite"><h3 id="lt" style="margin-top:16px"></h3><p id="lp" style="min-height:4.8em"></p></div></div>
+</section>
+
+<section class="band" id="rest">
+<div class="head"><h2>⟦REST: a web já sabe como funciona‖REST: the web already knows how it works⟧</h2><p>⟦Como cada coisa tem um endereço, navegadores, CDNs e proxies conseguem guardar a resposta. Você ganha <a href="@banco#cache">cache</a> quase de graça.‖Since each thing has an address, browsers, CDNs and proxies can store the response. You get <a href="@banco#cache">caching</a> almost for free.⟧</p></div>
+<div class="lab"><h3>⟦Teste: peça de novo o que não mudou‖Try it: ask again for something that hasn't changed⟧</h3>
+<div class="ctl"><button data-e="0" aria-pressed="true">⟦Primeira vez‖First time⟧</button><button data-e="1" aria-pressed="false">⟦30 segundos depois‖30 seconds later⟧</button><button data-e="2" aria-pressed="false">⟦5 minutos depois‖5 minutes later⟧</button></div>
+<div class="rq s"><div><h4>⟦O cliente envia‖The client sends⟧</h4><pre id="eq"></pre></div><div><h4>⟦O servidor devolve‖The server returns⟧</h4><pre id="er"></pre></div></div>
+<div aria-live="polite"><p class="big" id="eb"></p><p id="et" style="min-height:3.2em"></p></div></div>
+<div class="duo">
+<div><h3>⟦O que você ganha‖What you gain⟧</h3><ul class="plain"><li>⟦Qualquer linguagem e ferramenta conversa com ele, até o <code>curl</code>.‖Any language and tool can talk to it, even <code>curl</code>.⟧</li><li>⟦Os códigos do HTTP já dizem se deu certo.‖HTTP codes already say whether it worked.⟧</li><li>⟦Os verbos dizem o que é <a href="@idempotencia#operacoes">seguro repetir</a>.‖The verbs say what is <a href="@idempotencia#operacoes">safe to repeat</a>.⟧</li></ul></div>
+<div><h3>⟦O que você paga‖What you pay⟧</h3><ul class="plain"><li>⟦Uma tela complexa pode exigir várias chamadas. Um endpoint feito para ela resolve, mas é mais um para manter.‖A complex screen may need several calls. An endpoint built for it solves that, but it is one more to maintain.⟧</li><li>⟦O contrato é opcional. Escreva-o com OpenAPI, ou cada time vai adivinhar.‖The contract is optional. Write it with OpenAPI, or each team will guess.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="grpc">
+<div class="head"><h2>⟦gRPC: contrato firme e mensagens pequenas‖gRPC: a firm contract and small messages⟧</h2><p>⟦Você escreve o contrato em um arquivo <code>.proto</code>, e uma ferramenta gera o código do cliente e do servidor. Os dados viajam em Protobuf, um formato binário que troca o nome de cada campo por um número.‖You write the contract in a <code>.proto</code> file, and a tool generates the client and server code. The data travels in Protobuf, a binary format that replaces each field's name with a number.⟧</p></div>
+<div class="two">
+<div><h3>⟦O contrato‖The contract⟧</h3>
+<pre>service ⟦Pedidos‖Orders⟧ {
+  rpc ⟦Buscar(PedidoId) returns (Pedido)‖Get(OrderId) returns (Order)⟧;
+}
+
+message ⟦Pedido‖Order⟧ {
+  int32 id = 1;
+  string ⟦cliente‖customer⟧ = 2;
+  repeated ⟦Item itens‖Item items⟧ = 3;
+}
+
+message Item {
+  string ⟦nome‖name⟧ = 1;
+  int32 ⟦quantidade‖quantity⟧ = 2;
+}</pre>
+<p>⟦O número é o que vai na mensagem. Por isso você pode renomear um campo, mas <strong>nunca reaproveitar um número</strong>: quem ainda usa a versão antiga leria o dado errado.‖The number is what goes in the message. That is why you may rename a field, but <strong>never reuse a number</strong>: anyone still on the old version would read the wrong data.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o mesmo pedido em bytes‖Try it: the same order in bytes⟧</h3>
+<div class="ctl"><button data-b="1" aria-pressed="false">⟦1 item‖1 item⟧</button><button data-b="10" aria-pressed="true">⟦10 itens‖10 items⟧</button><button data-b="100" aria-pressed="false">⟦100 itens‖100 items⟧</button></div>
+<div class="bars" id="by"></div><p id="byt" aria-live="polite" style="font-weight:600"></p>
+<p>⟦A diferença vem dos nomes repetidos em cada item. Com compressão ela diminui, e com textos longos também.‖The difference comes from the names repeated in every item. It shrinks with compression, and with long texts too.⟧</p></div>
+</div>
+<div class="sub"><h3>⟦Quatro formas de conversar‖Four ways to talk⟧</h3><p>⟦Uma chamada pode ficar aberta e trocar várias mensagens. É o <em>streaming</em>.‖A call can stay open and exchange several messages. That is <em>streaming</em>.⟧</p>
+<ol class="steps" style="--zone:var(--bg)"><li><b>⟦Uma e uma‖One and one⟧</b>⟦Pergunta e resposta, como de costume.‖Question and answer, as usual.⟧</li><li><b>⟦Servidor envia várias‖Server sends many⟧</b>⟦Acompanhar uma entrega em tempo real.‖Following a delivery in real time.⟧</li><li><b>⟦Cliente envia várias‖Client sends many⟧</b>⟦Mandar um arquivo em pedaços.‖Uploading a file in pieces.⟧</li><li><b>⟦Os dois ao mesmo tempo‖Both at once⟧</b>⟦Um chat, por exemplo.‖A chat, for example.⟧</li></ol>
+<p>⟦<strong>Atenção:</strong> o navegador não fala gRPC diretamente. Para telas web, é preciso o gRPC-Web, em geral com um proxy no meio.‖<strong>Careful:</strong> browsers can't speak gRPC directly. Web screens need gRPC-Web, usually with a proxy in between.⟧</p></div>
+</section>
+
+<section class="band" id="graphql">
+<div class="head"><h2>⟦GraphQL: o cliente escolhe os campos‖GraphQL: the client chooses the fields⟧</h2><p>⟦Ótimo para muitas telas diferentes sobre os mesmos dados. Em troca, o servidor não sabe de antemão o que vão pedir, e isso traz uma armadilha famosa.‖Great for many different screens over the same data. In exchange, the server doesn't know in advance what will be asked, and that brings a famous trap.⟧</p></div>
+<div class="lab"><h3>⟦Teste: o problema N+1‖Try it: the N+1 problem⟧</h3><p>⟦A tela pede uma lista de pedidos, com o nome do cliente em cada um. Quantas consultas vão ao banco?‖The screen asks for a list of orders, with the customer's name on each one. How many queries reach the database?⟧</p>
+<div class="ctl"><button data-n="5" aria-pressed="false">⟦5 pedidos‖5 orders⟧</button><button data-n="20" aria-pressed="true">⟦20 pedidos‖20 orders⟧</button><button data-n="50" aria-pressed="false">⟦50 pedidos‖50 orders⟧</button></div>
+<div class="ctl"><button data-t="0" aria-pressed="true">⟦Um cliente por vez‖One customer at a time⟧</button><button data-t="1" aria-pressed="false">⟦Em lote‖In a batch⟧</button></div>
+<div class="nq" id="nq" aria-hidden="true"></div><div aria-live="polite"><p class="big" id="nb"></p><p id="nt" style="min-height:3.2em"></p></div></div>
+<div class="duo">
+<div><h3>⟦Proteja o servidor‖Protect the server⟧</h3><ul class="plain"><li>⟦<strong>Limite a profundidade e o custo:</strong> uma consulta pode pedir clientes, com pedidos, com clientes, com pedidos…‖<strong>Limit depth and cost:</strong> a query can ask for customers, with orders, with customers, with orders…⟧</li><li>⟦<strong>Limite por custo, não por chamada:</strong> aqui, uma chamada pode valer por mil. Veja <a href="@rate-limiting#quem">rate limiting</a>.‖<strong>Limit by cost, not by call:</strong> here, one call can be worth a thousand. See <a href="@rate-limiting#quem">rate limiting</a>.⟧</li><li>⟦<strong>Confira a permissão em cada dado:</strong> há vários caminhos até o mesmo campo.‖<strong>Check permission on each piece of data:</strong> there are several paths to the same field.⟧</li></ul></div>
+<div><h3>⟦Mude os hábitos do HTTP‖Change your HTTP habits⟧</h3><ul class="plain"><li>⟦<strong>200 não quer dizer sucesso:</strong> a resposta pode trazer dados e erros juntos. Leia o campo <code>errors</code>.‖<strong>200 doesn't mean success:</strong> the response can carry data and errors together. Read the <code>errors</code> field.⟧</li><li>⟦<strong>O cache por endereço não ajuda:</strong> quase tudo é <code>POST</code> no mesmo lugar. O cache fica no cliente ou em consultas registradas.‖<strong>Caching by address doesn't help:</strong> almost everything is a <code>POST</code> to the same place. Caching lives in the client or in persisted queries.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band zone" id="escolher">
+<div class="head"><h2>⟦Como escolher‖How to choose⟧</h2><p>⟦Na dúvida, comece com REST. Troque quando um problema concreto pedir.‖When in doubt, start with REST. Switch when a concrete problem calls for it.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Pergunta‖Question⟧</th><th>REST</th><th>gRPC</th><th>GraphQL</th></tr></thead><tbody>
+<tr><td><b>⟦Quem define a resposta‖Who defines the response⟧</b></td><td>⟦O servidor‖The server⟧</td><td>⟦O contrato‖The contract⟧</td><td>⟦O cliente‖The client⟧</td></tr>
+<tr><td><b>⟦Formato‖Format⟧</b></td><td>⟦JSON, em geral‖JSON, usually⟧</td><td>⟦Protobuf, binário‖Protobuf, binary⟧</td><td>JSON</td></tr>
+<tr><td><b>⟦Cache do HTTP‖HTTP caching⟧</b></td><td>⟦Pronto para usar‖Ready to use⟧</td><td>⟦Não‖No⟧</td><td>⟦Difícil‖Hard⟧</td></tr>
+<tr><td><b>⟦No navegador‖In the browser⟧</b></td><td>⟦Direto‖Direct⟧</td><td>⟦Com gRPC-Web‖With gRPC-Web⟧</td><td>⟦Direto‖Direct⟧</td></tr>
+<tr><td><b>⟦Tempo real‖Real time⟧</b></td><td>⟦À parte: SSE ou WebSocket‖Separately: SSE or WebSocket⟧</td><td>Streaming</td><td>Subscriptions</td></tr>
+<tr><td><b>⟦Ler com os próprios olhos‖Reading it yourself⟧</b></td><td>⟦Fácil‖Easy⟧</td><td>⟦Precisa de ferramenta‖Needs a tool⟧</td><td>⟦Fácil‖Easy⟧</td></tr></tbody></table>
+<div class="duo">
+<div><h3>⟦REST quando‖REST when⟧</h3><ul class="plain"><li>⟦A API é pública ou para parceiros.‖The API is public or for partners.⟧</li><li>⟦Os dados são lidos muitas vezes e mudam pouco.‖The data is read often and changes little.⟧</li></ul></div>
+<div><h3>⟦gRPC quando‖gRPC when⟧</h3><ul class="plain"><li>⟦Serviços internos conversam muito entre si.‖Internal services talk to each other a lot.⟧</li><li>⟦Há times em linguagens diferentes, ou streaming.‖Teams use different languages, or you need streaming.⟧</li></ul></div>
+<div><h3>⟦GraphQL quando‖GraphQL when⟧</h3><ul class="plain"><li>⟦Web, celular e TV mostram os mesmos dados de formas diferentes.‖Web, phone and TV show the same data in different ways.⟧</li><li>⟦As telas mudam toda semana, e a API não consegue acompanhar.‖Screens change every week, and the API can't keep up.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com Spring‖In practice, in Java with Spring⟧</h2></div>
+<div class="two">
+<div><h3>REST</h3><p>⟦Com a versão no <code>ETag</code>, o Spring responde 304 sozinho quando nada mudou.‖With the version in the <code>ETag</code>, Spring answers 304 by itself when nothing changed.⟧</p>
+<pre>@GetMapping("/⟦pedidos‖orders⟧/{id}")
+ResponseEntity&lt;⟦Pedido‖Order⟧&gt; ⟦buscar‖get⟧(
+    @PathVariable long id) {
+
+  var ⟦p = pedidos.buscar‖o = orders.get⟧(id);
+  return ResponseEntity.ok()
+    .eTag("v" + ⟦p.versao‖o.version⟧())
+    .cacheControl(CacheControl
+      .maxAge(Duration.ofMinutes(1))
+      .cachePrivate())
+    .body(⟦p‖o⟧);
+}</pre>
+<h3 style="margin-top:28px">gRPC</h3><p>⟦A classe base é gerada a partir do <code>.proto</code>. O suporte <a href="https://docs.spring.io/spring-boot/reference/io/grpc.html">vem no próprio Spring Boot</a> desde a versão 4.1.‖The base class is generated from the <code>.proto</code>. Support <a href="https://docs.spring.io/spring-boot/reference/io/grpc.html">is part of Spring Boot itself</a> since version 4.1.⟧</p>
+<pre>@GrpcService
+class ⟦PedidosServico extends
+    PedidosGrpc.PedidosImplBase‖OrdersService extends
+    OrdersGrpc.OrdersImplBase⟧ {
+
+  @Override
+  public void ⟦buscar(PedidoId req,
+      StreamObserver&lt;Pedido&gt; saida)‖get(OrderId req,
+      StreamObserver&lt;Order&gt; out)⟧ {
+    ⟦saida.onNext(
+      pedidos.buscar(req.getId()));
+    saida.onCompleted();‖out.onNext(
+      orders.get(req.getId()));
+    out.onCompleted();⟧
+  }
+}</pre></div>
+<div><h3>GraphQL</h3><p>⟦Primeiro o esquema, que é o contrato:‖First the schema, which is the contract:⟧</p>
+<pre>type Query {
+  ⟦pedidos(ultimos: Int!): [Pedido!]!‖orders(last: Int!): [Order!]!⟧
+}
+type ⟦Pedido‖Order⟧ {
+  id: ID!
+  status: String!
+  ⟦cliente: Cliente!‖customer: Customer!⟧
+}</pre>
+<p>⟦Depois o código. O <code>@BatchMapping</code> recebe todos os pedidos de uma vez, e resolve o N+1.‖Then the code. <code>@BatchMapping</code> receives all the orders at once, and solves N+1.⟧</p>
+<pre>@QueryMapping
+List&lt;⟦Pedido‖Order⟧&gt; ⟦pedidos‖orders⟧(
+    @Argument int ⟦ultimos‖last⟧) {
+  return ⟦pedidos.ultimos(ultimos)‖orders.latest(last)⟧;
+}
+
+@BatchMapping
+Map&lt;⟦Pedido, Cliente‖Order, Customer⟧&gt; ⟦cliente‖customer⟧(
+    List&lt;⟦Pedido‖Order⟧&gt; ⟦lista‖list⟧) {
+  // ⟦uma consulta: WHERE id IN (…)‖a single query: WHERE id IN (…)⟧
+  return ⟦clientes.dosPedidos(lista)‖customers.forOrders(list)⟧;
+}</pre>
+<h3 style="margin-top:28px">⟦Vale para os três‖True for all three⟧</h3><ul class="plain"><li>⟦Pagine toda lista. “Todos os pedidos” cresce sem parar.‖Paginate every list. “All orders” never stops growing.⟧</li><li>⟦Acrescente campos, não mude os que existem.‖Add fields, don't change existing ones.⟧</li><li>⟦Ponha um <a href="@resiliencia#timeout">timeout</a> em cada chamada. No gRPC ele se chama <em>deadline</em> e não vem ligado.‖Put a <a href="@resiliencia#timeout">timeout</a> on every call. In gRPC it is called a <em>deadline</em> and isn't on by default.⟧</li></ul><p class="note" style="margin-top:14px">⟦Os exemplos são resumidos: faltam imports e as classes de acesso a dados.‖The examples are shortened: imports and the data access classes are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada estilo‖Technologies for each style⟧</h2></div>
+<div class="two tech">
+<div><h3>REST</h3>
+<h4>⟦Contrato e testes‖Contract and tests⟧</h4><ul><li>⟦<strong>Contrato:</strong> OpenAPI, Swagger UI, springdoc-openapi‖<strong>Contract:</strong> OpenAPI, Swagger UI, springdoc-openapi⟧</li><li>⟦<strong>Testar à mão:</strong> Bruno, Postman, Insomnia‖<strong>Manual testing:</strong> Bruno, Postman, Insomnia⟧</li></ul>
+<h3 style="margin-top:32px">gRPC</h3>
+<h4>⟦Ferramentas‖Tools⟧</h4><ul><li>⟦<strong>Contrato:</strong> Protobuf, Buf‖<strong>Contract:</strong> Protobuf, Buf⟧</li><li>⟦<strong>Navegador:</strong> gRPC-Web, Connect, Envoy‖<strong>Browser:</strong> gRPC-Web, Connect, Envoy⟧</li><li>⟦<strong>Testar à mão:</strong> grpcurl‖<strong>Manual testing:</strong> grpcurl⟧</li></ul></div>
+<div><h3>GraphQL</h3>
+<h4>⟦Servidor‖Server⟧</h4><ul><li><strong>Java:</strong> Spring for GraphQL, Netflix DGS</li><li><strong>Node:</strong> Apollo Server, GraphQL Yoga</li><li><strong>.NET:</strong> Hot Chocolate</li><li><strong>Python:</strong> Strawberry</li><li>⟦<strong>Pronto sobre o banco:</strong> Hasura, PostGraphile‖<strong>Ready-made over a database:</strong> Hasura, PostGraphile⟧</li></ul>
+<h4>⟦Cliente, com cache‖Client, with caching⟧</h4><ul><li>Apollo Client, urql, Relay</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦REST com contrato OpenAPI‖REST with an OpenAPI contract⟧</li><li>⟦Paginação e ETag‖Pagination and ETag⟧</li><li>⟦Medir quantas chamadas cada tela faz‖Measure how many calls each screen makes⟧</li><li>⟦gRPC entre serviços que conversam muito‖gRPC between chatty services⟧</li><li>⟦GraphQL se as telas variam demais‖GraphQL if screens vary too much⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</section>
