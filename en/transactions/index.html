@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transactions and isolation | engineersnail</title>
+<meta name="description" content="Transactions explained with animated drawings: ACID, anomalies, isolation levels, pessimistic and optimistic locking, deadlocks and Java examples.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/transacoes">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/transactions">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/en"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Main"><a href="/en#temas">Topics</a></nav><div class="lang" role="group" aria-label="Language"><a href="/transacoes" hreflang="pt-BR" lang="pt-BR" aria-label="Português" onclick="this.hash=location.hash">PT</a><span aria-current="true" aria-label="English">EN</span></div></div>
+<style>
+.sim .stk{display:flex;justify-content:space-between;align-items:center;border:1px solid #191917;border-radius:6px;padding:8px 14px;background:#fffefa}.sim .stk b{font:600 34px/1.1 "Source Serif 4",Georgia,serif}
+.sim .tl div{background:#ece4d3}.sim .tl .no{background:none!important}
+.sim .tl{min-height:15.5em;align-content:start}
+.lvl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}.lvl li{border-radius:6px;padding:7px 12px;font-size:15px;font-weight:600;border:2px solid var(--blue);color:var(--blue)}.lvl .x{border-color:var(--hot);background:var(--hot);color:var(--bg)}
+.yes{color:var(--hot);font-weight:600}.nop{color:var(--blue);font-weight:600}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Transactions: two purchases, one item</h1>
+<p>Ana and Bruno want the last unit and click almost together. On its own, each step of the code is right. Mixed together, both of them get the same product.</p>
+<p>Go step by step, then change the protection.</p>
+<nav aria-label="Sections"><a href="#acid">ACID</a><a href="#anomalias">Anomalies</a><a href="#niveis">Isolation levels</a><a href="#travas">Locks</a><a href="#codigo">In Java</a><a href="#cuidados">Pitfalls</a><a href="#tecnologias">Technologies</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Pixel art snail with a database for a shell"></svg><p>Only one at a time fits in my shell.</p></div>
+</div>
+<div>
+<div class="sim"><div class="stk"><span>Stock in the database</span><b id="stock">1</b></div><div class="tl" id="race"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="nx">Next step</button><button id="again">Start over</button></div>
+<div class="ctl"><button data-m="0" aria-pressed="true">No protection</button><button data-m="1" aria-pressed="false">With a lock</button><button data-m="2" aria-pressed="false">With a version</button></div>
+</div>
+</div></header>
+
+<section class="band" id="acid">
+<div class="head"><h2>A transaction is all or nothing</h2><p>It bundles several commands into one package. Either all of them count or none do. The guarantees have a name: ACID.</p></div>
+<div class="two">
+<div class="fig"><h3>The problem: it stopped halfway</h3><p>A transfer takes 100 from Ana and gives it to Bruno. If the system crashes between the two steps, the money disappears.</p><svg id="f1" viewBox="0 0 380 200" role="img" aria-label="The debit was made, and the credit was lost."></svg></div>
+<div class="fig"><h3>The solution: a single package</h3><p>Both steps sit between <code>BEGIN</code> and <code>COMMIT</code>. If something fails before the end, the database undoes everything with <code>ROLLBACK</code>.</p><svg id="f2" viewBox="0 0 380 200" role="img" aria-label="Debit and credit inside the same transaction."></svg></div>
+</div>
+<ol class="steps sub"><li><b>Atomicity</b>All or nothing.</li><li><b>Consistency</b>The database rules, such as keys and constraints, still hold at the end.</li><li><b>Isolation</b>One transaction doesn't disturb another. This is the adjustable part, and the one that surprises people most.</li><li><b>Durability</b>After <code>COMMIT</code>, the data survives a crash.</li></ol>
+</section>
+
+<section class="band zone" id="anomalias">
+<div class="head"><h2>What goes wrong when two transactions cross</h2><p>Each problem has a name and an isolation level that prevents it. Time runs from top to bottom.</p></div>
+<div class="lab"><div class="ctl"><button data-a="0" aria-pressed="true">Dirty read</button><button data-a="1" aria-pressed="false">Nonrepeatable read</button><button data-a="2" aria-pressed="false">Phantom</button><button data-a="3" aria-pressed="false">Write skew</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="an"></div><div aria-live="polite"><h3 id="at"></h3><p id="ap"></p><p style="margin-bottom:0"><strong>Happens in</strong></p><ul class="lvl" id="al"></ul></div></div></div>
+</section>
+
+<section class="band" id="niveis">
+<div class="head"><h2>Four levels: more safety, more waiting</h2><p>The SQL standard defines what each level must prevent. A database may go further, and each has its own way.</p></div>
+<table class="stack"><thead><tr><th>Level</th><th>Dirty read</th><th>Nonrepeatable</th><th>Phantom</th><th>Write skew</th></tr></thead><tbody>
+<tr><td><b>Read uncommitted</b></td><td class="yes">Possible</td><td class="yes">Possible</td><td class="yes">Possible</td><td class="yes">Possible</td></tr>
+<tr><td><b>Read committed</b></td><td class="nop">Prevented</td><td class="yes">Possible</td><td class="yes">Possible</td><td class="yes">Possible</td></tr>
+<tr><td><b>Repeatable read</b></td><td class="nop">Prevented</td><td class="nop">Prevented</td><td class="yes">Possible</td><td class="yes">Possible</td></tr>
+<tr><td><b>Serializable</b></td><td class="nop">Prevented</td><td class="nop">Prevented</td><td class="nop">Prevented</td><td class="nop">Prevented</td></tr></tbody></table>
+<div class="duo">
+<div><h3>PostgreSQL</h3><ul class="plain"><li>The default is <strong>Read committed</strong>.</li><li><a href="https://www.postgresql.org/docs/current/transaction-iso.html">It goes beyond the SQL standard</a>: it never allows dirty reads, and Repeatable read also prevents phantoms.</li><li>At the higher levels, a transaction may be cancelled because of a conflict. Your code has to try again.</li></ul></div>
+<div><h3>MySQL (InnoDB)</h3><ul class="plain"><li>The default is <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-transaction-isolation-levels.html"><strong>Repeatable read</strong></a>.</li><li>An ordinary read sees a snapshot taken at the transaction's first query.</li><li>An <code>UPDATE</code> sees the latest value, not the snapshot's. Mixing the two is confusing.</li></ul></div>
+</div>
+<p><strong>Notice:</strong> the double sale at the top happens at PostgreSQL's default level. Using a transaction isn't enough: you have to protect the read that decides.</p>
+</section>
+
+<section class="band zone" id="travas">
+<div class="head"><h2>Three ways to sell the last item only once</h2></div>
+<ol class="steps" style="--zone:var(--bg)"><li><b>1. A single command</b>The database checks and subtracts in the same <code>UPDATE</code>. If no row changed, it is out of stock. This is the simplest: try it first.</li><li><b>2. Pessimistic lock</b><code>SELECT … FOR UPDATE</code> holds the row, and the others wait. Good when clashes are frequent.</li><li><b>3. Optimistic lock</b>Nobody waits. The row has a version, and the write only counts if it hasn't changed. Good when clashes are rare.</li></ol>
+<pre>-- 1. check and subtract in a single command
+UPDATE products
+SET stock = stock - 1
+WHERE id = 42 AND stock >= 1;
+
+-- 2. pessimistic: the others wait for COMMIT
+SELECT stock FROM products
+WHERE id = 42 FOR UPDATE;
+
+-- 3. optimistic: only writes if the version is the same
+UPDATE products
+SET stock = 0, version = 8
+WHERE id = 42 AND version = 7;</pre>
+<div class="two sub">
+<div class="fig"><h3>The problem: deadlock</h3><p>Ana locked product 1 and wants 2. Bruno locked 2 and wants 1. Neither lets go. The database notices and cancels one of them.</p><svg id="f3" viewBox="0 0 380 190" role="img" aria-label="Two transactions, each waiting for the other's lock."></svg></div>
+<div class="fig"><h3>The solution: always in the same order</h3><p>If everyone locks the lowest id first, whoever arrives later waits at the door, without holding anything the other one needs.</p><svg id="f4" viewBox="0 0 380 190" role="img" aria-label="Both transactions lock product 1 first."></svg></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>In practice, in Java with Spring and JPA</h2></div>
+<div class="two">
+<div><h3>A single command</h3>
+<pre>interface Products
+    extends JpaRepository&lt;Product, Long&gt; {
+
+  @Modifying
+  @Query("""
+    update Product p
+    set p.stock = p.stock - 1
+    where p.id = :id and p.stock >= 1
+    """)
+  int takeOne(@Param("id") Long id);
+}
+
+@Transactional
+void buy(Long productId) {
+  if (products.takeOne(productId) == 0)
+    throw new OutOfStock();
+  orders.save(new Order(productId));
+}</pre></div>
+<div><h3>Optimistic lock</h3><p>With <code>@Version</code>, JPA checks the version on its own and throws an error if someone else wrote first.</p>
+<pre>@Entity
+class Product {
+  @Id Long id;
+  int stock;
+  @Version long version;
+}</pre>
+<h3 style="margin-top:28px">Pessimistic lock</h3>
+<pre>@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("select p from Product p where p.id = :id")
+Optional&lt;Product&gt; findAndLock(
+  @Param("id") Long id);</pre></div>
+</div>
+</section>
+
+<section class="band zone" id="cuidados">
+<div class="head"><h2>Common mistakes with @Transactional</h2></div>
+<div class="duo">
+<div><h3>The transaction that isn't there</h3><ul class="plain"><li><strong>Calling a method on the same class.</strong> The annotation only works when the call comes from outside, because of Spring's proxy.</li><li><strong>Checked exceptions.</strong> By default, only <code>RuntimeException</code> and <code>Error</code> roll back. For the others, use <code>rollbackFor</code>.</li><li><strong>Swallowing the error.</strong> If a <code>catch</code> hides the failure, Spring commits whatever was already done.</li></ul></div>
+<div><h3>The transaction that lasts too long</h3><ul class="plain"><li><strong>Calling another service inside it.</strong> While waiting for the answer, you hold locks and a database connection.</li><li><strong>Sending an email before the end.</strong> If it rolls back, the email is already gone. Use an <a href="/en/cqrs#sincronizar">outbox</a>.</li><li><strong>Processing a thousand rows at once.</strong> Split them into smaller batches.</li></ul></div>
+</div>
+<div class="sub"><h3>And what if there are two databases?</h3><p>A transaction holds within a single database. When a purchase spans several services, each with its own database, you need another strategy, such as a saga.</p></div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Technologies and what each one offers</h2></div>
+<div class="two tech">
+<div><h3>Databases</h3>
+<h4>Relational</h4><ul><li><strong>PostgreSQL, Oracle and SQL Server:</strong> start at Read committed</li><li><strong>MySQL (InnoDB):</strong> starts at Repeatable read</li></ul>
+<h4>Distributed</h4><ul><li><strong>CockroachDB:</strong> starts at Serializable</li><li><strong>Google Spanner:</strong> transactions across regions</li></ul>
+<h4>NoSQL</h4><ul><li><strong>MongoDB and DynamoDB:</strong> have multi-item transactions, costlier than writing a single one</li></ul></div>
+<div><h3>In the code</h3>
+<h4>Frameworks and libraries</h4><ul><li><strong>Java:</strong> Spring <code>@Transactional</code>, JPA/Hibernate, jOOQ</li><li><strong>.NET:</strong> Entity Framework Core</li><li><strong>Node:</strong> Prisma, TypeORM, Drizzle</li><li><strong>Python:</strong> SQLAlchemy, Django ORM (<code>select_for_update</code>)</li></ul>
+<h4>To test the clash</h4><ul><li>Testcontainers, with the real database and several threads</li></ul></div>
+</div>
+<div class="sub"><h3>Where to start</h3><ol class="path"><li>Database constraints, such as <code>CHECK (stock >= 0)</code></li><li>A single conditional UPDATE</li><li>Optimistic lock</li><li>Pessimistic lock</li><li>Serializable, with retries</li></ol>
+<p class="note">List from December 2026. Check the official documentation before choosing.</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">Pause animations</button></div>
+</section>
+<nav class="next" aria-label="Next topic"><div><a class="go" href="/en/cqrs"><span>Next topic</span><b>CQRS: one model to write, another to read</b></a><a class="all" href="/en#temas">See all topics</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+// passo: [quem, texto, estoque depois, explicação, estilo]
+const RC=[[
+[0,'Reads stock: 1',1,'Ana sees one unit and goes on to buy.'],
+[1,'Reads stock: 1',1,'Bruno sees one unit too. Both think they can buy.'],
+[0,'Writes 0 and commits',0,'Ana bought it. Bruno doesn’t know.'],
+[1,'Writes 0 and commits',0,'Two orders, one item. Stock says 0, and nothing looks wrong.','bad']],
+[[0,'Reads and locks: 1',1,'Ana holds the row until she is done.'],
+[1,'Tries to read… waits',1,'Bruno waits in line: the row is locked.','wait'],
+[0,'Writes 0, commits, releases',0,'Ana bought it and released the row.'],
+[1,'Reads stock: 0',0,'Only now does Bruno read, and he sees the right value.'],
+[1,'“Out of stock”',0,'A single sale. The price was Bruno’s wait.']],
+[[0,'Reads 1, version 7',1,'Ana reads the value and the row’s version too.'],
+[1,'Reads 1, version 7',1,'Bruno reads the same, without waiting.'],
+[0,'Writes if 7: ok, now 8',0,'The version was still 7, so the write counted.'],
+[1,'Writes if 7: refused',0,'The version is already 8. No row changes, and the code notices.','bad'],
+[1,'Reads again: 0',0,'Bruno tries again and sees it is gone. A single sale, and nobody waited.']]];
+let mode=0,at=0;
+const lanes=(id,steps,n,names)=>$(id).innerHTML=`<b>${names[0]}</b><b>${names[1]}</b>`+steps.slice(0,n).map(([w,t,,,c=''],i)=>{const d=`<div class="${c}">${t}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');
+const race=()=>{const s=RC[mode];lanes('race',s,at,['Ana','Bruno']);$('stock').textContent=at?s[at-1][2]:1;$('st').textContent=at?s[at-1][3]:'1 unit left. Tap “Next step”.';$('nx').disabled=at>=s.length;$('nx').style.opacity=at>=s.length?.45:1};
+$('nx').onclick=()=>{if(at<RC[mode].length)at++;race()};$('again').onclick=()=>{at=0;race()};
+press('[data-m]',b=>{mode=+b.dataset.m;at=0;race()});at=2;race();
+
+draw('f1',{nodes:[[120,6,140,'Transfer'],[20,130,150,'Ana','−100','on'],[210,130,150,'Bruno','got nothing','hot']],flows:[['M160 46L95 130','w',1,1.7],['M220 46L252 88','w',1,1.2]],queue:'<path d="M247 88l18 18M265 88l-18 18" stroke="var(--hot)" stroke-width="4" fill="none"/>'});
+draw('f2',{nodes:[[120,6,140,'Transfer'],[30,118,150,'Ana','−100'],[200,118,150,'Bruno','+100']],flows:[['M160 46L105 118','w',1,1.6],['M220 46L275 118','w',1,1.6]],queue:'<rect x="16" y="104" width="348" height="80" rx="8" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="6 4"/>',labels:[[190,94,'One transaction','middle']]});
+const q=[[20,8,120,'Ana'],[240,8,120,'Bruno'],[20,130,120,'Product 1'],[240,130,120,'Product 2']];
+draw('f3',{nodes:q.map((n,i)=>[...n,'',i<2?'hot':'']),flows:[['M80 48V130','w',1,1.5],['M300 48V130','w',1,1.5],['M130 48L240 130','r',1,1.9,,'dash'],['M250 48L140 130','r',1,1.9,,'dash']],labels:[[72,92,'has','end'],[310,92,'has'],[190,74,'wants','middle']]});
+draw('f4',{nodes:q.map((n,i)=>[...n,'',i===0?'on':'']),flows:[['M80 48V130','w',1,1.5],['M140 150H240','w',1,1.6],['M240 34L140 134','r',1,2.2,,'dash']],labels:[[72,92,'has','end'],[212,96,'waits at the door']]});
+
+const L4=['Read uncommitted','Read committed','Repeatable read','Serializable'];
+const AN=[
+[[[0,'Changes the price to 10'],[1,'Reads the price: 10',,,'bad'],[0,'Gives up: ROLLBACK'],[1,'Sells for 10, a price that never counted',,,'bad']],'Reading what isn’t committed yet','B used a value that A gave up on writing.',1],
+[[[0,'Reads the balance: 100'],[1,'Writes 40 and commits'],[0,'Reads again: 40',,,'bad']],'The same row changes halfway','A read the same row twice and got different values. Any sum using both comes out wrong.',2],
+[[[0,'Counts today’s orders: 5'],[1,'Inserts an order and commits'],[0,'Counts again: 6',,,'bad']],'New rows show up','None of the rows read changed, but another one matching the same filter appeared.',3],
+[[[0,'Are 2 doctors on call?'],[1,'Are 2 doctors on call?'],[0,'Yes: removes mine, commits'],[1,'Yes: removes mine, commits',,,'bad']],'Two right decisions, one wrong result','Each changed a different row, so there was no clash. No doctor is left on call, and the rule was to have at least one.',3]];
+const anom=i=>{const [s,t,p,n]=AN[i];lanes('an',s,9,['A','B']);$('at').textContent=t;$('ap').textContent=p;$('al').innerHTML=L4.map((l,k)=>`<li class="${k<n?'x':''}">${l}</li>`).join('')};
+press('[data-a]',b=>anom(+b.dataset.a));anom(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Play':'Pause'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

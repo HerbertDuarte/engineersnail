@@ -1,0 +1,136 @@
+<!--title ⟦Transações e isolamento‖Transactions and isolation⟧-->
+<!--desc ⟦Transações explicadas com desenhos animados: ACID, anomalias, níveis de isolamento, trava pessimista e otimista, deadlock e exemplos em Java.‖Transactions explained with animated drawings: ACID, anomalies, isolation levels, pessimistic and optimistic locking, deadlocks and Java examples.⟧-->
+<style>
+.sim .stk{display:flex;justify-content:space-between;align-items:center;border:1px solid #191917;border-radius:6px;padding:8px 14px;background:#fffefa}.sim .stk b{font:600 34px/1.1 "Source Serif 4",Georgia,serif}
+.sim .tl div{background:#ece4d3}.sim .tl .no{background:none!important}
+.sim .tl{min-height:15.5em;align-content:start}
+.lvl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}.lvl li{border-radius:6px;padding:7px 12px;font-size:15px;font-weight:600;border:2px solid var(--blue);color:var(--blue)}.lvl .x{border-color:var(--hot);background:var(--hot);color:var(--bg)}
+.yes{color:var(--hot);font-weight:600}.nop{color:var(--blue);font-weight:600}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Transações: duas compras, um item só‖Transactions: two purchases, one item⟧</h1>
+<p>⟦Ana e Bruno querem a última unidade e clicam quase juntos. Sozinho, cada passo do código está certo. Misturados, os dois levam o mesmo produto.‖Ana and Bruno want the last unit and click almost together. On its own, each step of the code is right. Mixed together, both of them get the same product.⟧</p>
+<p>⟦Avance passo a passo e depois troque a proteção.‖Go step by step, then change the protection.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#acid">ACID</a><a href="#anomalias">⟦Anomalias‖Anomalies⟧</a><a href="#niveis">⟦Níveis de isolamento‖Isolation levels⟧</a><a href="#travas">⟦Travas‖Locks⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#cuidados">⟦Cuidados‖Pitfalls⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦No meu casco só entra um de cada vez.‖Only one at a time fits in my shell.⟧</p></div>
+</div>
+<div>
+<div class="sim"><div class="stk"><span>⟦Estoque no banco‖Stock in the database⟧</span><b id="stock">1</b></div><div class="tl" id="race"></div><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="nx">⟦Próximo passo‖Next step⟧</button><button id="again">⟦Recomeçar‖Start over⟧</button></div>
+<div class="ctl"><button data-m="0" aria-pressed="true">⟦Sem proteção‖No protection⟧</button><button data-m="1" aria-pressed="false">⟦Com trava‖With a lock⟧</button><button data-m="2" aria-pressed="false">⟦Com versão‖With a version⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="acid">
+<div class="head"><h2>⟦Uma transação é tudo ou nada‖A transaction is all or nothing⟧</h2><p>⟦Ela junta vários comandos num pacote só. Ou todos valem, ou nenhum. As garantias têm nome: ACID.‖It bundles several commands into one package. Either all of them count or none do. The guarantees have a name: ACID.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: parou no meio‖The problem: it stopped halfway⟧</h3><p>⟦Uma transferência tira 100 de Ana e coloca em Bruno. Se o sistema cair entre os dois passos, o dinheiro some.‖A transfer takes 100 from Ana and gives it to Bruno. If the system crashes between the two steps, the money disappears.⟧</p><svg id="f1" viewBox="0 0 380 200" role="img" aria-label="⟦O débito foi feito, e o crédito se perdeu.‖The debit was made, and the credit was lost.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: um pacote só‖The solution: a single package⟧</h3><p>⟦Os dois passos ficam entre <code>BEGIN</code> e <code>COMMIT</code>. Se algo falhar antes do fim, o banco desfaz tudo com <code>ROLLBACK</code>.‖Both steps sit between <code>BEGIN</code> and <code>COMMIT</code>. If something fails before the end, the database undoes everything with <code>ROLLBACK</code>.⟧</p><svg id="f2" viewBox="0 0 380 200" role="img" aria-label="⟦Débito e crédito dentro da mesma transação.‖Debit and credit inside the same transaction.⟧"></svg></div>
+</div>
+<ol class="steps sub"><li><b>⟦Atomicidade‖Atomicity⟧</b>⟦Tudo ou nada.‖All or nothing.⟧</li><li><b>⟦Consistência‖Consistency⟧</b>⟦As regras do banco, como chaves e restrições, continuam valendo no fim.‖The database rules, such as keys and constraints, still hold at the end.⟧</li><li><b>⟦Isolamento‖Isolation⟧</b>⟦Uma transação não atrapalha a outra. É a parte ajustável, e a que mais surpreende.‖One transaction doesn't disturb another. This is the adjustable part, and the one that surprises people most.⟧</li><li><b>⟦Durabilidade‖Durability⟧</b>⟦Depois do <code>COMMIT</code>, o dado resiste a uma queda.‖After <code>COMMIT</code>, the data survives a crash.⟧</li></ol>
+</section>
+
+<section class="band zone" id="anomalias">
+<div class="head"><h2>⟦O que dá errado quando duas transações se cruzam‖What goes wrong when two transactions cross⟧</h2><p>⟦Cada problema tem um nome e um nível de isolamento que o evita. O tempo corre de cima para baixo.‖Each problem has a name and an isolation level that prevents it. Time runs from top to bottom.⟧</p></div>
+<div class="lab"><div class="ctl"><button data-a="0" aria-pressed="true">⟦Leitura suja‖Dirty read⟧</button><button data-a="1" aria-pressed="false">⟦Leitura que muda‖Nonrepeatable read⟧</button><button data-a="2" aria-pressed="false">⟦Fantasma‖Phantom⟧</button><button data-a="3" aria-pressed="false">Write skew</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="an"></div><div aria-live="polite"><h3 id="at"></h3><p id="ap"></p><p style="margin-bottom:0"><strong>⟦Acontece em‖Happens in⟧</strong></p><ul class="lvl" id="al"></ul></div></div></div>
+</section>
+
+<section class="band" id="niveis">
+<div class="head"><h2>⟦Quatro níveis: mais segurança, mais espera‖Four levels: more safety, more waiting⟧</h2><p>⟦O padrão SQL define o que cada nível precisa impedir. O banco pode ir além, e cada um tem o seu jeito.‖The SQL standard defines what each level must prevent. A database may go further, and each has its own way.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Nível‖Level⟧</th><th>⟦Leitura suja‖Dirty read⟧</th><th>⟦Leitura que muda‖Nonrepeatable⟧</th><th>⟦Fantasma‖Phantom⟧</th><th>Write skew</th></tr></thead><tbody>
+<tr><td><b>Read uncommitted</b></td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td></tr>
+<tr><td><b>Read committed</b></td><td class="nop">⟦Impede‖Prevented⟧</td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td></tr>
+<tr><td><b>Repeatable read</b></td><td class="nop">⟦Impede‖Prevented⟧</td><td class="nop">⟦Impede‖Prevented⟧</td><td class="yes">⟦Possível‖Possible⟧</td><td class="yes">⟦Possível‖Possible⟧</td></tr>
+<tr><td><b>Serializable</b></td><td class="nop">⟦Impede‖Prevented⟧</td><td class="nop">⟦Impede‖Prevented⟧</td><td class="nop">⟦Impede‖Prevented⟧</td><td class="nop">⟦Impede‖Prevented⟧</td></tr></tbody></table>
+<div class="duo">
+<div><h3>PostgreSQL</h3><ul class="plain"><li>⟦O padrão é <strong>Read committed</strong>.‖The default is <strong>Read committed</strong>.⟧</li><li>⟦<a href="https://www.postgresql.org/docs/current/transaction-iso.html">Vai além do padrão SQL</a>: nunca permite leitura suja, e o Repeatable read também impede fantasmas.‖<a href="https://www.postgresql.org/docs/current/transaction-iso.html">It goes beyond the SQL standard</a>: it never allows dirty reads, and Repeatable read also prevents phantoms.⟧</li><li>⟦Nos níveis altos, uma transação pode ser cancelada por conflito. O seu código precisa tentar de novo.‖At the higher levels, a transaction may be cancelled because of a conflict. Your code has to try again.⟧</li></ul></div>
+<div><h3>MySQL (InnoDB)</h3><ul class="plain"><li>⟦O padrão é <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-transaction-isolation-levels.html"><strong>Repeatable read</strong></a>.‖The default is <a href="https://dev.mysql.com/doc/refman/9.7/en/innodb-transaction-isolation-levels.html"><strong>Repeatable read</strong></a>.⟧</li><li>⟦A leitura comum vê uma foto tirada na primeira consulta da transação.‖An ordinary read sees a snapshot taken at the transaction's first query.⟧</li><li>⟦Um <code>UPDATE</code> enxerga o valor mais recente, não o da foto. Misturar os dois confunde.‖An <code>UPDATE</code> sees the latest value, not the snapshot's. Mixing the two is confusing.⟧</li></ul></div>
+</div>
+<p>⟦<strong>Repare:</strong> a venda em dobro da abertura acontece no nível padrão do PostgreSQL. Usar transação não basta: é preciso proteger a leitura que decide.‖<strong>Notice:</strong> the double sale at the top happens at PostgreSQL's default level. Using a transaction isn't enough: you have to protect the read that decides.⟧</p>
+</section>
+
+<section class="band zone" id="travas">
+<div class="head"><h2>⟦Três jeitos de vender o último item uma vez só‖Three ways to sell the last item only once⟧</h2></div>
+<ol class="steps" style="--zone:var(--bg)"><li><b>⟦1. Um comando só‖1. A single command⟧</b>⟦O banco confere e desconta no mesmo <code>UPDATE</code>. Se nenhuma linha mudou, acabou o estoque. É o mais simples: tente primeiro.‖The database checks and subtracts in the same <code>UPDATE</code>. If no row changed, it is out of stock. This is the simplest: try it first.⟧</li><li><b>⟦2. Trava pessimista‖2. Pessimistic lock⟧</b>⟦<code>SELECT … FOR UPDATE</code> reserva a linha, e os outros esperam. Bom quando a disputa é frequente.‖<code>SELECT … FOR UPDATE</code> holds the row, and the others wait. Good when clashes are frequent.⟧</li><li><b>⟦3. Trava otimista‖3. Optimistic lock⟧</b>⟦Ninguém espera. A linha tem uma versão, e a gravação só vale se ela não mudou. Bom quando a disputa é rara.‖Nobody waits. The row has a version, and the write only counts if it hasn't changed. Good when clashes are rare.⟧</li></ol>
+<pre>-- ⟦1. confere e desconta num comando só‖1. check and subtract in a single command⟧
+UPDATE ⟦produtos‖products⟧
+SET ⟦estoque = estoque - 1‖stock = stock - 1⟧
+WHERE id = 42 AND ⟦estoque‖stock⟧ >= 1;
+
+-- ⟦2. pessimista: os outros esperam o COMMIT‖2. pessimistic: the others wait for COMMIT⟧
+SELECT ⟦estoque‖stock⟧ FROM ⟦produtos‖products⟧
+WHERE id = 42 FOR UPDATE;
+
+-- ⟦3. otimista: só grava se a versão for a mesma‖3. optimistic: only writes if the version is the same⟧
+UPDATE ⟦produtos‖products⟧
+SET ⟦estoque‖stock⟧ = 0, ⟦versao‖version⟧ = 8
+WHERE id = 42 AND ⟦versao‖version⟧ = 7;</pre>
+<div class="two sub">
+<div class="fig"><h3>⟦O problema: deadlock‖The problem: deadlock⟧</h3><p>⟦Ana travou o produto 1 e quer o 2. Bruno travou o 2 e quer o 1. Nenhum solta. O banco percebe e cancela um deles.‖Ana locked product 1 and wants 2. Bruno locked 2 and wants 1. Neither lets go. The database notices and cancels one of them.⟧</p><svg id="f3" viewBox="0 0 380 190" role="img" aria-label="⟦Duas transações, cada uma esperando a trava da outra.‖Two transactions, each waiting for the other's lock.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: sempre na mesma ordem‖The solution: always in the same order⟧</h3><p>⟦Se todos travam primeiro o menor id, quem chega depois espera na porta, sem segurar nada que o outro precise.‖If everyone locks the lowest id first, whoever arrives later waits at the door, without holding anything the other one needs.⟧</p><svg id="f4" viewBox="0 0 380 190" role="img" aria-label="⟦As duas transações travam primeiro o produto 1.‖Both transactions lock product 1 first.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java com Spring e JPA‖In practice, in Java with Spring and JPA⟧</h2></div>
+<div class="two">
+<div><h3>⟦Um comando só‖A single command⟧</h3>
+<pre>interface ⟦Produtos‖Products⟧
+    extends JpaRepository&lt;⟦Produto‖Product⟧, Long&gt; {
+
+  @Modifying
+  @Query("""
+    update ⟦Produto‖Product⟧ p
+    set ⟦p.estoque = p.estoque - 1‖p.stock = p.stock - 1⟧
+    where p.id = :id and ⟦p.estoque‖p.stock⟧ >= 1
+    """)
+  int ⟦baixarEstoque‖takeOne⟧(@Param("id") Long id);
+}
+
+@Transactional
+void ⟦comprar‖buy⟧(Long ⟦produtoId‖productId⟧) {
+  if (⟦produtos.baixarEstoque(produtoId)‖products.takeOne(productId)⟧ == 0)
+    throw new ⟦SemEstoque‖OutOfStock⟧();
+  ⟦pedidos.save(new Pedido(produtoId))‖orders.save(new Order(productId))⟧;
+}</pre></div>
+<div><h3>⟦Trava otimista‖Optimistic lock⟧</h3><p>⟦Com <code>@Version</code>, o JPA confere a versão sozinho e lança um erro se outra pessoa gravou antes.‖With <code>@Version</code>, JPA checks the version on its own and throws an error if someone else wrote first.⟧</p>
+<pre>@Entity
+class ⟦Produto‖Product⟧ {
+  @Id Long id;
+  int ⟦estoque‖stock⟧;
+  @Version long ⟦versao‖version⟧;
+}</pre>
+<h3 style="margin-top:28px">⟦Trava pessimista‖Pessimistic lock⟧</h3>
+<pre>@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("select p from ⟦Produto‖Product⟧ p where p.id = :id")
+Optional&lt;⟦Produto‖Product⟧&gt; ⟦buscarComTrava‖findAndLock⟧(
+  @Param("id") Long id);</pre></div>
+</div>
+</section>
+
+<section class="band zone" id="cuidados">
+<div class="head"><h2>⟦Erros comuns com @Transactional‖Common mistakes with @Transactional⟧</h2></div>
+<div class="duo">
+<div><h3>⟦A transação que não existe‖The transaction that isn't there⟧</h3><ul class="plain"><li>⟦<strong>Chamar um método da própria classe.</strong> A anotação só funciona quando a chamada vem de fora, por causa do proxy do Spring.‖<strong>Calling a method on the same class.</strong> The annotation only works when the call comes from outside, because of Spring's proxy.⟧</li><li>⟦<strong>Exceção verificada.</strong> Por padrão, só <code>RuntimeException</code> e <code>Error</code> desfazem a transação. Para as outras, use <code>rollbackFor</code>.‖<strong>Checked exceptions.</strong> By default, only <code>RuntimeException</code> and <code>Error</code> roll back. For the others, use <code>rollbackFor</code>.⟧</li><li>⟦<strong>Engolir o erro.</strong> Se um <code>catch</code> esconde a falha, o Spring confirma o que já foi feito.‖<strong>Swallowing the error.</strong> If a <code>catch</code> hides the failure, Spring commits whatever was already done.⟧</li></ul></div>
+<div><h3>⟦A transação longa demais‖The transaction that lasts too long⟧</h3><ul class="plain"><li>⟦<strong>Chamar outro serviço dentro dela.</strong> Enquanto espera a resposta, você segura travas e uma conexão do banco.‖<strong>Calling another service inside it.</strong> While waiting for the answer, you hold locks and a database connection.⟧</li><li>⟦<strong>Mandar e-mail antes do fim.</strong> Se houver rollback, o e-mail já foi. Use uma <a href="@cqrs#sincronizar">outbox</a>.‖<strong>Sending an email before the end.</strong> If it rolls back, the email is already gone. Use an <a href="@cqrs#sincronizar">outbox</a>.⟧</li><li>⟦<strong>Processar mil linhas de uma vez.</strong> Divida em lotes menores.‖<strong>Processing a thousand rows at once.</strong> Split them into smaller batches.⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦E quando são dois bancos?‖And what if there are two databases?⟧</h3><p>⟦Uma transação vale dentro de um banco só. Quando a compra passa por vários serviços, cada um com o seu banco, é preciso outra estratégia, como a saga.‖A transaction holds within a single database. When a purchase spans several services, each with its own database, you need another strategy, such as a saga.⟧</p></div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias e o que cada uma oferece‖Technologies and what each one offers⟧</h2></div>
+<div class="two tech">
+<div><h3>⟦Bancos‖Databases⟧</h3>
+<h4>⟦Relacionais‖Relational⟧</h4><ul><li>⟦<strong>PostgreSQL, Oracle e SQL Server:</strong> começam em Read committed‖<strong>PostgreSQL, Oracle and SQL Server:</strong> start at Read committed⟧</li><li>⟦<strong>MySQL (InnoDB):</strong> começa em Repeatable read‖<strong>MySQL (InnoDB):</strong> starts at Repeatable read⟧</li></ul>
+<h4>⟦Distribuídos‖Distributed⟧</h4><ul><li>⟦<strong>CockroachDB:</strong> começa em Serializable‖<strong>CockroachDB:</strong> starts at Serializable⟧</li><li>⟦<strong>Google Spanner:</strong> transações entre regiões‖<strong>Google Spanner:</strong> transactions across regions⟧</li></ul>
+<h4>NoSQL</h4><ul><li>⟦<strong>MongoDB e DynamoDB:</strong> têm transações com vários itens, mais caras do que gravar um só‖<strong>MongoDB and DynamoDB:</strong> have multi-item transactions, costlier than writing a single one⟧</li></ul></div>
+<div><h3>⟦No código‖In the code⟧</h3>
+<h4>⟦Frameworks e libs‖Frameworks and libraries⟧</h4><ul><li><strong>Java:</strong> Spring <code>@Transactional</code>, JPA/Hibernate, jOOQ</li><li><strong>.NET:</strong> Entity Framework Core</li><li><strong>Node:</strong> Prisma, TypeORM, Drizzle</li><li><strong>Python:</strong> SQLAlchemy, Django ORM (<code>select_for_update</code>)</li></ul>
+<h4>⟦Para testar a disputa‖To test the clash⟧</h4><ul><li>⟦Testcontainers, com o banco de verdade e várias threads‖Testcontainers, with the real database and several threads⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Restrições no banco, como <code>CHECK (estoque >= 0)</code>‖Database constraints, such as <code>CHECK (stock >= 0)</code>⟧</li><li>⟦Um UPDATE só, com condição‖A single conditional UPDATE⟧</li><li>⟦Trava otimista‖Optimistic lock⟧</li><li>⟦Trava pessimista‖Pessimistic lock⟧</li><li>⟦Serializable, com nova tentativa‖Serializable, with retries⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">⟦Pausar animações‖Pause animations⟧</button></div>
+</section>

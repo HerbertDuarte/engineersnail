@@ -9,6 +9,8 @@ CATEGORIAS = {
 TEMAS = [
     ('banco', 'database', 'dados', '⟦Como escalar um banco de dados‖How to scale a database⟧',
      '⟦Índices, cache, read replicas e shards: o que cada um resolve e em que ordem tentar.‖Indexes, cache, read replicas and shards: what each one solves and which to try first.⟧'),
+    ('transacoes', 'transactions', 'dados', '⟦Transações: duas compras, um item só‖Transactions: two purchases, one item⟧',
+     '⟦O que acontece quando duas pessoas mexem no mesmo dado, e como o banco evita a confusão.‖What happens when two people touch the same data, and how the database avoids the mess.⟧'),
     ('cqrs', 'cqrs', 'arq', '⟦CQRS: um modelo para gravar, outro para ler‖CQRS: one model to write, another to read⟧',
      '⟦Quando separar escrita e leitura, como manter as duas em sincronia e por que nem sempre vale a pena.‖When to separate writes from reads, how to keep the two in sync, and why it isn’t always worth it.⟧'),
     ('mensageria', 'messaging', 'arq', '⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧',
