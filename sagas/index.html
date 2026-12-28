@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sagas | engineersnail</title>
+<meta name="description" content="Sagas explicadas com desenhos animados: compensação, coreografia, orquestração, estados intermediários e exemplos em Java.">
+<link rel="alternate" hreflang="pt-BR" href="https://engineersnail.vercel.app/sagas">
+<link rel="alternate" hreflang="en" href="https://engineersnail.vercel.app/en/sagas">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#faf9f5,#1f1e1b);--ink:light-dark(#191917,#f5f3ec);--soft:light-dark(#5b5850,#b9b5a8);--zone:light-dark(#f0ebdf,#2a2925);--blue:light-dark(#245f7c,#8fc4e0);--acc:light-dark(#a8431f,#ee9a7b);--hot:light-dark(#b5401b,#f3906b);--line:light-dark(#d9d1bf,#4a473f);--node:light-dark(#fffefa,#33312c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto}
+.zone{background:var(--zone)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:21px}
+p{margin:0 0 14px;max-width:66ch}a{color:var(--acc)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(28px,4vw,56px)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+svg{display:block;width:100%;height:auto}svg text{font-family:Inter,sans-serif;font-size:14px;fill:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.hero{background:#d97757;color:#191917}.hero .two{align-items:center}.hero p{font-size:18px}
+.hero nav{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:20px}.hero nav a{color:#191917;padding:10px 0;font-weight:500}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hero button{background:transparent;color:#191917;border:1px solid #191917}.hero button[aria-pressed=true]{background:#191917;color:#faf9f5}
+.hero :focus-visible{outline-color:#191917}
+.hero svg{max-width:500px;margin-inline:auto}.hero svg text{fill:#191917}
+.hero .n rect{fill:#faf9f5;stroke:#191917}.hero .e{stroke:#7a3018}
+.hero .r{fill:#fffefa}.hero .w{fill:#191917}
+.hero .cap{font-size:16px;margin:14px 0 0}
+.pet{display:flex;align-items:center;gap:18px;margin-top:18px}.pet .snail{width:150px;flex:none;margin:0;animation:hop 1s steps(2) infinite}
+.pet p{background:#faf9f5;color:#191917;font-size:16px;padding:12px 16px;margin:0;border:3px solid #191917}
+@keyframes hop{50%{transform:translateY(-6px)}}
+.only-r .w,.only-w .r{display:none}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+pre{background:#191917;color:#f5f3ec;border-radius:8px;padding:16px 18px;margin:0 0 14px;font:14px/1.6 ui-monospace,Menlo,monospace}
+pre i{font-style:normal;color:#b9b5a8}
+.bars{display:grid;gap:14px;margin:18px 0}.bars span{display:flex;justify-content:space-between;gap:12px;margin-bottom:4px}
+.bars div div{height:26px;border-radius:4px;background:var(--blue);transition:width .4s;min-width:2px}.bars .db div{background:var(--hot)}
+
+.fig{margin:0}.fig svg{max-width:460px;margin:8px auto 0}
+.zone .fig,.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:24px 20px}
+.fig p{font-size:16px}
+.n rect{fill:var(--node);stroke:var(--soft)}.n.on rect{stroke:var(--blue);stroke-width:2.5}.n.hot rect{stroke:var(--hot);stroke-width:2.5}
+.n .t{font-weight:600}svg .s{font-size:13px;fill:var(--soft)}
+.e{stroke:var(--line);fill:none;stroke-width:1.5}.dash{stroke-dasharray:4 4}
+.r{fill:var(--blue)}.w{fill:var(--hot)}
+svg .k{fill:var(--bg);font-size:13px;font-weight:600}
+.head{margin-bottom:28px!important}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;list-style:none;padding:0;margin:20px 0}
+.steps li{background:var(--zone);border-radius:8px;padding:18px}.steps b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:18px;margin-bottom:4px}
+.steps .bad{background:var(--hot);color:var(--bg)}
+.plain{padding-left:20px;margin:0}.plain li{margin-bottom:10px;max-width:62ch}
+.sub{margin-top:44px!important}
+
+.ids{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0}
+.ids div{border-radius:6px;padding:8px 2px;text-align:center;background:var(--bg);border:1px solid var(--line);line-height:1.3}
+.ids b{display:block;font:600 20px "Source Serif 4",Georgia,serif}.ids span{font-size:13px}
+@media(max-width:600px){.ids{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ids .mv{background:var(--hot);border-color:var(--hot);color:var(--bg)}
+.lab button{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}.lab button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lab #res{font-weight:600;min-height:3.2em}
+
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 10px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-family:"Source Serif 4",Georgia,serif;font-size:18px}tbody th{font-weight:500;color:var(--soft)}
+.path{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:16px 0}
+.path li{flex:1 1 130px;background:var(--zone);padding:16px;border-radius:6px;font-weight:600}.path a{color:inherit}.path li:last-child{background:var(--acc);color:var(--bg)}
+@media(max-width:600px){th,td{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:12px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;gap:12px;border:0;padding:3px 0}.stack td:first-child{font-size:18px}.stack td+td::before{content:attr(data-l);flex:0 0 7em;color:var(--soft)}}
+
+.tech{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}.tech h3{font-size:26px;border-bottom:2px solid var(--acc);padding-bottom:10px}
+.tech h4{font-size:16px;margin:22px 0 6px;color:var(--acc)}.tech ul{margin:0;padding:0;list-style:none}.tech li{padding:7px 0}
+.note{font-size:14px;color:var(--soft)}
+.sim{background:#faf9f5;color:#191917;border:1px solid #191917;border-radius:8px;padding:18px;--ink:#191917;--soft:#5b5850;--blue:#245f7c;--hot:#b5401b;--line:#a39c8a;--node:#fffefa;--bg:#faf9f5}
+.hero .sim .e{stroke:#a39c8a}.hero .sim .r{fill:var(--blue)}.hero .sim .w{fill:var(--hot)}.hero .sim .v{font:600 30px "Source Serif 4",Georgia,serif}.hero .sim .s{fill:#5b5850}
+.hero .sim .late rect{stroke:var(--hot);stroke-width:3}
+.sim #st{font-size:16px;font-weight:500;margin:10px 0 0;min-height:4.8em}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.duo>div{background:var(--zone);border-radius:8px;padding:22px}.zone .duo>div{background:var(--bg)}.duo ul{margin:0}
+.duo .cd{display:block;font-size:17px;font-weight:600;margin-bottom:14px;color:var(--blue)}.duo .cm{color:var(--hot)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px;align-items:center;margin-top:20px}
+.lv svg{max-width:460px;margin-inline:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.lv dt{font-weight:600}.lv dd{margin:0 0 14px}
+.ev{display:grid;gap:8px;margin:18px 0;max-width:560px}.ev div{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:6px;background:var(--zone)}
+.zone .ev div{background:var(--bg)}.ev .dup{outline:2px solid var(--hot)}.ev .off{opacity:.55;text-decoration:line-through}
+.ev b{white-space:nowrap}
+.big{font:600 clamp(32px,5vw,48px)/1.1 "Source Serif 4",Georgia,serif;margin:14px 0 4px}
+pre{overflow-x:auto}
+@media(max-width:600px){pre{font-size:13px;padding:14px}}
+.zone .path li{background:var(--bg)}.zone .path li:last-child{background:var(--acc)}
+.tl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:14px 0;font-size:15px;line-height:1.4}
+.tl b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;padding:0 4px}
+.tl div{border-radius:6px;padding:10px 12px;min-height:46px;background:var(--zone)}.zone .tl div{background:var(--bg)}.tl .no{background:none!important;padding:0;min-height:0}
+.tl .bad{background:var(--hot)!important;color:var(--bg)}.tl .wait{background:none!important;outline:2px dashed var(--soft);outline-offset:-2px}.tl .off{opacity:.3}
+</style>
+</head>
+<body>
+<style>
+.site{background:#191917;color:#faf9f5;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px;padding:10px max(5vw,16px)}
+.site .brand{display:flex;align-items:center;gap:12px;font:600 23px/1 "Source Serif 4",Georgia,serif;min-height:44px}
+.site svg{--snail:#5b5850;width:40px;flex:none}.site .bg{fill:#faf9f5}
+.site a.brand{color:#faf9f5;text-decoration:none}
+.site nav{display:flex;gap:22px;overflow-x:auto}
+.site nav a{display:flex;align-items:center;min-height:44px;font-size:15px;font-weight:500;color:#faf9f5;text-decoration:none;border-bottom:3px solid transparent}
+.site nav{display:block;margin-left:auto}.site nav a:hover{border-color:#d97757}
+.lang{display:flex;border:1px solid #8a8678;border-radius:22px;padding:3px;font-size:14px;font-weight:600}
+.lang a,.lang span{display:grid;place-items:center;min-width:44px;min-height:36px;border-radius:18px;color:#faf9f5;text-decoration:none}
+.lang span{background:#faf9f5;color:#191917}.lang a:hover{background:#45433c}
+@media(max-width:430px){.site{gap:2px 10px;padding-inline:16px}.site .brand{font-size:19px;gap:8px}.site .brand svg,.site .brand img{width:34px;height:34px}.lang a,.lang span{min-width:36px}}
+.next{background:#191917;color:#faf9f5;padding:clamp(32px,5vw,60px) max(5vw,16px)}.next>div{max-width:1160px;margin-inline:auto;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+.next a{color:#faf9f5}.next .go{display:block;text-decoration:none}.next .go span{display:block;color:#f0a284;font-weight:600;margin-bottom:6px}
+.next .go b{display:block;font:600 clamp(26px,4vw,38px)/1.15 "Source Serif 4",Georgia,serif;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;max-width:22ch}
+.next .all{min-height:44px;display:flex;align-items:center}
+</style>
+<div class="site"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="40" height="40">engineersnail</a><nav aria-label="Principal"><a href="/#temas">Temas</a></nav><div class="lang" role="group" aria-label="Idioma"><span aria-current="true" aria-label="Português">PT</span><a href="/en/sagas" hreflang="en" lang="en" aria-label="English" onclick="this.hash=location.hash">EN</a></div></div>
+<style>
+.sg{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.sg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:2px solid #cfc7b4;border-radius:6px;padding:9px 14px;background:#fffefa;font-size:15px;line-height:1.35}
+.sg b{font-size:16px}.sg em{font-style:normal;font-weight:600;color:#5b5850}.sg small{grid-column:1/-1;font-size:14px;color:#5b5850}
+.sg .run{border-color:#191917}.sg .ok{border-color:var(--blue)}.sg .ok em{color:var(--blue)}.sg .ko{border-color:var(--hot);background:var(--hot);color:#faf9f5}.sg .ko em,.sg .ko small{color:#faf9f5}.sg .un{border-style:dashed;border-color:var(--hot)}.sg .un em{color:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>Sagas: desfazer quando não dá para voltar no tempo</h1>
+<p>Uma compra passa por pedidos, estoque, pagamento e entrega, cada um com o seu banco. Se a entrega falhar no fim, o cartão já foi cobrado. A saga define como desfazer cada passo.</p>
+<p>Escolha onde a compra falha e veja o caminho de volta.</p>
+<nav aria-label="Seções"><a href="#problema">O problema</a><a href="#compensacao">Compensação</a><a href="#estilos">Coreografia e orquestração</a><a href="#meio">Estados do meio</a><a href="#codigo">Em Java</a><a href="#quando">Quando usar</a><a href="#tecnologias">Tecnologias</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="Caracol em pixel art com um banco de dados no lugar do casco"></svg><p>Meu rastro mostra por onde voltar.</p></div>
+</div>
+<div>
+<div class="sim"><ol class="sg" id="sg"></ol><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="buy">Fazer pedido</button></div>
+<div class="ctl"><button data-f="9" aria-pressed="false">Nada falha</button><button data-f="1" aria-pressed="false">Falta estoque</button><button data-f="2" aria-pressed="false">Cartão recusado</button><button data-f="3" aria-pressed="true">Sem entrega</button></div>
+</div>
+</div></header>
+
+<section class="band" id="problema">
+<div class="head"><h2>Uma transação não atravessa vários bancos</h2><p>Dentro de um banco só, uma <a href="/transacoes">transação</a> desfaz tudo se algo falhar. Quando cada serviço tem o próprio banco, ninguém tem esse poder sobre o conjunto.</p></div>
+<div class="two">
+<div class="fig"><h3>O problema: travar todo mundo junto</h3><p>O <em>two-phase commit</em> tenta: um coordenador pede que todos se preparem e só então confirma. Enquanto isso, todos seguram travas. Se o coordenador cair, eles ficam esperando.</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="Um coordenador fora do ar deixa três bancos travados."></svg></div>
+<div class="fig"><h3>A solução: passos pequenos, com volta</h3><p>Cada serviço confirma a sua parte na hora, com uma transação local. Se um passo falhar, os anteriores são desfeitos por novas operações.</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="Três passos em sequência, com um caminho de volta."></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="compensacao">
+<div class="head"><h2>Compensar não é apagar</h2><p>O passo já aconteceu, e alguém pode ter visto. A <strong>compensação</strong> é uma nova operação com o efeito contrário, e as duas ficam no histórico.</p></div>
+<table class="stack"><thead><tr><th>Passo</th><th>Compensação</th><th>O que fica</th></tr></thead><tbody>
+<tr><td><b>Criar o pedido</b></td><td>Marcar como cancelado</td><td>Um pedido cancelado, com o motivo</td></tr>
+<tr><td><b>Reservar o estoque</b></td><td>Liberar a reserva</td><td>Uma entrada e uma saída no registro</td></tr>
+<tr><td><b>Cobrar o cartão</b></td><td>Estornar o valor</td><td>Duas linhas na fatura do cliente</td></tr>
+<tr><td><b>Enviar um e-mail</b></td><td>Enviar outro, explicando</td><td>Dois e-mails: não dá para desenviar</td></tr></tbody></table>
+<div class="sub"><h3>A ordem dos passos é uma decisão</h3><p>Deixe por último o que é difícil de desfazer. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">Existem três tipos de passo</a>:</p>
+<ol class="steps" style="--zone:var(--bg)"><li><b>Dá para desfazer</b>Vêm primeiro: criar o pedido, reservar o estoque.</li><li><b>Ponto sem volta</b>Depois dele, a saga só anda para a frente. Aqui, despachar o pacote.</li><li><b>Dá para repetir</b>Vêm depois e tentam até dar certo: avisar o cliente, emitir a nota.</li></ol></div>
+</section>
+
+<section class="band" id="estilos">
+<div class="head"><h2>Quem conduz a saga?</h2><p>Há dois estilos. Em um, cada serviço sabe o que fazer ao ouvir o anterior. No outro, alguém comanda.</p></div>
+<div class="lab"><div class="ctl"><button data-o="0" aria-pressed="true">Coreografia</button><button data-o="1" aria-pressed="false">Orquestração</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 290" role="img" aria-label="Desenho do estilo escolhido"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><dl><dt>Você ganha</dt><dd id="lg"></dd><dt>Você paga</dt><dd id="lc"></dd></dl></div></div></div>
+<p style="margin-top:28px"><strong>Uma regra prática:</strong> até três passos simples, a coreografia costuma bastar. Com mais passos, desvios ou prazos, prefira a orquestração.</p>
+</section>
+
+<section class="band zone" id="meio">
+<div class="head"><h2>O cuidado principal: o meio do caminho é visível</h2><p>A saga não tem isolamento. Entre um passo e outro, outras pessoas enxergam dados que ainda podem ser desfeitos.</p></div>
+<div class="lab"><h3>Teste: Bruno olha o estoque no meio da saga de Ana</h3>
+<div class="ctl"><button data-i="0" aria-pressed="true">Baixa direto</button><button data-i="1" aria-pressed="false">Com reserva</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="iso"></div><div aria-live="polite"><p class="big" id="isr"></p><p id="ist"></p></div></div></div>
+<div class="two sub">
+<div><h3>Como conviver com isso</h3><ul class="plain"><li><strong>Use estados claros:</strong> “pendente”, “confirmado”, “cancelado”. Quem lê sabe o que ainda pode mudar.</li><li><strong>Reserve antes de baixar:</strong> a reserva tem prazo e volta sozinha se a compra não terminar.</li><li><strong>Confira de novo:</strong> antes de um passo importante, releia o dado em que ele se apoia.</li></ul></div>
+<div><h3>E se a compensação falhar?</h3><ul class="plain"><li><strong>Tente até conseguir.</strong> Por isso a compensação precisa ser <em>idempotente</em>: estornar duas vezes não pode devolver o dobro.</li><li><strong>Guarde o progresso.</strong> Se a aplicação cair, ela precisa saber em que passo parou.</li><li><strong>Tenha um plano humano.</strong> Depois de muitas tentativas, avise alguém.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>Na prática, em Java</h2><p>Uma saga orquestrada pode ser feita à mão ou com uma ferramenta que guarda o progresso para você.</p></div>
+<div class="two">
+<div><h3>Com Temporal</h3><p>A compensação é registrada <strong>antes</strong> do passo, porque ele pode ter acontecido mesmo quando a resposta se perde. Se algo falhar, elas rodam na ordem inversa.</p>
+<pre>public void comprar(Compra c) {
+  var saga = new Saga(
+    new Saga.Options.Builder().build());
+  try {
+    saga.addCompensation(
+      pedidos::cancelar, c.id());
+    pedidos.criar(c);
+
+    saga.addCompensation(
+      estoque::liberar, c.id());
+    estoque.reservar(c);
+
+    saga.addCompensation(
+      pagamentos::estornar, c.id());
+    pagamentos.cobrar(c);
+
+    entregas.agendar(c);
+  } catch (ActivityFailure erro) {
+    saga.compensate();
+    throw erro;
+  }
+}</pre></div>
+<div><h3>À mão, com mensagens</h3><p>O orquestrador reage a cada resposta, grava o novo estado e envia o próximo comando pela <a href="/cqrs#sincronizar">outbox</a>.</p>
+<pre>@Transactional
+void aoReceber(Resposta r) {
+  var saga = sagas.buscarComTrava(
+    r.sagaId());
+  if (!saga.registrar(r)) return; // repetida
+
+  switch (r.tipo()) {
+    case ESTOQUE_RESERVADO ->
+      outbox.enviar(new Cobrar(saga.id()));
+    case PAGAMENTO_FEITO ->
+      outbox.enviar(new AgendarEntrega(
+        saga.id()));
+    case PAGAMENTO_RECUSADO ->
+      outbox.enviar(new LiberarEstoque(
+        saga.id()));
+    case ESTOQUE_LIBERADO ->
+      outbox.enviar(new CancelarPedido(
+        saga.id()));
+    default -> { }
+  }
+}</pre><p class="note">Os exemplos são resumidos: faltam imports, configuração e parte dos casos.</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>Antes da saga, pergunte se os serviços precisam estar separados</h2><p>Se dois dados sempre mudam juntos, talvez eles devessem morar no mesmo banco. Uma transação comum é muito mais simples.</p></div>
+<div class="duo">
+<div><h3>Vale a pena quando</h3><ul class="plain"><li>O processo passa por serviços de times ou empresas diferentes.</li><li>Os passos demoram: minutos, horas ou dias.</li><li>Existe uma forma aceitável de desfazer cada passo.</li></ul></div>
+<div><h3>Evite quando</h3><ul class="plain"><li>Tudo cabe em um banco só.</li><li>Ninguém pode ver um estado intermediário, nem por um instante.</li><li>Um passo não tem volta e não pode ir para o fim.</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>Tecnologias para cada estilo</h2></div>
+<div class="two tech">
+<div><h3>Orquestração</h3>
+<h4>Execução durável, em código</h4><ul><li><a href="https://docs.temporal.io/design-patterns/saga-pattern">Temporal</a>, com SDKs para Java, Go, TypeScript, Python e .NET</li><li>Restate, DBOS</li></ul>
+<h4>Fluxos desenhados</h4><ul><li><strong>Camunda:</strong> processos em BPMN, que a área de negócio consegue ler</li><li><strong>AWS Step Functions e Azure Durable Functions:</strong> gerenciados na nuvem</li></ul></div>
+<div><h3>Coreografia e frameworks</h3>
+<h4>Mensageria</h4><ul><li>Kafka, RabbitMQ, SQS e SNS: veja a página de <a href="/mensageria">mensageria</a></li></ul>
+<h4>Frameworks com suporte a sagas</h4><ul><li><strong>Java:</strong> Axon Framework, Eventuate Tram, Apache Seata</li><li><strong>.NET:</strong> Wolverine, MassTransit, NServiceBus</li></ul>
+<h4>Para enxergar o caminho</h4><ul><li><a href="/observabilidade#traces">Traces</a>, com o id da saga em cada passo</li></ul></div>
+</div>
+<div class="sub"><h3>Por onde começar</h3><ol class="path"><li>Listar os passos e a volta de cada um</li><li>Pôr o que não tem volta no fim</li><li>Criar o estado “pendente”</li><li>Tornar tudo idempotente</li><li>Escolher o estilo</li></ol>
+<p class="note">Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">Pausar</button></div>
+</section>
+<nav class="next" aria-label="Próximo tema"><div><a class="go" href="/resiliencia"><span>Próximo tema</span><b>Retry, timeout e circuit breaker</b></a><a class="all" href="/#temas">Ver todos os temas</a></div></nav>
+<script>
+{
+const $=i=>document.getElementById(i);
+const node=([x,y,w,t,s,c=''])=>{const h=s?52:40;return `<g class="n ${c}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/><text class="t" x="${x+w/2}" y="${y+(s?22:25)}" text-anchor="middle">${t}</text>${s?`<text class="s" x="${x+w/2}" y="${y+41}" text-anchor="middle">${s}</text>`:''}</g>`};
+const mark=(k,id)=>id?`<circle class="${k}" r="11"/><text class="k" y="4.5" text-anchor="middle">${id}</text>`:k==='r'?'<circle class="r" r="5"/>':'<rect class="w" x="-5" y="-5" width="10" height="10"/>';
+const flow=([d,k,n,dur,ids])=>Array.from({length:n},(_,i)=>`<g>${mark(k,ids&&ids[i])}<animateMotion path="${d}" dur="${dur}s" begin="-${(dur*(i+.4)/n).toFixed(2)}s" repeatCount="indefinite"/></g>`).join('');
+const edge=([d,k,n,dur,ids,cls=''])=>`<path class="e ${cls}" d="${d}"/>`;
+const label=([x,y,t,a='start'])=>`<text class="s" x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+const queue=(y,p)=>p.map((row,j)=>[...row].map((k,i)=>`<g transform="translate(${130+i*20} ${y+j*17})">${mark(k)}</g>`).join('')).join('');
+const draw=(id,o)=>{$(id).innerHTML=(o.noEdge?'':o.flows.map(edge).join(''))+o.flows.map(flow).join('')+(o.queue||'')+o.nodes.map(node).join('')+(o.labels||[]).map(label).join('')};
+
+const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let paused=false,RUN=0;
+const press=(q,f)=>{const bs=[...document.querySelectorAll(q)];bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));f(b)})};
+const travel=(layer,d,ms,done=()=>{},k='w',id)=>{const run=RUN,ns='http://www.w3.org/2000/svg',p=document.createElementNS(ns,'path'),g=document.createElementNS(ns,'g');p.setAttribute('d',d);g.innerHTML=mark(k,id);$(layer).append(g);const L=p.getTotalLength(),t0=performance.now();
+const step=()=>{if(run!==RUN)return g.remove();const f=Math.min(1,(performance.now()-t0)/ms),q=p.getPointAtLength((still()?.5:f)*L);g.setAttribute('transform',`translate(${q.x} ${q.y})`);if(f<1)requestAnimationFrame(step);else{g.remove();done()}};step()};
+const SP=[['Pedidos','Criar o pedido','Pedido cancelado'],['Estoque','Reservar 1 unidade','Reserva liberada'],['Pagamentos','Cobrar R$ 80','R$ 80 estornados'],['Entregas','Agendar a entrega','']];
+const WHY={1:'Falta estoque',2:'Cartão recusado',3:'Sem entrega na região'};
+let ff=3,ss=['','','',''],tm;
+const sagaDraw=m=>{const L={'':'aguardando',run:'em andamento',ok:'✓ confirmado',ko:'✕ falhou',un:'↩ desfeito'};
+$('sg').innerHTML=SP.map(([a,b,c],i)=>`<li class="${ss[i]}"><b>${a}</b><em>${L[ss[i]]}</em><small>${ss[i]==='ko'?WHY[i]:ss[i]==='un'?c:b}</small></li>`).join('');$('st').textContent=m};
+const wait=(f,ms=900)=>{const r=RUN;tm=setTimeout(()=>r===RUN&&f(),ms)};
+const back=i=>{if(i<0)return sagaDraw('Tudo desfeito. O cliente não pagou nada e sabe o motivo.');ss[i]='un';sagaDraw(`Compensando: ${SP[i][2].toLowerCase()}.`);wait(()=>back(i-1))};
+const fwd=i=>{if(i>3)return sagaDraw('Compra concluída. Cada serviço confirmou a sua parte.');ss[i]='run';sagaDraw(SP[i][1]+'…');wait(()=>{if(i===ff){ss[i]='ko';sagaDraw(`${WHY[i]}. Hora de voltar, do último para o primeiro.`);wait(()=>back(i-1),1300)}else{ss[i]='ok';fwd(i+1)}})};
+const goSaga=()=>{RUN++;clearTimeout(tm);ss=['','','',''];fwd(0)};
+$('buy').onclick=goSaga;press('[data-f]',b=>{ff=+b.dataset.f;goSaga()});
+ss=['ok','ok','ok','ko'];sagaDraw('O cartão já foi cobrado e não há entrega para a região. E agora? Toque em “Fazer pedido”.');
+
+const three=['Pedidos','Estoque','Pagamentos'];
+draw('f1',{noEdge:1,nodes:[[110,6,160,'Coordenador','fora do ar','hot'],...three.map((t,i)=>[8+i*126,136,112,t,'travado','hot'])],flows:[],queue:'<path class="e dash" d="M150 58L64 136M190 58V136M230 58L316 136"/>'});
+draw('f2',{nodes:three.map((t,i)=>[8+i*126,62,112,t,i===2?'falhou':'confirmou',i===2?'hot':'on']),flows:[['M64 62V26H190V62','r',1,2],['M190 26H316V62','r',1,2],['M316 114V158H190V114','w',1,2.2,,'dash'],['M190 158H64V114','w',1,2.2,,'dash']],labels:[[190,16,'vai','middle'],[190,180,'volta, desfazendo','middle']]});
+
+const LV=[
+[{nodes:[[110,8,160,'Pedidos'],[220,116,150,'Estoque'],[10,116,150,'Entregas'],[110,224,160,'Pagamentos']],flows:[['M230 48L295 116','w',1,1.7],['M295 156L230 224','w',1,1.7],['M150 224L85 156','w',1,1.7]],labels:[[276,80,'pedido feito'],[276,196,'reservado'],[104,196,'pago','end']]},'Cada um ouve e reage','Ninguém comanda. Um serviço publica o que fez, e o próximo sabe o que fazer ao ouvir.','Serviços independentes, e nenhuma peça central.','O fluxo não está escrito em lugar nenhum. Com muitos passos, fica difícil saber em que ponto uma compra parou.'],
+[{nodes:[[100,8,180,'Orquestrador','guarda o progresso','on'],...[...three.slice(1),'Entregas'].map((t,i)=>[8+i*126,200,112,t])],flows:[['M150 60L64 200','w',1,2],['M180 60V120L180 200','w',1,2.4],['M230 60L316 200','w',1,2.8],['M200 200V60','r',1,2.4]],labels:[[92,120,'comando','end'],[210,150,'resposta']]},'Um maestro chama cada passo','O orquestrador envia o comando, espera a resposta e decide o próximo passo, ou a volta.','O fluxo inteiro fica em um lugar, fácil de ler, testar e acompanhar.','Mais um componente para manter, e o risco de ele concentrar regras que são dos serviços.']];
+const style=i=>{const [o,t,p,g,c]=LV[i];draw('lv',o);$('lt').textContent=t;$('lp').textContent=p;$('lg').textContent=g;$('lc').textContent=c};
+press('[data-o]',b=>style(+b.dataset.o));style(0);
+
+const IS=[[[[0,'Baixa o último item: 0'],[1,'Vê “esgotado” e vai embora','bad'],[0,'Cartão recusado'],[0,'Devolve o item: 1']],'Venda perdida','Bruno tomou uma decisão com base em algo que foi desfeito segundos depois.'],
+[[[0,'Reserva por 10 min'],[1,'Vê “1 unidade reservada”'],[1,'Pede para ser avisado'],[0,'Cartão recusado: libera'],[1,'Recebe o aviso e compra']],'Venda feita','O estado do meio tem nome. Bruno sabe que ainda pode mudar e espera.']];
+const iso=i=>{const [s,r,t]=IS[i];$('iso').innerHTML='<b>Saga de Ana</b><b>Bruno</b>'+s.map(([w,x,c=''])=>{const d=`<div class="${c}">${x}</div>`,e='<div class="no"></div>';return w?e+d:d+e}).join('');$('isr').textContent=r;$('ist').textContent=t};
+press('[data-i]',b=>iso(+b.dataset.i));iso(0);
+const px=`................o...o.
+................o...o.
+....oooooooo....o...o.
+..oohhhhhhhhoo..o...o.
+.ohhhhhhhhhhhho.obbbbbo
+.ocoohhhhhhoocoobwbbwbo
+.oclcoooooocccoobobbobo
+.oclccccccccccoobbbbbbo
+.ooclccccccccoobpbbbbpo
+.ocoooooooooocoobbbbbo.
+.oclcccccccccco.obbbo..
+.ooclccccccccooobbbbo..
+.ocooooooooooocobbbbo..
+.oclccccccccccobbbbbo..
+.ooclcccccccoobbbbbo...
+obboooooooooobbbbbbo...
+obbbbbbbbbbbbbbbbbo....
+.ooooooooooooooooo.....`.split('\n');
+const col={o:'var(--snail,#191917)',h:'#8fc4e0',c:'#245f7c',l:'#4f93b5',b:'#f4dc9b',w:'#fffefa',p:'#e98f8f'};
+document.querySelectorAll('.snail').forEach(e=>{e.setAttribute('viewBox','0 0 23 18');e.setAttribute('shape-rendering','crispEdges');e.innerHTML=px.map((r,y)=>[...r].map((c,x)=>col[c]?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${col[c]}"/>`:'').join('')).join('')});
+document.querySelectorAll('.stack td').forEach(c=>c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent);
+
+const svgs=[...document.querySelectorAll('svg')],pause=$('pause');
+const setPause=p=>{paused=p;svgs.forEach(s=>p?s.pauseAnimations():s.unpauseAnimations());pause.setAttribute('aria-pressed',p);pause.textContent=p?'Animar':'Pausar'};
+pause.onclick=()=>setPause(pause.getAttribute('aria-pressed')!=='true');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPause(true);
+}
+</script>
+</body>
+</html>

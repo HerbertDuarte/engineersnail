@@ -237,7 +237,7 @@ Optional&lt;Produto&gt; buscarComTrava(
 <div><h3>A transação que não existe</h3><ul class="plain"><li><strong>Chamar um método da própria classe.</strong> A anotação só funciona quando a chamada vem de fora, por causa do proxy do Spring.</li><li><strong>Exceção verificada.</strong> Por padrão, só <code>RuntimeException</code> e <code>Error</code> desfazem a transação. Para as outras, use <code>rollbackFor</code>.</li><li><strong>Engolir o erro.</strong> Se um <code>catch</code> esconde a falha, o Spring confirma o que já foi feito.</li></ul></div>
 <div><h3>A transação longa demais</h3><ul class="plain"><li><strong>Chamar outro serviço dentro dela.</strong> Enquanto espera a resposta, você segura travas e uma conexão do banco.</li><li><strong>Mandar e-mail antes do fim.</strong> Se houver rollback, o e-mail já foi. Use uma <a href="/cqrs#sincronizar">outbox</a>.</li><li><strong>Processar mil linhas de uma vez.</strong> Divida em lotes menores.</li></ul></div>
 </div>
-<div class="sub"><h3>E quando são dois bancos?</h3><p>Uma transação vale dentro de um banco só. Quando a compra passa por vários serviços, cada um com o seu banco, é preciso outra estratégia, como a saga.</p></div>
+<div class="sub"><h3>E quando são dois bancos?</h3><p>Uma transação vale dentro de um banco só. Quando a compra passa por vários serviços, cada um com o seu banco, é preciso outra estratégia, como a <a href="/sagas">saga</a>.</p></div>
 </section>
 
 <section class="band" id="tecnologias">

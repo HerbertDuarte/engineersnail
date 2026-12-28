@@ -15,6 +15,8 @@ TEMAS = [
      '⟦Quando separar escrita e leitura, como manter as duas em sincronia e por que nem sempre vale a pena.‖When to separate writes from reads, how to keep the two in sync, and why it isn’t always worth it.⟧'),
     ('mensageria', 'messaging', 'arq', '⟦Mensageria: deixe o recado e siga em frente‖Messaging: leave a message and move on⟧',
      '⟦Filas, tópicos, partições e o que fazer quando uma mensagem se perde ou chega duas vezes.‖Queues, topics, partitions, and what to do when a message is lost or arrives twice.⟧'),
+    ('sagas', 'sagas', 'arq', '⟦Sagas: desfazer quando não dá para voltar no tempo‖Sagas: undoing when you can’t go back in time⟧',
+     '⟦Como concluir, ou cancelar por inteiro, uma compra que passa por vários serviços.‖How to complete, or fully cancel, a purchase that goes through several services.⟧'),
     ('resiliencia', 'resilience', 'conf', '⟦Retry, timeout e circuit breaker‖Retry, timeout and circuit breaker⟧',
      '⟦Como impedir que um serviço fora do ar derrube todos os outros.‖How to stop one service that is down from taking all the others with it.⟧'),
     ('observabilidade', 'observability', 'conf', '⟦Observabilidade, traces e OpenTelemetry‖Observability, traces and OpenTelemetry⟧',

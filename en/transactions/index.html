@@ -237,7 +237,7 @@ Optional&lt;Product&gt; findAndLock(
 <div><h3>The transaction that isn't there</h3><ul class="plain"><li><strong>Calling a method on the same class.</strong> The annotation only works when the call comes from outside, because of Spring's proxy.</li><li><strong>Checked exceptions.</strong> By default, only <code>RuntimeException</code> and <code>Error</code> roll back. For the others, use <code>rollbackFor</code>.</li><li><strong>Swallowing the error.</strong> If a <code>catch</code> hides the failure, Spring commits whatever was already done.</li></ul></div>
 <div><h3>The transaction that lasts too long</h3><ul class="plain"><li><strong>Calling another service inside it.</strong> While waiting for the answer, you hold locks and a database connection.</li><li><strong>Sending an email before the end.</strong> If it rolls back, the email is already gone. Use an <a href="/en/cqrs#sincronizar">outbox</a>.</li><li><strong>Processing a thousand rows at once.</strong> Split them into smaller batches.</li></ul></div>
 </div>
-<div class="sub"><h3>And what if there are two databases?</h3><p>A transaction holds within a single database. When a purchase spans several services, each with its own database, you need another strategy, such as a saga.</p></div>
+<div class="sub"><h3>And what if there are two databases?</h3><p>A transaction holds within a single database. When a purchase spans several services, each with its own database, you need another strategy, such as a <a href="/en/sagas">saga</a>.</p></div>
 </section>
 
 <section class="band" id="tecnologias">

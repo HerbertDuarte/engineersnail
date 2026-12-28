@@ -1,0 +1,134 @@
+<!--title Sagas-->
+<!--desc ⟦Sagas explicadas com desenhos animados: compensação, coreografia, orquestração, estados intermediários e exemplos em Java.‖Sagas explained with animated drawings: compensation, choreography, orchestration, intermediate states and Java examples.⟧-->
+<style>
+.sg{display:grid;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.sg li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;border:2px solid #cfc7b4;border-radius:6px;padding:9px 14px;background:#fffefa;font-size:15px;line-height:1.35}
+.sg b{font-size:16px}.sg em{font-style:normal;font-weight:600;color:#5b5850}.sg small{grid-column:1/-1;font-size:14px;color:#5b5850}
+.sg .run{border-color:#191917}.sg .ok{border-color:var(--blue)}.sg .ok em{color:var(--blue)}.sg .ko{border-color:var(--hot);background:var(--hot);color:#faf9f5}.sg .ko em,.sg .ko small{color:#faf9f5}.sg .un{border-style:dashed;border-color:var(--hot)}.sg .un em{color:var(--hot)}
+</style>
+<header class="band hero"><div class="two">
+<div>
+<h1>⟦Sagas: desfazer quando não dá para voltar no tempo‖Sagas: undoing when you can't go back in time⟧</h1>
+<p>⟦Uma compra passa por pedidos, estoque, pagamento e entrega, cada um com o seu banco. Se a entrega falhar no fim, o cartão já foi cobrado. A saga define como desfazer cada passo.‖A purchase goes through orders, inventory, payment and delivery, each with its own database. If delivery fails at the end, the card has already been charged. A saga defines how to undo each step.⟧</p>
+<p>⟦Escolha onde a compra falha e veja o caminho de volta.‖Choose where the purchase fails and watch the way back.⟧</p>
+<nav aria-label="⟦Seções‖Sections⟧"><a href="#problema">⟦O problema‖The problem⟧</a><a href="#compensacao">⟦Compensação‖Compensation⟧</a><a href="#estilos">⟦Coreografia e orquestração‖Choreography and orchestration⟧</a><a href="#meio">⟦Estados do meio‖In-between states⟧</a><a href="#codigo">⟦Em Java‖In Java⟧</a><a href="#quando">⟦Quando usar‖When to use it⟧</a><a href="#tecnologias">⟦Tecnologias‖Technologies⟧</a></nav>
+<div class="pet"><svg class="snail" role="img" aria-label="⟦Caracol em pixel art com um banco de dados no lugar do casco‖Pixel art snail with a database for a shell⟧"></svg><p>⟦Meu rastro mostra por onde voltar.‖My trail shows the way back.⟧</p></div>
+</div>
+<div>
+<div class="sim"><ol class="sg" id="sg"></ol><p id="st" aria-live="polite"></p></div>
+<div class="ctl"><button id="buy">⟦Fazer pedido‖Place order⟧</button></div>
+<div class="ctl"><button data-f="9" aria-pressed="false">⟦Nada falha‖Nothing fails⟧</button><button data-f="1" aria-pressed="false">⟦Falta estoque‖No stock⟧</button><button data-f="2" aria-pressed="false">⟦Cartão recusado‖Card declined⟧</button><button data-f="3" aria-pressed="true">⟦Sem entrega‖No delivery⟧</button></div>
+</div>
+</div></header>
+
+<section class="band" id="problema">
+<div class="head"><h2>⟦Uma transação não atravessa vários bancos‖One transaction doesn't stretch across databases⟧</h2><p>⟦Dentro de um banco só, uma <a href="@transacoes">transação</a> desfaz tudo se algo falhar. Quando cada serviço tem o próprio banco, ninguém tem esse poder sobre o conjunto.‖Within a single database, a <a href="@transacoes">transaction</a> undoes everything if something fails. When each service has its own database, nobody has that power over the whole.⟧</p></div>
+<div class="two">
+<div class="fig"><h3>⟦O problema: travar todo mundo junto‖The problem: locking everyone together⟧</h3><p>⟦O <em>two-phase commit</em> tenta: um coordenador pede que todos se preparem e só então confirma. Enquanto isso, todos seguram travas. Se o coordenador cair, eles ficam esperando.‖<em>Two-phase commit</em> tries: a coordinator asks everyone to get ready and only then confirms. Meanwhile, everyone holds locks. If the coordinator goes down, they are left waiting.⟧</p><svg id="f1" viewBox="0 0 380 210" role="img" aria-label="⟦Um coordenador fora do ar deixa três bancos travados.‖A coordinator that is down leaves three databases locked.⟧"></svg></div>
+<div class="fig"><h3>⟦A solução: passos pequenos, com volta‖The solution: small steps, with a way back⟧</h3><p>⟦Cada serviço confirma a sua parte na hora, com uma transação local. Se um passo falhar, os anteriores são desfeitos por novas operações.‖Each service commits its own part right away, with a local transaction. If a step fails, the earlier ones are undone by new operations.⟧</p><svg id="f2" viewBox="0 0 380 210" role="img" aria-label="⟦Três passos em sequência, com um caminho de volta.‖Three steps in sequence, with a way back.⟧"></svg></div>
+</div>
+</section>
+
+<section class="band zone" id="compensacao">
+<div class="head"><h2>⟦Compensar não é apagar‖Compensating is not erasing⟧</h2><p>⟦O passo já aconteceu, e alguém pode ter visto. A <strong>compensação</strong> é uma nova operação com o efeito contrário, e as duas ficam no histórico.‖The step already happened, and someone may have seen it. A <strong>compensation</strong> is a new operation with the opposite effect, and both stay in the history.⟧</p></div>
+<table class="stack"><thead><tr><th>⟦Passo‖Step⟧</th><th>⟦Compensação‖Compensation⟧</th><th>⟦O que fica‖What remains⟧</th></tr></thead><tbody>
+<tr><td><b>⟦Criar o pedido‖Create the order⟧</b></td><td>⟦Marcar como cancelado‖Mark it as cancelled⟧</td><td>⟦Um pedido cancelado, com o motivo‖A cancelled order, with the reason⟧</td></tr>
+<tr><td><b>⟦Reservar o estoque‖Reserve the stock⟧</b></td><td>⟦Liberar a reserva‖Release the reservation⟧</td><td>⟦Uma entrada e uma saída no registro‖One entry in and one out on record⟧</td></tr>
+<tr><td><b>⟦Cobrar o cartão‖Charge the card⟧</b></td><td>⟦Estornar o valor‖Refund the amount⟧</td><td>⟦Duas linhas na fatura do cliente‖Two lines on the customer's statement⟧</td></tr>
+<tr><td><b>⟦Enviar um e-mail‖Send an email⟧</b></td><td>⟦Enviar outro, explicando‖Send another one, explaining⟧</td><td>⟦Dois e-mails: não dá para desenviar‖Two emails: you can't unsend one⟧</td></tr></tbody></table>
+<div class="sub"><h3>⟦A ordem dos passos é uma decisão‖The order of the steps is a decision⟧</h3><p>⟦Deixe por último o que é difícil de desfazer. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">Existem três tipos de passo</a>:‖Leave what is hard to undo for last. <a href="https://learn.microsoft.com/en-us/azure/architecture/patterns/saga">There are three kinds of step</a>:⟧</p>
+<ol class="steps" style="--zone:var(--bg)"><li><b>⟦Dá para desfazer‖Can be undone⟧</b>⟦Vêm primeiro: criar o pedido, reservar o estoque.‖They come first: create the order, reserve the stock.⟧</li><li><b>⟦Ponto sem volta‖Point of no return⟧</b>⟦Depois dele, a saga só anda para a frente. Aqui, despachar o pacote.‖After it, the saga only moves forward. Here, shipping the package.⟧</li><li><b>⟦Dá para repetir‖Can be repeated⟧</b>⟦Vêm depois e tentam até dar certo: avisar o cliente, emitir a nota.‖They come after and retry until they work: notify the customer, issue the invoice.⟧</li></ol></div>
+</section>
+
+<section class="band" id="estilos">
+<div class="head"><h2>⟦Quem conduz a saga?‖Who leads the saga?⟧</h2><p>⟦Há dois estilos. Em um, cada serviço sabe o que fazer ao ouvir o anterior. No outro, alguém comanda.‖There are two styles. In one, each service knows what to do when it hears from the previous one. In the other, someone is in command.⟧</p></div>
+<div class="lab"><div class="ctl"><button data-o="0" aria-pressed="true">⟦Coreografia‖Choreography⟧</button><button data-o="1" aria-pressed="false">⟦Orquestração‖Orchestration⟧</button></div>
+<div class="lv"><svg id="lv" viewBox="0 0 380 290" role="img" aria-label="⟦Desenho do estilo escolhido‖Drawing of the chosen style⟧"></svg><div aria-live="polite"><h3 id="lt"></h3><p id="lp"></p><dl><dt>⟦Você ganha‖You gain⟧</dt><dd id="lg"></dd><dt>⟦Você paga‖You pay⟧</dt><dd id="lc"></dd></dl></div></div></div>
+<p style="margin-top:28px">⟦<strong>Uma regra prática:</strong> até três passos simples, a coreografia costuma bastar. Com mais passos, desvios ou prazos, prefira a orquestração.‖<strong>A rule of thumb:</strong> up to three simple steps, choreography is usually enough. With more steps, branches or deadlines, prefer orchestration.⟧</p>
+</section>
+
+<section class="band zone" id="meio">
+<div class="head"><h2>⟦O cuidado principal: o meio do caminho é visível‖The main caveat: the in-between is visible⟧</h2><p>⟦A saga não tem isolamento. Entre um passo e outro, outras pessoas enxergam dados que ainda podem ser desfeitos.‖A saga has no isolation. Between one step and the next, other people see data that may still be undone.⟧</p></div>
+<div class="lab"><h3>⟦Teste: Bruno olha o estoque no meio da saga de Ana‖Try it: Bruno checks the stock in the middle of Ana's saga⟧</h3>
+<div class="ctl"><button data-i="0" aria-pressed="true">⟦Baixa direto‖Subtract directly⟧</button><button data-i="1" aria-pressed="false">⟦Com reserva‖With a reservation⟧</button></div>
+<div class="two" style="margin-top:12px"><div class="tl" id="iso"></div><div aria-live="polite"><p class="big" id="isr"></p><p id="ist"></p></div></div></div>
+<div class="two sub">
+<div><h3>⟦Como conviver com isso‖How to live with it⟧</h3><ul class="plain"><li>⟦<strong>Use estados claros:</strong> “pendente”, “confirmado”, “cancelado”. Quem lê sabe o que ainda pode mudar.‖<strong>Use clear states:</strong> “pending”, “confirmed”, “cancelled”. Readers know what may still change.⟧</li><li>⟦<strong>Reserve antes de baixar:</strong> a reserva tem prazo e volta sozinha se a compra não terminar.‖<strong>Reserve before subtracting:</strong> a reservation has a deadline and returns on its own if the purchase doesn't finish.⟧</li><li>⟦<strong>Confira de novo:</strong> antes de um passo importante, releia o dado em que ele se apoia.‖<strong>Check again:</strong> before an important step, reread the data it relies on.⟧</li></ul></div>
+<div><h3>⟦E se a compensação falhar?‖And what if the compensation fails?⟧</h3><ul class="plain"><li>⟦<strong>Tente até conseguir.</strong> Por isso a compensação precisa ser <em>idempotente</em>: estornar duas vezes não pode devolver o dobro.‖<strong>Retry until it works.</strong> That is why a compensation must be <em>idempotent</em>: refunding twice can't return double.⟧</li><li>⟦<strong>Guarde o progresso.</strong> Se a aplicação cair, ela precisa saber em que passo parou.‖<strong>Save the progress.</strong> If the application crashes, it has to know which step it was on.⟧</li><li>⟦<strong>Tenha um plano humano.</strong> Depois de muitas tentativas, avise alguém.‖<strong>Have a human plan.</strong> After many attempts, alert someone.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="codigo">
+<div class="head"><h2>⟦Na prática, em Java‖In practice, in Java⟧</h2><p>⟦Uma saga orquestrada pode ser feita à mão ou com uma ferramenta que guarda o progresso para você.‖An orchestrated saga can be written by hand or with a tool that saves the progress for you.⟧</p></div>
+<div class="two">
+<div><h3>⟦Com Temporal‖With Temporal⟧</h3><p>⟦A compensação é registrada <strong>antes</strong> do passo, porque ele pode ter acontecido mesmo quando a resposta se perde. Se algo falhar, elas rodam na ordem inversa.‖The compensation is registered <strong>before</strong> the step, because the step may have happened even when the reply is lost. If something fails, they run in reverse order.⟧</p>
+<pre>public void ⟦comprar(Compra c)‖buy(Purchase p)⟧ {
+  var saga = new Saga(
+    new Saga.Options.Builder().build());
+  try {
+    saga.addCompensation(
+      ⟦pedidos::cancelar, c.id()‖orders::cancel, p.id()⟧);
+    ⟦pedidos.criar(c)‖orders.create(p)⟧;
+
+    saga.addCompensation(
+      ⟦estoque::liberar, c.id()‖inventory::release, p.id()⟧);
+    ⟦estoque.reservar(c)‖inventory.reserve(p)⟧;
+
+    saga.addCompensation(
+      ⟦pagamentos::estornar, c.id()‖payments::refund, p.id()⟧);
+    ⟦pagamentos.cobrar(c)‖payments.charge(p)⟧;
+
+    ⟦entregas.agendar(c)‖deliveries.schedule(p)⟧;
+  } catch (ActivityFailure ⟦erro‖error⟧) {
+    saga.compensate();
+    throw ⟦erro‖error⟧;
+  }
+}</pre></div>
+<div><h3>⟦À mão, com mensagens‖By hand, with messages⟧</h3><p>⟦O orquestrador reage a cada resposta, grava o novo estado e envia o próximo comando pela <a href="@cqrs#sincronizar">outbox</a>.‖The orchestrator reacts to each reply, saves the new state and sends the next command through the <a href="@cqrs#sincronizar">outbox</a>.⟧</p>
+<pre>@Transactional
+void ⟦aoReceber(Resposta r)‖onReceive(Reply r)⟧ {
+  var saga = sagas.⟦buscarComTrava‖findAndLock⟧(
+    r.sagaId());
+  if (!saga.⟦registrar‖record⟧(r)) return; // ⟦repetida‖repeat⟧
+
+  switch (r.⟦tipo‖type⟧()) {
+    case ⟦ESTOQUE_RESERVADO‖STOCK_RESERVED⟧ ->
+      outbox.⟦enviar(new Cobrar‖send(new Charge⟧(saga.id()));
+    case ⟦PAGAMENTO_FEITO‖PAYMENT_DONE⟧ ->
+      outbox.⟦enviar(new AgendarEntrega‖send(new ScheduleDelivery⟧(
+        saga.id()));
+    case ⟦PAGAMENTO_RECUSADO‖PAYMENT_DECLINED⟧ ->
+      outbox.⟦enviar(new LiberarEstoque‖send(new ReleaseStock⟧(
+        saga.id()));
+    case ⟦ESTOQUE_LIBERADO‖STOCK_RELEASED⟧ ->
+      outbox.⟦enviar(new CancelarPedido‖send(new CancelOrder⟧(
+        saga.id()));
+    default -> { }
+  }
+}</pre><p class="note">⟦Os exemplos são resumidos: faltam imports, configuração e parte dos casos.‖The examples are shortened: imports, configuration and some of the cases are left out.⟧</p></div>
+</div>
+</section>
+
+<section class="band zone" id="quando">
+<div class="head"><h2>⟦Antes da saga, pergunte se os serviços precisam estar separados‖Before a saga, ask whether the services need to be apart⟧</h2><p>⟦Se dois dados sempre mudam juntos, talvez eles devessem morar no mesmo banco. Uma transação comum é muito mais simples.‖If two pieces of data always change together, maybe they should live in the same database. An ordinary transaction is far simpler.⟧</p></div>
+<div class="duo">
+<div><h3>⟦Vale a pena quando‖It is worth it when⟧</h3><ul class="plain"><li>⟦O processo passa por serviços de times ou empresas diferentes.‖The process crosses services owned by different teams or companies.⟧</li><li>⟦Os passos demoram: minutos, horas ou dias.‖The steps take time: minutes, hours or days.⟧</li><li>⟦Existe uma forma aceitável de desfazer cada passo.‖There is an acceptable way to undo each step.⟧</li></ul></div>
+<div><h3>⟦Evite quando‖Avoid it when⟧</h3><ul class="plain"><li>⟦Tudo cabe em um banco só.‖Everything fits in a single database.⟧</li><li>⟦Ninguém pode ver um estado intermediário, nem por um instante.‖Nobody may see an intermediate state, not even for a moment.⟧</li><li>⟦Um passo não tem volta e não pode ir para o fim.‖A step can't be undone and can't be moved to the end.⟧</li></ul></div>
+</div>
+</section>
+
+<section class="band" id="tecnologias">
+<div class="head"><h2>⟦Tecnologias para cada estilo‖Technologies for each style⟧</h2></div>
+<div class="two tech">
+<div><h3>⟦Orquestração‖Orchestration⟧</h3>
+<h4>⟦Execução durável, em código‖Durable execution, in code⟧</h4><ul><li>⟦<a href="https://docs.temporal.io/design-patterns/saga-pattern">Temporal</a>, com SDKs para Java, Go, TypeScript, Python e .NET‖<a href="https://docs.temporal.io/design-patterns/saga-pattern">Temporal</a>, with SDKs for Java, Go, TypeScript, Python and .NET⟧</li><li>Restate, DBOS</li></ul>
+<h4>⟦Fluxos desenhados‖Drawn workflows⟧</h4><ul><li>⟦<strong>Camunda:</strong> processos em BPMN, que a área de negócio consegue ler‖<strong>Camunda:</strong> processes in BPMN, which business people can read⟧</li><li>⟦<strong>AWS Step Functions e Azure Durable Functions:</strong> gerenciados na nuvem‖<strong>AWS Step Functions and Azure Durable Functions:</strong> managed in the cloud⟧</li></ul></div>
+<div><h3>⟦Coreografia e frameworks‖Choreography and frameworks⟧</h3>
+<h4>⟦Mensageria‖Messaging⟧</h4><ul><li>⟦Kafka, RabbitMQ, SQS e SNS: veja a página de <a href="@mensageria">mensageria</a>‖Kafka, RabbitMQ, SQS and SNS: see the <a href="@mensageria">messaging</a> page⟧</li></ul>
+<h4>⟦Frameworks com suporte a sagas‖Frameworks with saga support⟧</h4><ul><li><strong>Java:</strong> Axon Framework, Eventuate Tram, Apache Seata</li><li><strong>.NET:</strong> Wolverine, MassTransit, NServiceBus</li></ul>
+<h4>⟦Para enxergar o caminho‖To see the path⟧</h4><ul><li>⟦<a href="@observabilidade#traces">Traces</a>, com o id da saga em cada passo‖<a href="@observabilidade#traces">Traces</a>, with the saga id on every step⟧</li></ul></div>
+</div>
+<div class="sub"><h3>⟦Por onde começar‖Where to start⟧</h3><ol class="path"><li>⟦Listar os passos e a volta de cada um‖List the steps and how to undo each one⟧</li><li>⟦Pôr o que não tem volta no fim‖Put what can't be undone at the end⟧</li><li>⟦Criar o estado “pendente”‖Create the “pending” state⟧</li><li>⟦Tornar tudo idempotente‖Make everything idempotent⟧</li><li>⟦Escolher o estilo‖Choose the style⟧</li></ol>
+<p class="note">⟦Lista de dezembro de 2026. Confirme na documentação oficial antes de escolher.‖List from December 2026. Check the official documentation before choosing.⟧</p></div>
+<div class="ctl lab"><button id="pause" aria-pressed="false">⟦Pausar‖Pause⟧</button></div>
+</section>
