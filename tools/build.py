@@ -234,6 +234,8 @@ def pagina_antiga(t):
     pt = re.sub(r'<!--seo-->.*?<!--/seo-->\n', '', pt, count=1, flags=re.S)
     pt = re.sub(r'<link rel="(alternate|icon)"[^>]*>\n', '', pt)
     pt = pt.replace('<main>\n', '', 1).replace('</main>\n', '', 1)
+    if re.search(r'^(@media[^{]*\{)?\.(site|lang)\b', pt, re.M):
+        erros.append(f'{slug}: estilo próprio de cabeçalho. Ele fica só em tools/parts/header.css')
     assert pt.count('<body>\n') == 1 and pt.count('<script>\n{') == 1, slug
     corte = pt.rindex('<script>\n{')
     pt = ancoras(pt[:corte], pt[corte:])[0] + pt[corte:]
